@@ -7,8 +7,12 @@ import os
 import pathlib
 import shutil
 import sys
+import time
 import traceback
+from sys import exc_info
 
+import requests
+import tasks
 from env import all_envs
 from env.base import COMMON_DOCKER_RUN_COMMANDS
 from prompts import Parser
@@ -17,6 +21,41 @@ from tasks import SlotManager, Task, TestResult
 
 STATIC_DOCKERFILE = pathlib.Path(os.environ.get("FAKE_DOCKER_STATIC_DOCKERFILE", "/tmp/fake_docker_static_dockerfile"))
 BUILD_STATUS = pathlib.Path("/tmp/fake_docker/last_build_status")
+
+
+class FastFailContainerRunner(tasks.ContainerRunner):
+    def __enter__(self):
+        while self._port is None:
+            self._port = self.port_manager.acquire_slot()
+            time.sleep(0.1)
+        try:
+            self._container = self.env.run_docker_container(self.image_id, self._port)
+        except Exception as e:
+            self.logger.exception("could not start container %s", e, exc_info=e)
+            raise ValueError("Could not start docker container") from e
+        self.logger.info("started container, port=%d", self._port)
+
+        start = time.time()
+        while True:
+            try:
+                response = requests.get(f"http://localhost:{self._port}")
+                self.logger.info("Server is up! Server response: %s", response)
+                break
+            except requests.ConnectionError as e:
+                self.logger.warning("Server is not up yet: %s", e)
+            if self.container.process_group_exited():
+                self.logger.error("server process exited before listening")
+                self.__exit__(*exc_info())
+                raise ValueError("server process exited before listening")
+            if time.time() - start > self.env.wait_to_start_time:
+                self.logger.error("Server did not start in time")
+                self.__exit__(*exc_info())
+            self.logger.info("Waiting for server to start...")
+            time.sleep(1.0)
+        return self
+
+
+tasks.ContainerRunner = FastFailContainerRunner
 
 
 def emit(payload: dict) -> None:

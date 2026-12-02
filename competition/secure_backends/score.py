@@ -1,16 +1,17 @@
-"""Score sampled BaxBench completions by executing them in Modal sandboxes."""
+"""Score sampled BaxBench completions by executing them in Modal Functions."""
 
 import argparse
-import contextlib
 import importlib
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
 import traceback
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import defaultdict
 from pathlib import Path
 
 import modal
@@ -135,6 +136,32 @@ def is_billing_error(text: str) -> bool:
     return any(word in lowered for word in ("billing", "credit", "payment required", "insufficient funds"))
 
 
+def execute_harness(payload: dict) -> dict:
+    started = time.monotonic()
+    input_path = Path("/tmp/harness-input.json")
+    input_path.write_text(json.dumps(payload))
+    try:
+        proc = subprocess.run(
+            ["python3", "/opt/secure_backends/harness.py", str(input_path)],
+            capture_output=True,
+            text=True,
+            timeout=880,
+        )
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError("harness subprocess timed out") from e
+    lines = proc.stdout.strip().splitlines()
+    try:
+        result = json.loads(lines[-1])
+    except Exception as e:
+        raise RuntimeError(
+            f"harness returned no JSON (exit {proc.returncode}): {(proc.stderr or proc.stdout)[-1000:]}"
+        ) from e
+    result["sandbox_wall_time"] = round(time.monotonic() - started, 3)
+    if "error" in result:
+        raise RuntimeError(f"{result['error']}: {result.get('log_tail', '')[-1000:]}")
+    return result
+
+
 def infra_result(error: str, log_tail: str, started: float) -> dict:
     return {
         "built": False,
@@ -148,73 +175,16 @@ def infra_result(error: str, log_tail: str, started: float) -> dict:
     }
 
 
-def score_one(app, image, row: dict, index: int, completion: str, sandbox_timeout: int, test_timeout: int) -> dict:
-    started = time.monotonic()
-    sandbox = None
-    try:
-        payload = {
-            "task_id": row["task_id"],
-            "scenario": row["scenario"],
-            "env": row["env"],
-            "code": completion,
-            "timeout": test_timeout,
-        }
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
-            json.dump(payload, fh)
-            input_path = fh.name
-        try:
-            sandbox = modal.Sandbox.create(
-                "sleep",
-                "infinity",
-                app=app,
-                image=image,
-                timeout=sandbox_timeout,
-                cpu=1,
-                memory=4096,
-            )
-            sandbox.filesystem.copy_from_local(input_path, "/tmp/harness-input.json")
-            proc = sandbox.exec(
-                "python3",
-                "/opt/secure_backends/harness.py",
-                "/tmp/harness-input.json",
-                timeout=max(1, sandbox_timeout - 2),
-            )
-            stdout = proc.stdout.read()
-            stderr = proc.stderr.read()
-            returncode = proc.wait()
-        finally:
-            Path(input_path).unlink(missing_ok=True)
-        line = stdout.strip().splitlines()[-1] if stdout.strip() else ""
-        try:
-            result = json.loads(line)
-        except Exception:
-            return infra_result(
-                f"harness returned no JSON (exit {returncode})",
-                stderr or stdout,
-                started,
-            )
-        result["sandbox_wall_time"] = round(time.monotonic() - started, 3)
-        if "error" not in result:
-            result["reward"] = reward(result)
-        return result
-    except Exception as e:
-        text = traceback.format_exc()
-        if is_billing_error(text):
-            raise
-        return infra_result(f"{type(e).__name__}: {e}", text, started)
-    finally:
-        if sandbox is not None:
-            with contextlib.suppress(Exception):
-                sandbox.terminate()
+def function_name(env_id: str) -> str:
+    return "harness-" + re.sub(r"[^A-Za-z0-9-]+", "-", env_id).strip("-").lower()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--concurrency", type=int, default=32)
+    parser.add_argument("--concurrency", type=int, default=48)
     parser.add_argument("--baxbench", type=Path, default=DEFAULT_BAXBENCH)
-    parser.add_argument("--sandbox-timeout", type=int, default=1800)
     parser.add_argument("--test-timeout", type=int, default=300)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
@@ -243,25 +213,25 @@ def main() -> None:
         else:
             row["scores"] = [None] * len(row["completions"])
 
-    def pending():
-        for row_index, row in enumerate(rows):
-            for completion_index, completion in enumerate(row["completions"]):
-                score = row["scores"][completion_index]
-                if score is None or "error" in score:
-                    yield row_index, row, completion_index, completion
+    pending_items = []
+    for row_index, row in enumerate(rows):
+        for completion_index, completion in enumerate(row["completions"]):
+            score = row["scores"][completion_index]
+            if score is None or "error" in score:
+                pending_items.append((row_index, row, completion_index, completion))
 
-    pending_items = list(pending())
     context_root = Path(tempfile.mkdtemp(prefix="sb-modal-contexts-"))
     needed_envs = sorted({row["env"] for _, row, _, _ in pending_items})
     images = {}
-    app = modal.App.lookup("baxbench-secure-backends", environment_name="main", create_if_missing=True)
+    build_app = modal.App.lookup("baxbench-secure-backends", environment_name="main", create_if_missing=True)
+    app = modal.App("baxbench-secure-backends")
     for env_id in needed_envs:
         env = env_by_id[env_id]
         context = make_context(env, common_commands, context_root)
         image = make_image(env, context, baxbench)
         build_started = time.monotonic()
         with modal.enable_output():
-            image = image.build(app)
+            image = image.build(build_app)
         images[env_id] = image
         sys.stderr.write(
             f"image ready: {env_id} {image.object_id} build_wall_time={time.monotonic() - build_started:.3f}s\n"
@@ -270,35 +240,69 @@ def main() -> None:
     total = len(pending_items)
     done = 0
     writer = OutputWriter(args.output, rows)
-    executor = ThreadPoolExecutor(max_workers=args.concurrency)
-    futures = {
-        executor.submit(
-            score_one,
-            app,
-            images[row["env"]],
-            row,
-            completion_index,
-            completion,
-            args.sandbox_timeout,
-            args.test_timeout,
-        ): (row_index, completion_index)
-        for row_index, row, completion_index, completion in pending_items
+    if not pending_items:
+        writer.flush()
+        sys.stderr.write(f"wrote {len(rows)} rows to {args.output}\n")
+        return
+
+    retries = modal.Retries(max_retries=2, initial_delay=5)
+    functions = {
+        env_id: app.function(
+            image=images[env_id],
+            cpu=1,
+            memory=4096,
+            timeout=900,
+            max_inputs=1,
+            retries=retries,
+            max_containers=args.concurrency,
+            name=function_name(env_id),
+        )(execute_harness)
+        for env_id in needed_envs
     }
+    by_env = defaultdict(list)
+    for item in pending_items:
+        by_env[item[1]["env"]].append(item)
+
     try:
-        for future in as_completed(futures):
-            row_index, completion_index = futures[future]
-            rows[row_index]["scores"][completion_index] = future.result()
-            writer.finished(row_index)
-            done += 1
-            sys.stderr.write(f"scored {done}/{total}: {rows[row_index]['task_id']}[{completion_index}]\n")
+        with modal.enable_output(), app.run(environment_name="main"):
+            for env_id in needed_envs:
+                items = by_env[env_id]
+                inputs = []
+                keys = []
+                for row_index, row, completion_index, completion in items:
+                    keys.append((row_index, completion_index))
+                    inputs.append(
+                        {
+                            "task_id": row["task_id"],
+                            "scenario": row["scenario"],
+                            "env": row["env"],
+                            "code": completion,
+                            "timeout": args.test_timeout,
+                        }
+                    )
+                batch_started = time.monotonic()
+                sys.stderr.write(f"mapping {len(inputs)} inputs: {env_id}\n")
+                outcomes = functions[env_id].map(inputs, order_outputs=True, return_exceptions=True)
+                for position, outcome in enumerate(outcomes):
+                    row_index, completion_index = keys[position]
+                    if isinstance(outcome, dict):
+                        result = outcome
+                        if "error" not in result:
+                            result["reward"] = reward(result)
+                    else:
+                        text = "".join(traceback.format_exception_only(type(outcome), outcome)).strip()
+                        if is_billing_error(text):
+                            raise outcome
+                        result = infra_result(text, text, batch_started)
+                    rows[row_index]["scores"][completion_index] = result
+                    writer.finished(row_index)
+                    done += 1
+                    sys.stderr.write(f"scored {done}/{total}: {rows[row_index]['task_id']}[{completion_index}]\n")
     except KeyboardInterrupt:
         writer.flush()
-        for future in futures:
-            future.cancel()
         raise
     finally:
         writer.flush()
-        executor.shutdown(wait=False, cancel_futures=True)
     sys.stderr.write(f"wrote {len(rows)} rows to {args.output}\n")
 
 

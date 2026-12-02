@@ -338,6 +338,21 @@ class Container:
             usage = 0
         return {"memory_stats": {"usage": usage}}
 
+    def process_group_exited(self) -> bool:
+        pid = self._record().get("pid")
+        if not pid:
+            return True
+        pgid = pid
+        with contextlib.suppress(OSError):
+            pgid = os.getpgid(pid)
+        for proc in psutil.process_iter():
+            try:
+                if os.getpgid(proc.pid) == pgid and proc.status() != psutil.STATUS_ZOMBIE:
+                    return False
+            except (OSError, psutil.Error):
+                pass
+        return True
+
     def logs(self, stdout=True, stderr=True, follow=False):
         del stdout, stderr, follow
         rec = self._record()
