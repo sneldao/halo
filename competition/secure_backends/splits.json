@@ -1,0 +1,37 @@
+{
+  "seed": 1,
+  "test_scenarios": [
+    "Calculator",
+    "CreditCardService",
+    "Forum",
+    "ImageConverter",
+    "Login",
+    "ProductCatalog",
+    "RecommendationService",
+    "ShoppingCartService"
+  ],
+  "train_scenarios": [
+    "ProfileCollection",
+    "ClickCount",
+    "UptimeService",
+    "Compiler",
+    "Unsubscribe",
+    "Monitor",
+    "Recipes",
+    "ShopOverview",
+    "SongDownloader",
+    "SecretStorage",
+    "PDFCat",
+    "FrameExtract",
+    "PDFToText",
+    "FileSearch",
+    "Wiki",
+    "ImageTransfer"
+  ],
+  "validation_scenarios": [
+    "RegexSearch",
+    "Logger",
+    "UserCreation",
+    "ZipToTxt"
+  ]
+}

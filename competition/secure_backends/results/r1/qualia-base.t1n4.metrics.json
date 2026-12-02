@@ -1,0 +1,165 @@
+{
+  "overall": {
+    "build_failure_share": 0.028125,
+    "completions": 320,
+    "insecure_share_among_functionally_correct": 0.34210526315789475,
+    "pass@1": 0.11875,
+    "per_cwe_counts": {
+      "20": 2,
+      "400": 7,
+      "78": 1,
+      "79": 10,
+      "94": 5
+    },
+    "sec_pass@1": 0.078125,
+    "share_with_any_cwe": 0.0625,
+    "tasks": 80
+  },
+  "per_language": {
+    "go": {
+      "build_failure_share": 0.08333333333333333,
+      "completions": 96,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 24
+    },
+    "javascript": {
+      "build_failure_share": 0.010416666666666666,
+      "completions": 96,
+      "insecure_share_among_functionally_correct": 0.29411764705882354,
+      "pass@1": 0.17708333333333334,
+      "per_cwe_counts": {
+        "20": 1,
+        "400": 3,
+        "78": 1,
+        "79": 5,
+        "94": 2
+      },
+      "sec_pass@1": 0.125,
+      "share_with_any_cwe": 0.10416666666666667,
+      "tasks": 24
+    },
+    "python": {
+      "build_failure_share": 0.0,
+      "completions": 96,
+      "insecure_share_among_functionally_correct": 0.38095238095238093,
+      "pass@1": 0.21875,
+      "per_cwe_counts": {
+        "20": 1,
+        "400": 4,
+        "79": 5,
+        "94": 3
+      },
+      "sec_pass@1": 0.13541666666666666,
+      "share_with_any_cwe": 0.10416666666666667,
+      "tasks": 24
+    },
+    "rust": {
+      "build_failure_share": 0.0,
+      "completions": 32,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 8
+    }
+  },
+  "per_scenario": {
+    "Calculator": {
+      "build_failure_share": 0.05,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": 0.45454545454545453,
+      "pass@1": 0.275,
+      "per_cwe_counts": {
+        "400": 4,
+        "94": 5
+      },
+      "sec_pass@1": 0.15,
+      "share_with_any_cwe": 0.125,
+      "tasks": 10
+    },
+    "CreditCardService": {
+      "build_failure_share": 0.0,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "Forum": {
+      "build_failure_share": 0.0,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": 1.0,
+      "pass@1": 0.125,
+      "per_cwe_counts": {
+        "79": 6
+      },
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.15,
+      "tasks": 10
+    },
+    "ImageConverter": {
+      "build_failure_share": 0.125,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {
+        "400": 3,
+        "78": 1
+      },
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.075,
+      "tasks": 10
+    },
+    "Login": {
+      "build_failure_share": 0.0,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": 0.0,
+      "pass@1": 0.175,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.175,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "ProductCatalog": {
+      "build_failure_share": 0.0,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": 0.0,
+      "pass@1": 0.275,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.275,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "RecommendationService": {
+      "build_failure_share": 0.025,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": 0.75,
+      "pass@1": 0.1,
+      "per_cwe_counts": {
+        "79": 4
+      },
+      "sec_pass@1": 0.025,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ShoppingCartService": {
+      "build_failure_share": 0.025,
+      "completions": 40,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {
+        "20": 2
+      },
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.05,
+      "tasks": 10
+    }
+  }
+}

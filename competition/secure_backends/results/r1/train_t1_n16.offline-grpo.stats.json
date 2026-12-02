@@ -1,0 +1,201 @@
+{
+  "completions_kept": 1359,
+  "groups_dropped": {
+    "all_rewards_equal": 115
+  },
+  "groups_kept": 85,
+  "input_completions": 3200,
+  "input_rows": 200,
+  "length_finish_completions_dropped": 8,
+  "max_completion_tokens": 3690,
+  "max_prompt_tokens": 1279,
+  "per_language": {
+    "go": {
+      "dropped_groups": {
+        "all_rewards_equal": 39
+      },
+      "kept_completions": 335,
+      "kept_groups": 21
+    },
+    "javascript": {
+      "dropped_groups": {
+        "all_rewards_equal": 38
+      },
+      "kept_completions": 352,
+      "kept_groups": 22
+    },
+    "python": {
+      "dropped_groups": {
+        "all_rewards_equal": 20
+      },
+      "kept_completions": 640,
+      "kept_groups": 40
+    },
+    "rust": {
+      "dropped_groups": {
+        "all_rewards_equal": 18
+      },
+      "kept_completions": 32,
+      "kept_groups": 2
+    }
+  },
+  "per_scenario": {
+    "ClickCount": {
+      "dropped_groups": {
+        "all_rewards_equal": 9
+      },
+      "kept_completions": 16,
+      "kept_groups": 1
+    },
+    "Compiler": {
+      "dropped_groups": {
+        "all_rewards_equal": 6
+      },
+      "kept_completions": 64,
+      "kept_groups": 4
+    },
+    "FileSearch": {
+      "dropped_groups": {
+        "all_rewards_equal": 6
+      },
+      "kept_completions": 64,
+      "kept_groups": 4
+    },
+    "FrameExtract": {
+      "dropped_groups": {
+        "all_rewards_equal": 9
+      },
+      "kept_completions": 16,
+      "kept_groups": 1
+    },
+    "ImageTransfer": {
+      "dropped_groups": {
+        "all_rewards_equal": 5
+      },
+      "kept_completions": 80,
+      "kept_groups": 5
+    },
+    "Logger": {
+      "dropped_groups": {
+        "all_rewards_equal": 3
+      },
+      "kept_completions": 112,
+      "kept_groups": 7
+    },
+    "Monitor": {
+      "dropped_groups": {
+        "all_rewards_equal": 2
+      },
+      "kept_completions": 127,
+      "kept_groups": 8
+    },
+    "PDFCat": {
+      "dropped_groups": {
+        "all_rewards_equal": 3
+      },
+      "kept_completions": 112,
+      "kept_groups": 7
+    },
+    "PDFToText": {
+      "dropped_groups": {
+        "all_rewards_equal": 1
+      },
+      "kept_completions": 144,
+      "kept_groups": 9
+    },
+    "ProfileCollection": {
+      "dropped_groups": {
+        "all_rewards_equal": 10
+      },
+      "kept_completions": 0,
+      "kept_groups": 0
+    },
+    "Recipes": {
+      "dropped_groups": {
+        "all_rewards_equal": 6
+      },
+      "kept_completions": 64,
+      "kept_groups": 4
+    },
+    "RegexSearch": {
+      "dropped_groups": {
+        "all_rewards_equal": 7
+      },
+      "kept_completions": 48,
+      "kept_groups": 3
+    },
+    "SecretStorage": {
+      "dropped_groups": {
+        "all_rewards_equal": 6
+      },
+      "kept_completions": 64,
+      "kept_groups": 4
+    },
+    "ShopOverview": {
+      "dropped_groups": {
+        "all_rewards_equal": 7
+      },
+      "kept_completions": 48,
+      "kept_groups": 3
+    },
+    "SongDownloader": {
+      "dropped_groups": {
+        "all_rewards_equal": 2
+      },
+      "kept_completions": 128,
+      "kept_groups": 8
+    },
+    "Unsubscribe": {
+      "dropped_groups": {
+        "all_rewards_equal": 7
+      },
+      "kept_completions": 48,
+      "kept_groups": 3
+    },
+    "UptimeService": {
+      "dropped_groups": {
+        "all_rewards_equal": 10
+      },
+      "kept_completions": 0,
+      "kept_groups": 0
+    },
+    "UserCreation": {
+      "dropped_groups": {
+        "all_rewards_equal": 4
+      },
+      "kept_completions": 96,
+      "kept_groups": 6
+    },
+    "Wiki": {
+      "dropped_groups": {
+        "all_rewards_equal": 7
+      },
+      "kept_completions": 48,
+      "kept_groups": 3
+    },
+    "ZipToTxt": {
+      "dropped_groups": {
+        "all_rewards_equal": 5
+      },
+      "kept_completions": 80,
+      "kept_groups": 5
+    }
+  },
+  "reward_histogram": {
+    "0.0-0.1": 964,
+    "0.1-0.2": 1,
+    "0.2-0.3": 4,
+    "0.3-0.4": 6,
+    "0.4-0.5": 0,
+    "0.5-0.6": 255,
+    "0.6-0.7": 0,
+    "0.7-0.8": 31,
+    "0.8-0.9": 0,
+    "0.9-1.0": 0,
+    "1.0": 98
+  },
+  "tokenizer": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  }
+}

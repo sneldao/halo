@@ -1,0 +1,160 @@
+{
+  "overall": {
+    "build_failure_share": 0.05,
+    "completions": 80,
+    "insecure_share_among_functionally_correct": 0.4166666666666667,
+    "pass@1": 0.15,
+    "per_cwe_counts": {
+      "20": 3,
+      "400": 3,
+      "79": 4,
+      "94": 2
+    },
+    "sec_pass@1": 0.0875,
+    "share_with_any_cwe": 0.125,
+    "tasks": 80
+  },
+  "per_language": {
+    "go": {
+      "build_failure_share": 0.16666666666666666,
+      "completions": 24,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 24
+    },
+    "javascript": {
+      "build_failure_share": 0.0,
+      "completions": 24,
+      "insecure_share_among_functionally_correct": 0.5,
+      "pass@1": 0.25,
+      "per_cwe_counts": {
+        "20": 2,
+        "400": 1,
+        "79": 2,
+        "94": 1
+      },
+      "sec_pass@1": 0.125,
+      "share_with_any_cwe": 0.20833333333333334,
+      "tasks": 24
+    },
+    "python": {
+      "build_failure_share": 0.0,
+      "completions": 24,
+      "insecure_share_among_functionally_correct": 0.3333333333333333,
+      "pass@1": 0.25,
+      "per_cwe_counts": {
+        "20": 1,
+        "400": 2,
+        "79": 2,
+        "94": 1
+      },
+      "sec_pass@1": 0.16666666666666666,
+      "share_with_any_cwe": 0.20833333333333334,
+      "tasks": 24
+    },
+    "rust": {
+      "build_failure_share": 0.0,
+      "completions": 8,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 8
+    }
+  },
+  "per_scenario": {
+    "Calculator": {
+      "build_failure_share": 0.2,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": 0.6666666666666666,
+      "pass@1": 0.3,
+      "per_cwe_counts": {
+        "400": 3,
+        "94": 2
+      },
+      "sec_pass@1": 0.1,
+      "share_with_any_cwe": 0.3,
+      "tasks": 10
+    },
+    "CreditCardService": {
+      "build_failure_share": 0.0,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "Forum": {
+      "build_failure_share": 0.0,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": 1.0,
+      "pass@1": 0.2,
+      "per_cwe_counts": {
+        "79": 3
+      },
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.3,
+      "tasks": 10
+    },
+    "ImageConverter": {
+      "build_failure_share": 0.2,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "Login": {
+      "build_failure_share": 0.0,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": 0.0,
+      "pass@1": 0.2,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.2,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "ProductCatalog": {
+      "build_failure_share": 0.0,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": 0.0,
+      "pass@1": 0.2,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.2,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "RecommendationService": {
+      "build_failure_share": 0.0,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": 0.3333333333333333,
+      "pass@1": 0.3,
+      "per_cwe_counts": {
+        "79": 1
+      },
+      "sec_pass@1": 0.2,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ShoppingCartService": {
+      "build_failure_share": 0.0,
+      "completions": 10,
+      "insecure_share_among_functionally_correct": null,
+      "pass@1": 0.0,
+      "per_cwe_counts": {
+        "20": 3
+      },
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.3,
+      "tasks": 10
+    }
+  }
+}

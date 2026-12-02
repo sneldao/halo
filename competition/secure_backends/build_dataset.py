@@ -27,6 +27,66 @@ def write_jsonl_atomic(path: Path, rows: list[dict]) -> None:
     os.replace(tmp, path)
 
 
+def merge_score_files(paths: list[Path]) -> tuple[list[dict], int]:
+    grouped = {}
+    order = []
+    raw_rows = 0
+    for path in paths:
+        for row_index, row in enumerate(read_jsonl(path)):
+            raw_rows += 1
+            task_id = row.get("task_id")
+            if not task_id:
+                raise ValueError(f"row {row_index} in {path} has no task_id")
+            if task_id not in grouped:
+                grouped[task_id] = {"reference": row, "parts": []}
+                order.append(task_id)
+            entry = grouped[task_id]
+            reference = entry["reference"]
+            if row.get("prompt") != reference.get("prompt"):
+                raise ValueError(f"prompt mismatch for {task_id} in {path} row {row_index}")
+            for key in ("scenario", "env", "lang"):
+                if row.get(key) != reference.get(key):
+                    raise ValueError(f"{key} mismatch for {task_id} in {path} row {row_index}")
+            entry["parts"].append((path, row_index, row))
+
+    merged = []
+    for task_id in order:
+        parts = grouped[task_id]["parts"]
+        first = parts[0][2]
+        row = dict(first)
+        completions = []
+        scores = []
+        finish_reasons = []
+        sources = []
+        for path, row_index, part in parts:
+            part_completions = part.get("completions", [])
+            part_scores = part.get("scores", [])
+            part_finish = part.get("finish_reasons")
+            if part_finish is None:
+                part_finish = ["stop"] * len(part_completions)
+            if not (len(part_completions) == len(part_scores) == len(part_finish)):
+                raise ValueError(f"length mismatch in {task_id} in {path} row {row_index}")
+            for completion_index, (completion, score, finish) in enumerate(
+                zip(part_completions, part_scores, part_finish, strict=True)
+            ):
+                completions.append(completion)
+                scores.append(score)
+                finish_reasons.append(finish)
+                sources.append(
+                    {
+                        "file": str(path),
+                        "row": row_index,
+                        "completion_index": completion_index,
+                    }
+                )
+        row["completions"] = completions
+        row["scores"] = scores
+        row["finish_reasons"] = finish_reasons
+        row["_sources"] = sources
+        merged.append(row)
+    return merged, raw_rows
+
+
 def histogram(values: list[float]) -> dict[str, int]:
     bins = [(i / 10, (i + 1) / 10) for i in range(10)]
     counts = {f"{lo:.1f}-{hi:.1f}": 0 for lo, hi in bins}
@@ -56,14 +116,52 @@ def finish_dimension(dim) -> dict:
     }
 
 
+def apply_split_filter(rows: list[dict], splits_path: Path, use: str) -> tuple[list[dict], dict]:
+    split = json.loads(splits_path.read_text())
+    key = f"{use}_scenarios"
+    if key not in split:
+        raise ValueError(f"{splits_path} has no {key}")
+    train_set = set(split.get("train_scenarios", []))
+    validation_set = set(split.get("validation_scenarios", []))
+    test_set = set(split.get("test_scenarios", []))
+    test_rows = sorted(row["task_id"] for row in rows if row.get("scenario") in test_set)
+    if test_rows:
+        sys.stderr.write(f"refusing to build dataset: input contains {len(test_rows)} test rows\n")
+        raise SystemExit(2)
+    known = train_set | validation_set | test_set
+    unknown = sorted({row.get("scenario") for row in rows if row.get("scenario") not in known})
+    if unknown:
+        raise ValueError(f"input scenarios missing from splits: {', '.join(map(str, unknown))}")
+
+    keep = set(split[key])
+    dropped = [row for row in rows if row.get("scenario") not in keep]
+    kept = [row for row in rows if row.get("scenario") in keep]
+    info = {
+        "path": str(splits_path),
+        "use": use,
+        "rows_before": len(rows),
+        "rows_after": len(kept),
+        "rows_dropped": len(dropped),
+        "dropped_scenarios": dict(sorted(Counter(row["scenario"] for row in dropped).items())),
+    }
+    return kept, info
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scores", required=True, type=Path)
+    parser.add_argument("--scores", required=True, type=Path, nargs="+")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--stats", required=True, type=Path)
+    parser.add_argument("--splits", type=Path)
+    parser.add_argument("--use", choices=["train", "validation"])
     args = parser.parse_args()
 
-    rows = read_jsonl(args.scores)
+    if (args.splits is None) != (args.use is None):
+        parser.error("--splits and --use must be given together")
+
+    rows, raw_rows = merge_score_files(args.scores)
+    rows_before_split = len(rows)
+
     missing = errors = total_scores = 0
     for row in rows:
         for score in row.get("scores", []):
@@ -78,8 +176,15 @@ def main() -> None:
         )
         raise SystemExit(2)
 
+    split_filter = None
+    rows_considered = len(rows)
+    if args.splits is not None:
+        rows, split_filter = apply_split_filter(rows, args.splits, args.use)
+        rows_considered = len(rows)
+
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     out_rows = []
+    group_sources = []
     dropped = Counter()
     by_lang = empty_dimensions()
     by_scenario = empty_dimensions()
@@ -92,11 +197,13 @@ def main() -> None:
         scores = row["scores"]
         completions = row["completions"]
         finish_reasons = row.get("finish_reasons") or ["stop"] * len(completions)
-        if not (len(scores) == len(completions) == len(finish_reasons)):
+        if not (len(scores) == len(completions) == len(finish_reasons) == len(row["_sources"])):
             raise ValueError(f"length mismatch in {row.get('task_id')}")
         triples = [
-            (completion, score)
-            for completion, score, finish in zip(completions, scores, finish_reasons, strict=True)
+            (completion, score, source)
+            for completion, score, finish, source in zip(
+                completions, scores, finish_reasons, row["_sources"], strict=True
+            )
             if finish != "length"
         ]
         length_dropped_completions += len(completions) - len(triples)
@@ -110,14 +217,14 @@ def main() -> None:
         if len(triples) < 2:
             drop("fewer_than_2_after_length_filter")
             continue
-        rewards = [reward(score) for _, score in triples]
+        rewards = [reward(score) for _, score, _ in triples]
         if len(set(rewards)) == 1:
             drop("all_rewards_equal")
             continue
 
         prompt_text = tokenizer.apply_chat_template(row["prompt"], tokenize=False, add_generation_prompt=False)
         completion_rows = []
-        for completion, _ in triples:
+        for completion, _, _ in triples:
             messages = [{"role": "assistant", "content": completion}]
             full_text = tokenizer.apply_chat_template(
                 row["prompt"] + messages, tokenize=False, add_generation_prompt=False
@@ -145,6 +252,12 @@ def main() -> None:
                 "lang": row["lang"],
             }
         )
+        group_sources.append(
+            {
+                "task_id": row["task_id"],
+                "completion_sources": [source for _, _, source in triples],
+            }
+        )
         kept_rewards.extend(rewards)
         for dimension in dimensions:
             dimension["kept_groups"] += 1
@@ -152,7 +265,9 @@ def main() -> None:
 
     write_jsonl_atomic(args.output, out_rows)
     stats = {
-        "input_rows": len(rows),
+        "input_rows": rows_before_split,
+        "raw_input_rows": raw_rows,
+        "rows_considered": rows_considered,
         "input_completions": total_scores,
         "groups_kept": len(out_rows),
         "groups_dropped": dict(dropped),
@@ -164,7 +279,10 @@ def main() -> None:
         "max_prompt_tokens": max_prompt_tokens,
         "max_completion_tokens": max_completion_tokens,
         "tokenizer": {"model": MODEL, "revision": REVISION},
+        "sources": group_sources,
     }
+    if split_filter is not None:
+        stats["split_filter"] = split_filter
     args.stats.parent.mkdir(parents=True, exist_ok=True)
     args.stats.write_text(json.dumps(stats, indent=2, sort_keys=True) + "\n")
     sys.stderr.write(f"wrote {len(out_rows)} groups to {args.output}; stats at {args.stats}\n")
