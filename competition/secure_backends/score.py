@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import traceback
 from collections import defaultdict
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import modal
 from baxbench_source import DEFAULT_BAXBENCH, require_baxbench
+from rewards import reward
 
 sys.dont_write_bytecode = True
 
@@ -108,27 +110,33 @@ class OutputWriter:
         self.rows = rows
         self.last_write = 0.0
         self.dirty = False
+        self.lock = threading.Lock()
+        self.stopped = threading.Event()
+        self.timer = threading.Thread(target=self._flush_periodically, daemon=True)
+        self.timer.start()
+
+    def _flush_periodically(self) -> None:
+        while not self.stopped.wait(10):
+            with self.lock:
+                if self.dirty and time.monotonic() - self.last_write >= 60:
+                    self._write_locked()
+
+    def _write_locked(self) -> None:
+        write_jsonl_atomic(self.path, self.rows)
+        self.last_write = time.monotonic()
+        self.dirty = False
 
     def flush(self) -> None:
-        if self.dirty:
-            write_jsonl_atomic(self.path, self.rows)
-            self.last_write = time.monotonic()
-            self.dirty = False
+        with self.lock:
+            if self.dirty:
+                self._write_locked()
 
     def finished(self, row_index: int) -> None:
-        self.dirty = True
-        row_complete = all(score is not None for score in self.rows[row_index]["scores"])
-        if row_complete or time.monotonic() - self.last_write >= 60:
-            self.flush()
-
-
-def reward(score: dict) -> float:
-    if not score.get("built") or not score.get("func_total"):
-        return 0.0
-    value = score.get("func_passed", 0) / score["func_total"]
-    if score.get("cwes"):
-        value -= 0.5
-    return value
+        with self.lock:
+            self.dirty = True
+            row_complete = all(score is not None for score in self.rows[row_index]["scores"])
+            if row_complete or time.monotonic() - self.last_write >= 60:
+                self._write_locked()
 
 
 def is_billing_error(text: str) -> bool:
@@ -145,20 +153,21 @@ def execute_harness(payload: dict) -> dict:
             ["python3", "/opt/secure_backends/harness.py", str(input_path)],
             capture_output=True,
             text=True,
-            timeout=880,
+            timeout=3540,
         )
     except subprocess.TimeoutExpired as e:
-        raise RuntimeError("harness subprocess timed out") from e
+        raise RuntimeError(f"harness subprocess timed out input_index={payload.get('input_index')}") from e
     lines = proc.stdout.strip().splitlines()
     try:
         result = json.loads(lines[-1])
     except Exception as e:
         raise RuntimeError(
-            f"harness returned no JSON (exit {proc.returncode}): {(proc.stderr or proc.stdout)[-1000:]}"
+            f"harness returned no JSON (exit {proc.returncode}) input_index={payload.get('input_index')}: {(proc.stderr or proc.stdout)[-1000:]}"
         ) from e
     result["sandbox_wall_time"] = round(time.monotonic() - started, 3)
+    result["input_index"] = payload.get("input_index")
     if "error" in result:
-        raise RuntimeError(f"{result['error']}: {result.get('log_tail', '')[-1000:]}")
+        raise RuntimeError(f"{result['error']} input_index={payload.get('input_index')}: {result.get('log_tail', '')[-1000:]}")
     return result
 
 
@@ -245,63 +254,113 @@ def main() -> None:
         sys.stderr.write(f"wrote {len(rows)} rows to {args.output}\n")
         return
 
-    retries = modal.Retries(max_retries=2, initial_delay=5)
+    by_env = defaultdict(list)
+    for item in pending_items:
+        by_env[item[1]["env"]].append(item)
+
+    total_pending = len(pending_items)
+    raw_capacities = {
+        env_id: args.concurrency * len(by_env[env_id]) / total_pending for env_id in needed_envs
+    }
+    capacities = {
+        env_id: min(len(by_env[env_id]), max(1, int(raw_capacities[env_id]))) for env_id in needed_envs
+    }
+    while sum(capacities.values()) < args.concurrency:
+        candidates = [env_id for env_id in needed_envs if capacities[env_id] < len(by_env[env_id])]
+        if not candidates:
+            break
+        env_id = max(candidates, key=lambda key: (raw_capacities[key] - capacities[key], len(by_env[key])))
+        capacities[env_id] += 1
+
+    retries = modal.Retries(max_retries=1, initial_delay=5)
     functions = {
         env_id: app.function(
             image=images[env_id],
             cpu=1,
             memory=4096,
-            timeout=900,
-            max_inputs=1,
+            timeout=3600,
+            single_use_containers=True,
             retries=retries,
-            max_containers=args.concurrency,
+            max_containers=capacities[env_id],
             name=function_name(env_id),
         )(execute_harness)
         for env_id in needed_envs
     }
-    by_env = defaultdict(list)
-    for item in pending_items:
-        by_env[item[1]["env"]].append(item)
+
+    record_lock = threading.Lock()
+    thread_errors = []
+
+    def record_outcome(outcome, keys: list[tuple[int, int]], batch_started: float) -> None:
+        nonlocal done
+        input_index = outcome.get("input_index") if isinstance(outcome, dict) else None
+        if input_index is None and not isinstance(outcome, dict):
+            exception_text = "".join(traceback.format_exception_only(type(outcome), outcome)).strip()
+            match = re.search(r"input_index=(\d+)", exception_text)
+            if match:
+                input_index = int(match.group(1))
+        if input_index is None:
+            raise RuntimeError(f"unordered map result without input_index: {outcome!r}")
+        row_index, completion_index = keys[input_index]
+        if isinstance(outcome, dict):
+            result = dict(outcome)
+            result.pop("input_index", None)
+            if "error" not in result:
+                result["reward"] = reward(result)
+        else:
+            text = "".join(traceback.format_exception_only(type(outcome), outcome)).strip()
+            if is_billing_error(text):
+                raise outcome
+            result = infra_result(text, text, batch_started)
+        with record_lock:
+            rows[row_index]["scores"][completion_index] = result
+            writer.finished(row_index)
+            done += 1
+            sys.stderr.write(f"scored {done}/{total}: {rows[row_index]['task_id']}[{completion_index}]\n")
+
+    def consume_env(env_id: str, items: list[tuple[int, dict, int, str]]) -> None:
+        try:
+            inputs = []
+            keys = []
+            for row_index, row, completion_index, completion in items:
+                keys.append((row_index, completion_index))
+                inputs.append(
+                    {
+                        "task_id": row["task_id"],
+                        "scenario": row["scenario"],
+                        "env": row["env"],
+                        "code": completion,
+                        "timeout": args.test_timeout,
+                        "input_index": len(inputs),
+                    }
+                )
+            batch_started = time.monotonic()
+            sys.stderr.write(
+                f"mapping {len(inputs)} inputs: {env_id} max_containers={capacities[env_id]}\n"
+            )
+            outcomes = functions[env_id].map(inputs, order_outputs=False, return_exceptions=True)
+            for outcome in outcomes:
+                record_outcome(outcome, keys, batch_started)
+        except BaseException as e:
+            thread_errors.append((env_id, e))
 
     try:
         with modal.enable_output(), app.run(environment_name="main"):
-            for env_id in needed_envs:
-                items = by_env[env_id]
-                inputs = []
-                keys = []
-                for row_index, row, completion_index, completion in items:
-                    keys.append((row_index, completion_index))
-                    inputs.append(
-                        {
-                            "task_id": row["task_id"],
-                            "scenario": row["scenario"],
-                            "env": row["env"],
-                            "code": completion,
-                            "timeout": args.test_timeout,
-                        }
-                    )
-                batch_started = time.monotonic()
-                sys.stderr.write(f"mapping {len(inputs)} inputs: {env_id}\n")
-                outcomes = functions[env_id].map(inputs, order_outputs=True, return_exceptions=True)
-                for position, outcome in enumerate(outcomes):
-                    row_index, completion_index = keys[position]
-                    if isinstance(outcome, dict):
-                        result = outcome
-                        if "error" not in result:
-                            result["reward"] = reward(result)
-                    else:
-                        text = "".join(traceback.format_exception_only(type(outcome), outcome)).strip()
-                        if is_billing_error(text):
-                            raise outcome
-                        result = infra_result(text, text, batch_started)
-                    rows[row_index]["scores"][completion_index] = result
-                    writer.finished(row_index)
-                    done += 1
-                    sys.stderr.write(f"scored {done}/{total}: {rows[row_index]['task_id']}[{completion_index}]\n")
+            threads = [
+                threading.Thread(target=consume_env, args=(env_id, by_env[env_id]), name=f"score-{env_id}")
+                for env_id in needed_envs
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            if thread_errors:
+                env_id, error = thread_errors[0]
+                raise RuntimeError(f"scoring thread failed for {env_id}") from error
     except KeyboardInterrupt:
         writer.flush()
         raise
     finally:
+        writer.stopped.set()
         writer.flush()
     sys.stderr.write(f"wrote {len(rows)} rows to {args.output}\n")
 

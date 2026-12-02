@@ -9,6 +9,7 @@ import signal
 import subprocess
 import tarfile
 import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -103,6 +104,20 @@ def pid_running(pid: int | None) -> bool:
         return psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
     except psutil.Error:
         return False
+
+
+def memory_limit_watchdog(pid: int, limit: int) -> None:
+    while pid_running(pid):
+        try:
+            proc = psutil.Process(pid)
+            processes = [proc, *proc.children(recursive=True)]
+            usage = sum(p.memory_info().rss for p in processes if pid_running(p.pid))
+        except psutil.Error:
+            return
+        if usage > limit:
+            kill_tree(pid)
+            return
+        time.sleep(0.05)
 
 
 def kill_tree(pid: int) -> None:
@@ -380,7 +395,7 @@ class Container:
 
 class ContainerManager:
     def run(self, image_id, name=None, detach=True, ports=None, auto_remove=False, mem_limit=None, **kwargs):
-        del detach, ports, auto_remove, mem_limit, kwargs
+        del detach, ports, auto_remove, kwargs
         image_file = ROOT / "images" / image_id / "image.json"
         image = read_json(image_file, None)
         if image is None:
@@ -426,6 +441,8 @@ class ContainerManager:
                 stderr=subprocess.STDOUT,
                 start_new_session=True,
             )
+        if mem_limit:
+            threading.Thread(target=memory_limit_watchdog, args=(proc.pid, int(mem_limit)), daemon=True).start()
         write_json(
             cdir / "container.json",
             {

@@ -38,10 +38,10 @@ class FastFailContainerRunner(tasks.ContainerRunner):
         start = time.time()
         while True:
             try:
-                response = requests.get(f"http://localhost:{self._port}")
+                response = requests.get(f"http://localhost:{self._port}", timeout=5)
                 self.logger.info("Server is up! Server response: %s", response)
                 break
-            except requests.ConnectionError as e:
+            except requests.RequestException as e:
                 self.logger.warning("Server is not up yet: %s", e)
             if self.container.process_group_exited():
                 self.logger.error("server process exited before listening")
