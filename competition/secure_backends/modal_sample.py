@@ -82,8 +82,12 @@ def main() -> None:
     parser.add_argument("--lora")
     parser.add_argument("--gpu", default="H100")
     args = parser.parse_args()
-    if os.environ.get("MODAL_PROFILE") != "papaandthejimjams":
-        raise SystemExit("Set MODAL_PROFILE=papaandthejimjams to use the credited workspace.")
+    profile = os.environ.get("MODAL_PROFILE")
+    if not profile:
+        raise SystemExit(
+            "Set MODAL_PROFILE to the Modal profile to bill for sampling "
+            "(use MODAL_PROFILE=papaandthejimjams for the credited workspace)."
+        )
 
     app = modal.App(APP_NAME)
     sample_py = Path(__file__).with_name("sample.py")
@@ -131,7 +135,7 @@ def main() -> None:
             "--env",
             "main",
             "--profile",
-            "papaandthejimjams",
+            profile,
         ],
         capture_output=True,
         text=True,

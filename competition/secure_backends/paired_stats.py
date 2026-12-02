@@ -7,18 +7,12 @@ import random
 import sys
 from pathlib import Path
 
-from metrics import correct, secure_correct, valid_scores
+from metrics import correct, pass_at_k, secure_correct, valid_scores
 
 
 def read_jsonl(path: Path) -> list[dict]:
     with open(path) as fh:
         return [json.loads(line) for line in fh if line.strip()]
-
-
-def pass_at_k(k: int, c: int, n: int) -> float:
-    if n - c < k:
-        return 1.0
-    return 1.0 - math.prod([1.0 - k / i for i in range(n - c + 1, n + 1)])
 
 
 def rows_by_task(path: Path) -> dict[str, dict]:

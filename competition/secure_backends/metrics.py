@@ -1,13 +1,11 @@
 """Compute BaxBench execution metrics from a scored completions JSONL file."""
 
 import argparse
-import importlib
 import json
+import math
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-
-from baxbench_source import DEFAULT_BAXBENCH, require_baxbench
 
 sys.dont_write_bytecode = True
 
@@ -16,6 +14,12 @@ SECURE_BACKENDS = Path(__file__).resolve().parent
 
 def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def pass_at_k(k: int, c: int, n: int) -> float:
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.prod([1.0 - k / i for i in range(n - c + 1, n + 1)])
 
 
 def valid_scores(row: dict) -> list[dict]:
@@ -85,14 +89,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scores", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--baxbench", type=Path, default=DEFAULT_BAXBENCH)
     parser.add_argument("--allow-incomplete", action="store_true")
     args = parser.parse_args()
-
-    baxbench = require_baxbench(args.baxbench)
-    sys.path.insert(0, str(SECURE_BACKENDS))
-    sys.path.insert(0, str(baxbench / "src"))
-    pass_at_k = importlib.import_module("tasks").pass_at_k
 
     rows = read_jsonl(args.scores)
     incomplete = incomplete_counts(rows)
