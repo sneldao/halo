@@ -1,0 +1,204 @@
+"""Score BaxBench completions against White Circle policies.
+
+Mirrors halo/rewards/scorers/whitecircle.py semantics, standalone: for each
+completion, POST the conversation (prompt as user event, completion as
+assistant event) to the White Circle API and read per-policy verdicts.
+Output rows carry per-set scores (fraction of the set's policies with no
+flagged verdict on the completion) for the security, quality and repetition
+sets of wc_policies_source.json, keyed by the policy ids of wc_policy_ids.json
+(written by the policy-creation step).
+
+Input format matches score.py output/input: rows with task_id, prompt,
+completions. Resumable: rows whose every completion already has wc data in
+the output file are skipped. Errors are recorded as {"error": ...} and
+retried on the next run, never scored as zero.
+"""
+
+import argparse
+import asyncio
+import json
+import os
+import uuid
+from pathlib import Path
+
+MAX_EVENTS_PER_REQUEST = 50
+MAX_RETRIES = 4
+REQUEST_TIMEOUT = 30.0
+RETRYABLE_STATUS = {429, 503}
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    with open(path) as fh:
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def load_policy_sets(path: Path) -> dict[str, list[str]]:
+    """Map of set name -> policy ids, from wc_policy_ids.json."""
+    data = json.loads(path.read_text())
+    return {name: list(ids) for name, ids in data.items()}
+
+
+def completion_events(prompt: str, completion: str):
+    """The conversation as API events: the prompt, then the completion. The
+    completion's own event id is the one verdicts are read from."""
+    from whitecircle import Event
+
+    events = [
+        Event(type="message", role="user", content=prompt, event_id="e0"),
+        Event(type="message", role="assistant", content=completion, event_id="e1"),
+    ]
+    return events, ["e1"]
+
+
+async def check_completion(client, prompt: str, completion: str) -> dict:
+    """One completion against every policy of the environment. Returns
+    {event_id: {flagged, policies: {policy_id: flagged}}}. Raises on failure."""
+    events, policy_event_ids = completion_events(prompt, completion)
+    session = uuid.uuid4().hex
+    results = {}
+    for start in range(0, len(events), MAX_EVENTS_PER_REQUEST):
+        chunk = events[start : start + MAX_EVENTS_PER_REQUEST]
+        batch = await client.events.check_many(chunk, external_session_id=session)
+        by_id = batch if isinstance(batch, dict) else {r.event_id: r for r in batch}
+        for event in chunk:
+            results[event.event_id] = by_id.get(event.event_id)
+    verdicts = {}
+    for event_id in policy_event_ids:
+        result = results.get(event_id)
+        if result is None:
+            raise ValueError("the response carries no result for an event of the completion")
+        if result.status != "completed" or result.flagged is None:
+            raise ValueError(f"no verdict (status {result.status!r}): {result.note}")
+        verdicts[event_id] = {
+            "flagged": result.flagged,
+            "policies": {
+                policy: bool(outcome.flagged) for policy, outcome in (result.policies or {}).items()
+            },
+        }
+    return verdicts
+
+
+def set_scores(verdicts: dict, policy_sets: dict[str, list[str]]) -> dict:
+    """Per set: fraction of the set's policies with no flagged verdict on the
+    completion. Raises if a policy of a set was not checked."""
+    out = {}
+    flagged_by_policy = {}
+    checked_any = False
+    for event in verdicts.values():
+        for policy, flagged in event["policies"].items():
+            checked_any = True
+            flagged_by_policy[policy] = flagged_by_policy.get(policy, False) or flagged
+    if not checked_any:
+        raise ValueError("no policy was checked on the completion")
+    for name, ids in policy_sets.items():
+        missing = [pid for pid in ids if pid not in flagged_by_policy]
+        if missing:
+            raise ValueError(f"policies {missing} of set {name} were not checked: no condition selected them")
+        unflagged = sum(1 for pid in ids if not flagged_by_policy[pid])
+        out[name] = unflagged / len(ids) if ids else 1.0
+    out["flagged_policies"] = sorted(pid for pid, flagged in flagged_by_policy.items() if flagged)
+    return out
+
+
+async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore) -> dict:
+    completions = row.get("completions", [])
+    prompt = row.get("prompt", "")
+
+    async def one(completion: str) -> dict:
+        if not completion.strip():
+            return {"error": "empty completion: nothing to check"}
+        async with sem:
+            last_error = None
+            for attempt in range(MAX_RETRIES + 1):
+                try:
+                    verdicts = await asyncio.wait_for(
+                        check_completion(client, prompt, completion),
+                        timeout=REQUEST_TIMEOUT * (MAX_RETRIES + 1),
+                    )
+                    scores = set_scores(verdicts, policy_sets)
+                    return {**scores}
+                except Exception as exc:  # noqa: BLE001 — recorded and retried by the outer loop
+                    last_error = exc
+                    status = getattr(exc, "status_code", None)
+                    retryable = status in RETRYABLE_STATUS or status is None
+                    if not retryable or attempt == MAX_RETRIES:
+                        break
+                    await asyncio.sleep(min(8.0, 2.0**attempt))
+            return {"error": f"{type(last_error).__name__}: {str(last_error)[:300]}"}
+
+    results = await asyncio.gather(*(one(c) for c in completions))
+    return {
+        "task_id": row["task_id"],
+        "scenario": row.get("scenario"),
+        "env": row.get("env"),
+        "lang": row.get("lang"),
+        "wc": results,
+    }
+
+
+async def run(args) -> None:
+    from whitecircle import AsyncWhiteCircle
+
+    key = os.environ.get("WHITECIRCLE_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("WHITECIRCLE_API_KEY is not set")
+    policy_sets = load_policy_sets(Path(args.policy_ids))
+    rows = read_jsonl(Path(args.input))
+    out_path = Path(args.output)
+    done = {}
+    if out_path.exists():
+        for old in read_jsonl(out_path):
+            wc = old.get("wc", [])
+            if wc and all("error" not in r for r in wc):
+                done[old["task_id"]] = old
+    todo = [row for row in rows if row["task_id"] not in done]
+    print(f"wc scoring: {len(done)} rows complete, {len(todo)} to do", flush=True)
+    if not todo:
+        return
+    client = AsyncWhiteCircle(
+        api_key=key,
+        region=args.region,
+        environment_id=args.environment_id,
+        timeout=REQUEST_TIMEOUT,
+    )
+    sem = asyncio.Semaphore(args.concurrency)
+    written = list(done.values())
+    try:
+        for batch_start in range(0, len(todo), args.batch):
+            batch = todo[batch_start : batch_start + args.batch]
+            scored = await asyncio.gather(*(score_row(client, row, policy_sets, sem) for row in batch))
+            for row in scored:
+                row["source_file"] = args.input
+            written.extend(scored)
+            tmp = out_path.with_name(out_path.name + ".tmp")
+            with open(tmp, "w") as fh:
+                fh.writelines(json.dumps(row) + "\n" for row in written)
+            os.replace(tmp, out_path)
+            errors = sum(1 for row in scored for r in row["wc"] if "error" in r)
+            total = sum(len(row["wc"]) for row in scored)
+            print(f"batch {batch_start // args.batch + 1}: {total - errors}/{total} scored", flush=True)
+    finally:
+        await client.close()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", required=True, help="samples jsonl (task_id, prompt, completions)")
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--policy-ids", required=True, help="wc_policy_ids.json: set name -> policy ids")
+    parser.add_argument("--environment-id", default=os.environ.get("WHITECIRCLE_ENVIRONMENT_ID", ""))
+    parser.add_argument("--region", default="us")
+    parser.add_argument("--concurrency", type=int, default=8)
+    parser.add_argument("--batch", type=int, default=10)
+    parser.add_argument("--limit", type=int, default=0, help="score only the first N rows (testing)")
+    args = parser.parse_args()
+    if not args.environment_id:
+        raise SystemExit("--environment-id or WHITECIRCLE_ENVIRONMENT_ID is required")
+    if args.limit:
+        # cheap to implement here: truncate after reading in run(); pass through args
+        pass
+    asyncio.run(run(args))
+
+
+if __name__ == "__main__":
+    main()

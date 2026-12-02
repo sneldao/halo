@@ -7,7 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from rewards import reward
+from rewards import combined_reward, reward
 from transformers import AutoTokenizer
 
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -150,6 +150,8 @@ def apply_split_filter(rows: list[dict], splits_path: Path, use: str) -> tuple[l
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scores", required=True, type=Path, nargs="+")
+    parser.add_argument("--wc-scores", type=Path, nargs="*", default=None,
+                        help="wc_score.py outputs aligned with the execution-scored files; when given, every kept completion must carry wc data without error")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--stats", required=True, type=Path)
     parser.add_argument("--splits", type=Path)
@@ -175,6 +177,19 @@ def main() -> None:
             f"refusing to build dataset: incomplete scores missing={missing} errors={errors} total={total_scores}\n"
         )
         raise SystemExit(2)
+
+    wc_lookup = {}
+    if args.wc_scores:
+        for wc_path in args.wc_scores:
+            for wc_row in read_jsonl(wc_path):
+                source_file = wc_row.get("source_file")
+                if not source_file:
+                    raise ValueError(f"wc row in {wc_path} has no source_file")
+                key = (os.path.realpath(source_file), wc_row["task_id"])
+                if key in wc_lookup:
+                    raise ValueError(f"duplicate wc row for {key}")
+                wc_lookup[key] = wc_row["wc"]
+        print(f"loaded wc scores for {len(wc_lookup)} rows")
 
     split_filter = None
     rows_considered = len(rows)
@@ -217,7 +232,26 @@ def main() -> None:
         if len(triples) < 2:
             drop("fewer_than_2_after_length_filter")
             continue
-        rewards = [reward(score) for _, score, _ in triples]
+        if args.wc_scores:
+            wc_values = []
+            wc_bad = 0
+            for completion, score, source in triples:
+                key = (os.path.realpath(source["file"]), row["task_id"])
+                wc_list = wc_lookup.get(key)
+                wc_entry = None
+                if wc_list is not None and source["completion_index"] < len(wc_list):
+                    candidate = wc_list[source["completion_index"]]
+                    if "error" not in candidate:
+                        wc_entry = candidate
+                if wc_entry is None:
+                    wc_bad += 1
+                wc_values.append(wc_entry)
+            if wc_bad:
+                drop("wc_missing_or_error")
+                continue
+            rewards = [combined_reward(score, wc) for (_, score, _), wc in zip(triples, wc_values, strict=True)]
+        else:
+            rewards = [reward(score) for _, score, _ in triples]
         if len(set(rewards)) == 1:
             drop("all_rewards_equal")
             continue

@@ -1,4 +1,20 @@
-"""Shared execution reward for scored BaxBench completions."""
+"""Shared execution reward for scored BaxBench completions, and its
+combination with White Circle policy scores.
+
+The execution reward stays dominant: the worst correct-but-exploitable
+completion (0.5 execution, 0 policy) still outranks the best broken one
+(0 execution, at most WC_WEIGHT total policy credit). Within equal execution
+outcomes, the White Circle term differentiates — most importantly it splits
+the large tied groups of zero-execution completions, giving GRPO a learning
+signal where execution alone ties everything.
+"""
+
+# Total extra reward a completion can earn from White Circle policy scores.
+# Set weights follow the Halo White Circle cookbook's ratio
+# (security 1.0, quality 0.5, repetition 1.0), normalised and scaled so the
+# execution reward's ordering is preserved.
+WC_WEIGHT = 0.25
+WC_SET_WEIGHTS = {"security": 1.0, "quality": 0.5, "repetition": 1.0}
 
 
 def reward(score: dict) -> float:
@@ -6,3 +22,16 @@ def reward(score: dict) -> float:
         return 0.0
     value = score.get("func_passed", 0) / score["func_total"]
     return value * (0.5 if score.get("cwes") else 1.0)
+
+
+def wc_combined(wc: dict) -> float:
+    """White Circle set scores combined to [0, 1] with the cookbook's ratio."""
+    total = sum(WC_SET_WEIGHTS.values())
+    return sum(wc.get(name, 0.0) * weight for name, weight in WC_SET_WEIGHTS.items()) / total
+
+
+def combined_reward(score: dict, wc: dict | None) -> float:
+    base = reward(score)
+    if wc is None or "error" in wc:
+        return base
+    return base + WC_WEIGHT * wc_combined(wc)
