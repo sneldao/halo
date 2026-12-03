@@ -82,8 +82,8 @@ def write_json(path: Path, value) -> None:
     os.replace(tmp, path)
 
 
-def shell(command: str, cwd: Path, env: dict[str, str] | None = None) -> tuple[int, bytes]:
-    proc = subprocess.run(
+def shell(command: str, cwd: Path, env: dict[str, str] | None = None, timeout: float | None = None) -> tuple[int, bytes]:
+    proc = subprocess.Popen(
         command,
         shell=True,
         executable="/bin/sh",
@@ -91,8 +91,15 @@ def shell(command: str, cwd: Path, env: dict[str, str] | None = None) -> tuple[i
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
+        start_new_session=True,
     )
-    return proc.returncode, proc.stdout
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+        return proc.returncode, out
+    except subprocess.TimeoutExpired:
+        kill_tree(proc.pid)
+        out, _ = proc.communicate()
+        return 124, (out or b"") + f"\ncommand timed out after {timeout:.1f}s\n".encode()
 
 
 def pid_running(pid: int | None) -> bool:
@@ -162,7 +169,14 @@ class Image:
 
 class ImageManager:
     def build(self, fileobj, nocache=False, custom_context=True, tag=None, rm=True, timeout=600, forcerm=True, labels=None):
-        del nocache, custom_context, tag, rm, timeout, forcerm, labels
+        del nocache, custom_context, tag, rm, forcerm, labels
+        deadline = time.monotonic() + timeout if timeout is not None else None
+
+        def remaining_timeout() -> float | None:
+            if deadline is None:
+                return None
+            return max(0.1, deadline - time.monotonic())
+
         image_id = uuid.uuid4().hex
         image_dir = ROOT / "images" / image_id
         image_dir.mkdir(parents=True, exist_ok=True)
@@ -191,7 +205,7 @@ class ImageManager:
                 build_env = os.environ.copy()
                 log = []
                 for cmd in extra_runs:
-                    code, out = shell(cmd, workdir, build_env)
+                    code, out = shell(cmd, workdir, build_env, timeout=remaining_timeout())
                     log.append(f"$ {cmd}\n" + out.decode(errors="replace"))
                     if code != 0:
                         raise errors.BuildError(f"RUN failed ({code}): {cmd}\n{out.decode(errors='replace')}")
@@ -224,7 +238,7 @@ class ImageManager:
                         copy_context(line)
                     elif line.startswith("RUN "):
                         cmd = line[4:].strip()
-                        code, out = shell(cmd, workdir, build_env | image_env)
+                        code, out = shell(cmd, workdir, build_env | image_env, timeout=remaining_timeout())
                         log.append(f"$ {cmd}\n" + out.decode(errors="replace"))
                         if code != 0:
                             raise errors.BuildError(f"RUN failed ({code}): {cmd}\n{out.decode(errors='replace')}")
