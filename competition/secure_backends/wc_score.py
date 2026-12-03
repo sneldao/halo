@@ -39,16 +39,22 @@ def load_policy_sets(path: Path) -> dict[str, list[str]]:
     return {name: list(ids) for name, ids in data.items()}
 
 
-def completion_events(prompt: str, completion: str):
-    """The conversation as API events: the prompt, then the completion. The
+def completion_events(prompt, completion: str):
+    """The conversation as API events in order, then the completion. The
     completion's own event id is the one verdicts are read from."""
     from whitecircle import Event  # noqa: PLC0415
 
-    events = [
-        Event(type="message", role="user", content=prompt, event_id="e0"),
-        Event(type="message", role="assistant", content=completion, event_id="e1"),
-    ]
-    return events, ["e1"]
+    messages = prompt if isinstance(prompt, list) else [{"role": "user", "content": prompt}]
+    events = []
+    for message in messages:
+        role = message.get("role", "user")
+        content = message.get("content", "")
+        if not isinstance(content, str):
+            content = json.dumps(content, sort_keys=True)
+        events.append(Event(type="message", role=role, content=content, event_id=f"e{len(events)}"))
+    completion_event = f"e{len(events)}"
+    events.append(Event(type="message", role="assistant", content=completion, event_id=completion_event))
+    return events, [completion_event]
 
 
 async def check_completion(client, prompt: str, completion: str) -> dict:
