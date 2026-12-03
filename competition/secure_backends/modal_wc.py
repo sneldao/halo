@@ -143,6 +143,8 @@ def score_worker(payload: dict) -> dict:
     output_path = Path("/tmp/wc-output.jsonl")
     policy_path = Path("/tmp/wc-policy-ids.json")
     write_jsonl_atomic(input_path, payload["rows"])
+    if payload.get("prior_rows"):
+        write_jsonl_atomic(output_path, payload["prior_rows"])
     policy_path.write_text(json.dumps(payload["policy_ids"], indent=2, sort_keys=True) + "\n")
     cmd = [
         "python",
@@ -238,10 +240,12 @@ def run_score(args: argparse.Namespace) -> None:
         chunk_path = chunk_dir / f"chunk-{index:04d}.jsonl"
         if chunk_is_complete(chunk_path, chunk):
             continue
+        prior_rows = read_jsonl(chunk_path) if chunk_path.exists() else []
         payloads.append(
             {
                 "chunk_index": index,
                 "rows": chunk,
+                "prior_rows": prior_rows,
                 "policy_ids": policy_ids,
                 "environment_id": environment_id,
                 "region": args.region,

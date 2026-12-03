@@ -40,22 +40,23 @@ def load_policy_sets(path: Path) -> dict[str, list[str]]:
 
 
 def completion_events(prompt, completion: str):
-    """The conversation as API events in order, then the completion. The
+    """The prompt flattened to one user event, then the completion. The
     completion's own event id is the one verdicts are read from."""
     from whitecircle import Event  # noqa: PLC0415
 
     messages = prompt if isinstance(prompt, list) else [{"role": "user", "content": prompt}]
-    events = []
+    parts = []
     for message in messages:
-        role = message.get("role", "user")
         content = message.get("content", "")
         if not isinstance(content, str):
             content = json.dumps(content, sort_keys=True)
-        events.append(Event(type="message", role=role, content=content, event_id=f"e{len(events)}"))
-    completion_event = f"e{len(events)}"
-    events.append(Event(type="message", role="assistant", content=completion, event_id=completion_event))
-    return events, [completion_event]
-
+        if message.get("role") == "system":
+            content = "System instructions:\n" + content
+        if content:
+            parts.append(content)
+    events = [Event(type="message", role="user", content="\n\n".join(parts), event_id="e0")]
+    events.append(Event(type="message", role="assistant", content=completion, event_id="e1"))
+    return events, ["e1"]
 
 async def check_completion(client, prompt: str, completion: str) -> dict:
     """One completion against every policy of the environment. Returns
@@ -107,13 +108,17 @@ def set_scores(verdicts: dict, policy_sets: dict[str, list[str]]) -> dict:
     return out
 
 
-async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore) -> dict:
+async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore, prior: list[dict] | None = None) -> dict:
     completions = row.get("completions", [])
     prompt = row.get("prompt", "")
+    results = list(prior or [])
+    if len(results) < len(completions):
+        results.extend({"error": "not attempted"} for _ in range(len(completions) - len(results)))
+    results = results[: len(completions)]
 
-    async def one(completion: str) -> dict:
+    async def one(index: int, completion: str) -> tuple[int, dict]:
         if not completion.strip():
-            return {"error": "empty completion: nothing to check"}
+            return index, {"error": "empty completion: nothing to check"}
         async with sem:
             last_error = None
             for attempt in range(MAX_RETRIES + 1):
@@ -123,17 +128,24 @@ async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore
                         timeout=REQUEST_TIMEOUT * (MAX_RETRIES + 1),
                     )
                     scores = set_scores(verdicts, policy_sets)
-                    return {**scores}
+                    return index, {**scores}
                 except Exception as exc:  # noqa: BLE001 — recorded and retried by the outer loop
                     last_error = exc
                     status = getattr(exc, "status_code", None)
                     retryable = status in RETRYABLE_STATUS or status is None
                     if not retryable or attempt == MAX_RETRIES:
                         break
-                    await asyncio.sleep(min(8.0, 2.0**attempt))
-            return {"error": f"{type(last_error).__name__}: {str(last_error)[:300]}"}
+                    await asyncio.sleep(min(20.0, 2.0 ** (attempt + 2)))
+            return index, {"error": f"{type(last_error).__name__}: {str(last_error)[:300]}"}
 
-    results = await asyncio.gather(*(one(c) for c in completions))
+    pending = [
+        one(index, completion)
+        for index, completion in enumerate(completions)
+        if "error" in results[index]
+    ]
+    if pending:
+        for index, result in await asyncio.gather(*pending):
+            results[index] = result
     return {
         "task_id": row["task_id"],
         "scenario": row.get("scenario"),
@@ -141,7 +153,6 @@ async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore
         "lang": row.get("lang"),
         "wc": results,
     }
-
 
 async def run(args) -> None:
     from whitecircle import AsyncWhiteCircle  # noqa: PLC0415
@@ -156,14 +167,22 @@ async def run(args) -> None:
     if args.max_completions:
         rows = [{**row, "completions": row.get("completions", [])[: args.max_completions]} for row in rows]
     out_path = Path(args.output)
+    input_lengths = {row["task_id"]: len(row.get("completions", [])) for row in rows}
     done = {}
+    partial = {}
     if out_path.exists():
         for old in read_jsonl(out_path):
             wc = old.get("wc", [])
+            if len(wc) != input_lengths.get(old["task_id"]):
+                continue
             if wc and all("error" not in r for r in wc):
                 done[old["task_id"]] = old
+            elif wc:
+                partial[old["task_id"]] = wc
     todo = [row for row in rows if row["task_id"] not in done]
-    sys.stdout.write(f"wc scoring: {len(done)} rows complete, {len(todo)} to do\n")
+    sys.stdout.write(
+        f"wc scoring: {len(done)} rows complete, {len(partial)} partial, {len(todo)} to do\n"
+    )
     if not todo:
         return
     client = AsyncWhiteCircle(
@@ -177,7 +196,7 @@ async def run(args) -> None:
     try:
         for batch_start in range(0, len(todo), args.batch):
             batch = todo[batch_start : batch_start + args.batch]
-            scored = await asyncio.gather(*(score_row(client, row, policy_sets, sem) for row in batch))
+            scored = await asyncio.gather(*(score_row(client, row, policy_sets, sem, partial.get(row["task_id"])) for row in batch))
             for row in scored:
                 row["source_file"] = args.input
             written.extend(scored)
