@@ -14,7 +14,8 @@ IMAGE = "public.ecr.aws/whitecircle/halo:blackwell-1.3.0"
 APP_NAME = "secure-backends-whitecircle"
 SECRET_NAME = "whitecircle"
 SECURE_BACKENDS = Path(__file__).resolve().parent
-REPO_ROOT = Path(__file__).resolve().parents[2]
+_THIS_FILE = Path(__file__).resolve()
+REPO_ROOT = _THIS_FILE.parents[2] if len(_THIS_FILE.parents) > 2 else Path("/")
 
 
 def read_jsonl(path: Path) -> list[dict]:

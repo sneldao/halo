@@ -60,7 +60,7 @@ async def check_completion(client, prompt: str, completion: str) -> dict:
     for start in range(0, len(events), MAX_EVENTS_PER_REQUEST):
         chunk = events[start : start + MAX_EVENTS_PER_REQUEST]
         batch = await client.events.check_many(chunk, external_session_id=session)
-        by_id = batch if isinstance(batch, dict) else {r.event_id: r for r in batch}
+        by_id = {result.event_id: result for result in batch.results}
         for event in chunk:
             results[event.event_id] = by_id.get(event.event_id)
     verdicts = {}
