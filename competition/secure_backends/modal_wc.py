@@ -72,6 +72,18 @@ def wc_image() -> modal.Image:
     )
 
 
+def wc_score_image() -> modal.Image:
+    return (
+        modal.Image.debian_slim(python_version="3.12")
+        .pip_install("whitecircle==0.1.0")
+        .add_local_file(
+            str(SECURE_BACKENDS / "wc_score.py"),
+            "/opt/secure_backends/wc_score.py",
+            copy=True,
+        )
+    )
+
+
 def parse_printed_policy_ids(text: str) -> dict[str, list[str]]:
     terms = []
     current = None
@@ -256,7 +268,7 @@ def run_score(args: argparse.Namespace) -> None:
 
     app = modal.App(APP_NAME)
     function = app.function(
-        image=wc_image(),
+        image=wc_score_image(),
         secrets=[wc_secret()],
         cpu=2,
         memory=4096,
