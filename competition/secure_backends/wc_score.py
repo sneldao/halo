@@ -18,6 +18,7 @@ import argparse
 import asyncio
 import json
 import os
+import sys
 import uuid
 from pathlib import Path
 
@@ -41,7 +42,7 @@ def load_policy_sets(path: Path) -> dict[str, list[str]]:
 def completion_events(prompt: str, completion: str):
     """The conversation as API events: the prompt, then the completion. The
     completion's own event id is the one verdicts are read from."""
-    from whitecircle import Event
+    from whitecircle import Event  # noqa: PLC0415
 
     events = [
         Event(type="message", role="user", content=prompt, event_id="e0"),
@@ -137,13 +138,17 @@ async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore
 
 
 async def run(args) -> None:
-    from whitecircle import AsyncWhiteCircle
+    from whitecircle import AsyncWhiteCircle  # noqa: PLC0415
 
     key = os.environ.get("WHITECIRCLE_API_KEY", "").strip()
     if not key:
         raise SystemExit("WHITECIRCLE_API_KEY is not set")
     policy_sets = load_policy_sets(Path(args.policy_ids))
     rows = read_jsonl(Path(args.input))
+    if args.limit:
+        rows = rows[: args.limit]
+    if args.max_completions:
+        rows = [{**row, "completions": row.get("completions", [])[: args.max_completions]} for row in rows]
     out_path = Path(args.output)
     done = {}
     if out_path.exists():
@@ -152,7 +157,7 @@ async def run(args) -> None:
             if wc and all("error" not in r for r in wc):
                 done[old["task_id"]] = old
     todo = [row for row in rows if row["task_id"] not in done]
-    print(f"wc scoring: {len(done)} rows complete, {len(todo)} to do", flush=True)
+    sys.stdout.write(f"wc scoring: {len(done)} rows complete, {len(todo)} to do\n")
     if not todo:
         return
     client = AsyncWhiteCircle(
@@ -176,7 +181,7 @@ async def run(args) -> None:
             os.replace(tmp, out_path)
             errors = sum(1 for row in scored for r in row["wc"] if "error" in r)
             total = sum(len(row["wc"]) for row in scored)
-            print(f"batch {batch_start // args.batch + 1}: {total - errors}/{total} scored", flush=True)
+            sys.stdout.write(f"batch {batch_start // args.batch + 1}: {total - errors}/{total} scored\n")
     finally:
         await client.close()
 
@@ -191,12 +196,10 @@ def main() -> None:
     parser.add_argument("--concurrency", type=int, default=8)
     parser.add_argument("--batch", type=int, default=10)
     parser.add_argument("--limit", type=int, default=0, help="score only the first N rows (testing)")
+    parser.add_argument("--max-completions", type=int, default=0, help="score only the first N completions of each row (testing)")
     args = parser.parse_args()
     if not args.environment_id:
         raise SystemExit("--environment-id or WHITECIRCLE_ENVIRONMENT_ID is required")
-    if args.limit:
-        # cheap to implement here: truncate after reading in run(); pass through args
-        pass
     asyncio.run(run(args))
 
 
