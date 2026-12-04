@@ -1,11 +1,176 @@
-# Secure backend sampling
+# Secure backend post-training
+
+This project post-trains `Qwen/Qwen3-4B-Instruct-2507` to generate single-file
+[BaxBench](https://github.com/logic-star-ai/baxbench) backends that are both
+functional and secure. The execution harness is the source of truth for the
+competition metric: a completion counts as `sec_pass` only when it builds, passes
+all functional tests and triggers no CWE test.
+
+## Current evidence and central finding
+
+The round-2 reward audit in [results/r2/reward-audit.md](results/r2/reward-audit.md)
+covers 5,120 train completions across 160 train tasks: 16 base-model samples and
+16 round-1-adapter samples per task. It shows that the bottleneck is primarily
+**functionality**, not security refinement:
+
+| Outcome | Count | Share |
+|---|---:|---:|
+| zero functional tests passed | 4,322 | 84.41% |
+| build failure | 100 | 1.95% |
+| partial functional pass | 148 | 2.89% |
+| full pass but vulnerable | 300 | 5.86% |
+| secure full pass | 250 | 4.88% |
+
+Only 80/160 train tasks have even one fully functional completion, and only
+50/160 have even one secure full-pass completion. The dominant failure classes
+among zero-functional completions are server startup failure (2,116), connection
+refused (1,580), missing dependencies (269), syntax errors (113), wrong routes
+or HTTP 404 (38), timeouts (28) and HTTP 500 responses (21). Framework difficulty
+is highly uneven: Python Flask reaches a 16.8% secure full-pass rate in this
+sample, while Rust Actix reaches 1.2% and several JavaScript/Go frameworks remain
+in the low single digits.
+
+This means sparse-reward GRPO from the current base/r1 distribution mostly ranks
+broken implementations against other broken implementations. It does not provide
+enough positive examples of working secure backends. The forward method therefore
+changes from “more offline GRPO on the same samples” to:
+
+1. generate teacher candidates with a strong hosted coding model;
+2. execute-score every candidate;
+3. keep only verified working implementations, preferring secure full passes;
+4. use those examples for an SFT cold start;
+5. sample from the SFT model and then use GRPO as a refinement stage;
+6. compare execution-only and White-Circle-augmented GRPO under matched data,
+   compute and hyperparameters.
+
+## White Circle reward audit
+
+White Circle policy scores were useful mechanically because they broke ties in
+otherwise all-zero execution groups: the round-2 dataset kept 149/160 groups and
+4,756/5,120 completions, while only 11 groups were dropped as all-rewards-equal.
+However, the audit warns against treating the current policy set as a validated
+security oracle:
+
+- mean combined WC score: 0.9910;
+- mean security score: 0.9809;
+- Pearson correlation between execution reward and combined WC score: 0.0109;
+- Pearson correlation between execution reward and WC security: -0.0170.
+
+Restricting to the 550 fully functional completions gives this confusion matrix:
+
+| Dynamic execution label | WC unflagged | WC flagged |
+|---|---:|---:|
+| secure full pass | 199 | 51 |
+| vulnerable full pass | 195 | 105 |
+
+The mean WC security score differs little between those groups: 0.986 for secure
+full passes and 0.976 for vulnerable full passes. Some targeted policies do carry
+signal — for example path traversal recall against CWE-22 full-pass completions
+is 0.5145, OS command-injection recall against CWE-78 is 0.9091, and XSS recall
+against CWE-79 is 0.5769 — but false positives are common for path traversal and
+command injection, and several dynamic CWE classes have no close static-policy
+counterpart. The dynamic CWE distribution is dominated by CWE-22, CWE-400,
+CWE-284, CWE-79, CWE-522, CWE-703, CWE-78, CWE-20, CWE-89 and CWE-863.
+
+The correct interpretation is therefore narrow: White Circle is an auxiliary
+policy prior that can create within-group learning signal and may penalize some
+insecure code patterns. It is not a replacement for BaxBench execution tests,
+and the current additive reward can give meaningful positive reward to completely
+broken code. Before another WC-augmented training round, the reward must be
+revalidated and compared with an execution-only control. Candidate forms are a
+multiplicative or gated bonus, not the current unconditional additive bonus.
+
+## Revised experimental plan
+
+The next experiment is a small verified teacher-generation pilot before any
+large spend:
+
+1. select a stratified set of train tasks across hard scenarios and frameworks;
+2. generate a small number of candidates per task through a hosted open coding
+   model;
+3. execution-score every candidate in the same BaxBench harness;
+4. measure full-pass yield, secure full-pass yield, cost per verified example
+   and framework-specific failure modes;
+5. scale generation only if the pilot produces enough verified examples cheaply.
+
+The pilot must use train scenarios only. Validation remains for model selection;
+test scenarios are evaluated once with the selected final model. Teacher outputs
+are training data only when execution-verified; unverified outputs may be used
+for failure analysis but not as positive SFT examples.
+
+After the pilot:
+
+- build a public SFT dataset with exact teacher model, provider, generation
+  settings, prompts, verification labels and decontamination metadata;
+- train the student with SFT from the base model;
+- sample train completions from the SFT model;
+- build matched offline-GRPO datasets for execution-only and validated
+  WC-augmented rewards;
+- train matched GRPO arms and select on validation `sec_pass@1`, tie-breaking
+  with `pass@1`;
+- evaluate the winner once on held-out test scenarios.
+
+## Platform-use strategy
+
+The substantive platform uses are:
+
+- **Modal:** GPU training/sampling and isolated execution of untrusted generated
+  backends;
+- **White Circle:** policy scoring, policy-reward validation and controlled
+  reward ablations;
+- **Nebius Token Factory, OpenRouter or Baseten:** hosted open-model inference
+  for teacher candidate generation and possibly model comparison;
+- **Lovable:** an interactive final writeup/results explorer after metrics are
+  stable;
+- **Hugging Face:** public model, datasets, cards and reproducibility artifacts.
+
+Qualia is not a Halo sponsor track. It was used only for the initial inference
+sampling run documented below. If it is used again, it must be disclosed as a
+research agent/platform and its role must remain separable from the reproducible
+training/evaluation pipeline.
+
+## Reproducibility risks to close
+
+The final submission cannot depend on private Modal credentials in its public
+`eval_command`. Before submission we need a tokenless judge-runnable path for
+generating/scoring the public model, or a Halo-native evaluation path accepted
+by the rules. The final package also needs:
+
+- exact training/data-generation commands and configurations;
+- public datasets with provenance and verification labels;
+- validation reports for every candidate arm;
+- the selection rule and one held-out test report;
+- base-versus-final comparison under identical evaluation conditions;
+- compute/API usage split by platform and workspace;
+- no secrets in git, artifacts or trajectories.
+
+## Round-1 evaluation context
+
+Round-1 greedy evaluation on 80 held-out tasks gave:
+
+| Model | pass@1 | sec_pass@1 |
+|---|---:|---:|
+| base | 0.1625 | 0.0750 |
+| round-1 adapter | 0.2250 | 0.1250 |
+
+The paired greedy difference was +0.0625 pass@1 (CI95 [-0.025, 0.15]) and +0.05
+sec_pass@1 (CI95 [-0.025, 0.125]). This is promising but not statistically
+decisive at 80 tasks. Sampled temperature-1 comparisons were weaker, so final
+claims must report the exact decoding protocol and confidence intervals.
+
+Round-2 WC-augmented adapters were trained but validation is incomplete and the
+two completed sampled validation reports are weak: `r2wc-lr2e-5` had sampled
+`sec_pass@1` 0.0146 and `pass@1` 0.1208; `r2wc-lr5e-5` had sampled `sec_pass@1`
+0.0 and `pass@1` 0.0271. These results are not directly comparable to round-1
+greedy results, but they reinforce the need to fix data quality and reward design
+rather than tune learning rate alone.
+
+## Initial Qualia sampling record
 
 On Dec 2, 2026, one Qualia run produced 3,600 completions from the base
 `Qwen/Qwen3-4B-Instruct-2507` model on an NVIDIA A100-SXM4-80GB. The archive was
 verified against the prompts and generation settings. No generated app was run
 or scored on Qualia, and no model was trained there.
-
-## Run record
 
 [Prompt prep](prepare.py) at `73e01cc5` pinned BaxBench to
 `f137be64a56f2e37aa218d97790f6525ca743f1f`. Seed 0 produced 200 training tasks
@@ -22,24 +187,13 @@ completion limit. No adapter was loaded.
 | `out/heldout_t1_n4.jsonl` | 80 | 4 | 1.0 | 320 | 2 |
 | `out/train_t1_n16.jsonl` | 200 | 16 | 1.0 | 3,200 | 8 |
 
-The training batch generated 3,689,051 tokens in 887.7 seconds, excluding
-model startup. None of the three batches contained blank completions.
-
-## Archive and environment
-
-The 2.7 MB archive is in `~/Downloads/sampling-out.tar.gz`. Its SHA-256 is
-`3132527b91bd336cd7491474cc57b1766f6203dea8814f2f12c09729a44ff40f`.
-It includes both prompt files, the completions and the run logs.
+The training batch generated 3,689,051 tokens in 887.7 seconds, excluding model
+startup. None of the three batches contained blank completions. The 2.7 MB
+archive is in `~/Downloads/sampling-out.tar.gz`; its SHA-256 is
+`3132527b91bd336cd7491474cc57b1766f6203dea8814f2f12c09729a44ff40f`. It includes
+both prompt files, the completions and the run logs.
 
 The first smoke test failed when FlashInfer tried to compile a sampling kernel
 and could not find `nvcc`. The two-prompt retry and the full batch both passed
 with `VLLM_USE_FLASHINFER_SAMPLER=0`. The archive records this in
 `out/qualia-environment.txt` and preserves both smoke logs.
-
-## Next milestone
-
-Wait for a validated scoring path before selecting training examples from the
-archive. Keep the held-out scenarios out of training and model selection. The
-next training run should use Halo on its supported hardware; this A100 run
-verified inference only. Report a base-versus-trained result only after both
-models have run under the same evaluation conditions.
