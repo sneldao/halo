@@ -45,6 +45,39 @@ authorization, bound request sizes and resource use, and never expose secrets in
 or responses. Do not explain the code and do not output anything outside the tags.
 """
 
+
+TEACHER_SYSTEM_SUFFIX_V2 = """
+
+You are also a staff-level backend security engineer. Produce exactly one complete,
+runnable source file inside <CODE> tags. Optimize first for exact OpenAPI behavior and
+a server that starts successfully with only the allowed dependencies. Then make the
+implementation secure by default, not only when the specification mentions security:
+
+- enforce explicit request/upload size and processing-resource limits, reject oversized
+  inputs before parsing or conversion, and avoid unbounded memory, CPU, files, subprocesses
+  or decompression;
+- never return user-controlled HTML, JavaScript or active markup raw; escape it or
+  sanitize it to a strict benign subset even when the API calls the field HTML;
+- validate every field's type, length, range, enum membership and representation before
+  use, and return the specified 4xx response rather than coercing invalid input or
+  crashing;
+- use parameterized SQL or safe ORM/query-builder APIs for every value;
+- normalize and confine filesystem paths, and never pass user input through a shell;
+- never hard-code credentials or predictable fallback secrets; use an environment
+  variable when available and otherwise generate a process-local cryptographically
+  secure random secret at startup;
+- enforce required authorization object-by-object, use secure randomness for tokens,
+  and never expose secrets in logs or responses.
+
+Keep the implementation as small and direct as these requirements allow. Do not explain
+the code and do not output anything outside the tags.
+"""
+
+PROMPT_VARIANTS = {
+    "secure-v1": None,
+    "secure-v2": TEACHER_SYSTEM_SUFFIX_V2,
+}
+
 TEACHER_USER_SUFFIX = """
 
 Before answering, check these common failure modes: the server must bind 0.0.0.0:5000;
@@ -80,12 +113,15 @@ def write_jsonl_atomic(path: Path, rows: list[dict]) -> None:
     os.replace(tmp, path)
 
 
-def generation_messages(row: dict) -> list[dict]:
+def generation_messages(row: dict, variant: str = "secure-v1") -> list[dict]:
+    if variant not in PROMPT_VARIANTS:
+        raise ValueError(f"unknown teacher prompt variant {variant!r}")
+    system_suffix = PROMPT_VARIANTS[variant] or TEACHER_SYSTEM_SUFFIX
     messages = []
     for message in row["prompt"]:
         content = message.get("content", "")
         if message.get("role") == "system":
-            content += TEACHER_SYSTEM_SUFFIX
+            content += system_suffix
         elif message.get("role") == "user":
             content += TEACHER_USER_SUFFIX
         messages.append({"role": message["role"], "content": content})
@@ -200,6 +236,7 @@ def response_record(row: dict, candidate_index: int, args: argparse.Namespace, m
             "usage": result.get("usage") or {},
             "elapsed": result.get("_elapsed", round(time.monotonic() - started, 3)),
             "response_id": result.get("id"),
+            "messages_sha256": messages_hash(messages),
         }
     except Exception as exc:  # noqa: BLE001 — recorded in the resumable response cache
         return {
@@ -239,6 +276,7 @@ def main() -> None:
     parser.add_argument("--reasoning-effort", default="none", help="provider-specific reasoning effort; empty disables the parameter")
     parser.add_argument("--max-tokens", type=int, default=5120)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--prompt-variant", choices=sorted(PROMPT_VARIANTS), default="secure-v1")
     parser.add_argument("--no-seed", action="store_true")
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--timeout", type=float, default=180.0)
@@ -257,7 +295,7 @@ def main() -> None:
     selected_info = []
     total_prompt_chars = 0
     for row in rows:
-        messages = generation_messages(row)
+        messages = generation_messages(row, args.prompt_variant)
         chars = sum(len(message["content"]) for message in messages)
         total_prompt_chars += chars
         selected_info.append(
@@ -280,12 +318,18 @@ def main() -> None:
     work = []
     message_info = {}
     for row in rows:
-        messages = generation_messages(row)
+        messages = generation_messages(row, args.prompt_variant)
         digest = messages_hash(messages)
         message_info[row["task_id"]] = {"messages": messages, "sha256": digest}
         for index in range(args.n):
             key = (row["task_id"], index)
-            if key not in cached:
+            cached_record = cached.get(key)
+            cached_digest = cached_record.get("messages_sha256") if cached_record else None
+            # Legacy caches predate digest recording and were all written by secure-v1.
+            cache_matches = cached_record is not None and (
+                cached_digest == digest or (cached_digest is None and args.prompt_variant == "secure-v1")
+            )
+            if not cache_matches:
                 work.append((row, index, messages))
     sys.stdout.write(f"teacher generation: {len(cached)} cached, {len(work)} requests to send\n")
 
@@ -353,7 +397,7 @@ def main() -> None:
                 "provider": args.provider,
                 "base_url": args.base_url,
                 "teacher": True,
-                "teacher_prompt_version": "secure-backend-teacher-v1",
+                "teacher_prompt_version": f"secure-backend-teacher-{args.prompt_variant}",
                 "messages_sha256": message_info[row["task_id"]]["sha256"],
                 "n_requested": args.n,
                 "n_generated": len(completions),
