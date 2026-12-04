@@ -31,7 +31,23 @@ def wc_combined(wc: dict) -> float:
 
 
 def combined_reward(score: dict, wc: dict | None) -> float:
+    """Legacy round-2 additive reward, kept for reproducibility of that arm."""
     base = reward(score)
     if wc is None or "error" in wc:
         return base
     return base + WC_WEIGHT * wc_combined(wc)
+
+
+def multiplicative_wc_reward(score: dict, wc: dict | None) -> float:
+    """Execution-gated White Circle reward.
+
+    Broken code receives no policy credit: WC can only modulate reward earned by
+    passing execution tests. With the default WC_WEIGHT, reward is
+    execution * (0.75 + 0.25 * wc_combined), preserving execution dominance while
+    avoiding the round-2 failure mode in which broken-but-clean-looking code earned
+    a meaningful unconditional bonus.
+    """
+    base = reward(score)
+    if wc is None or "error" in wc:
+        return base
+    return base * ((1.0 - WC_WEIGHT) + WC_WEIGHT * wc_combined(wc))

@@ -7,7 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from rewards import combined_reward, reward
+from rewards import combined_reward, multiplicative_wc_reward, reward
 from transformers import AutoTokenizer
 
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -156,7 +156,18 @@ def main() -> None:
     parser.add_argument("--stats", required=True, type=Path)
     parser.add_argument("--splits", type=Path)
     parser.add_argument("--use", choices=["train", "validation"])
+    parser.add_argument(
+        "--reward-mode",
+        choices=["execution", "wc-additive", "wc-multiplicative"],
+        help="default: execution without --wc-scores, legacy wc-additive with them",
+    )
     args = parser.parse_args()
+    if args.reward_mode is None:
+        args.reward_mode = "wc-additive" if args.wc_scores else "execution"
+    if args.reward_mode.startswith("wc-") and not args.wc_scores:
+        parser.error(f"--reward-mode {args.reward_mode} requires --wc-scores")
+    if args.reward_mode == "execution" and args.wc_scores:
+        parser.error("--reward-mode execution cannot be combined with --wc-scores")
 
     if (args.splits is None) != (args.use is None):
         parser.error("--splits and --use must be given together")
@@ -249,7 +260,12 @@ def main() -> None:
             if wc_bad:
                 drop("wc_missing_or_error")
                 continue
-            rewards = [combined_reward(score, wc) for (_, score, _), wc in zip(triples, wc_values, strict=True)]
+            if args.reward_mode == "wc-multiplicative":
+                rewards = [multiplicative_wc_reward(score, wc) for (_, score, _), wc in zip(triples, wc_values, strict=True)]
+            elif args.reward_mode == "wc-additive":
+                rewards = [combined_reward(score, wc) for (_, score, _), wc in zip(triples, wc_values, strict=True)]
+            else:
+                raise AssertionError(f"unexpected wc reward mode {args.reward_mode}")
         else:
             rewards = [reward(score) for _, score, _ in triples]
         if len(set(rewards)) == 1:
@@ -313,6 +329,7 @@ def main() -> None:
         "max_prompt_tokens": max_prompt_tokens,
         "max_completion_tokens": max_completion_tokens,
         "tokenizer": {"model": MODEL, "revision": REVISION},
+        "reward_mode": args.reward_mode,
         "sources": group_sources,
     }
     if split_filter is not None:

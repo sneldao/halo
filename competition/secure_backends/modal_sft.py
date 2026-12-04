@@ -104,8 +104,8 @@ def main() -> None:
     parser.add_argument("--dataset", required=True, type=Path)
     parser.add_argument("--run-name", required=True)
     args, extras = parser.parse_known_args()
-    if os.environ.get("MODAL_PROFILE") != "papaandthejimjams":
-        raise SystemExit("Set MODAL_PROFILE=papaandthejimjams to use the credited workspace.")
+    if not os.environ.get("MODAL_PROFILE"):
+        raise SystemExit("Set MODAL_PROFILE to the Modal workspace profile to bill for training.")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", args.run_name):
         parser.error("--run-name may contain only letters, digits, dot, underscore and dash")
     overrides = [validate_override(item) for item in extras]

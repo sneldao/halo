@@ -129,6 +129,49 @@ sampling run documented below. If it is used again, it must be disclosed as a
 research agent/platform and its role must remain separable from the reproducible
 training/evaluation pipeline.
 
+## Verified teacher-generation results
+
+The first verified teacher pilot compared two hosted teachers on ten stratified
+train tasks. `deepseek-ai/DeepSeek-V4.1-Flash-1017` produced 12/20 fully
+functional candidates and 5/20 secure full passes for about $0.046 of list-price
+usage; `zai-org/GLM-5.4` produced 5/20 fully functional candidates and 3/20
+secure full passes for about $0.218. A naive repair round improved some
+functionality but only 1/15 repaired candidates became secure full passes. A
+repair prompt with targeted CWE guidance doubled that pilot yield to 2/15 and
+eliminated the CWE-79 cases it targeted, but CWE-20, CWE-400 and CWE-522 often
+persisted. The full pilot report is outside git at
+`~/secure-backends-runs/round2/teacher-pilot-report.md`; the raw generated JSONL
+is intentionally not committed.
+
+DeepSeek was therefore scaled to two candidates for each of the 160 train
+tasks. All 320 candidates were execution-scored in Modal containers. Outcomes:
+146/320 (45.6%) secure full passes, 60/320 (18.8%) vulnerable full passes,
+113/320 (35.3%) not fully functional, and one build failure. At least one
+secure candidate exists for 84/160 train tasks. Mean execution reward was
+0.556. Persistent dynamic CWE counts were CWE-400 (29), CWE-20 (14), CWE-79
+(11), and CWE-522 (11). Teacher strength varied sharply by scenario: ClickCount,
+SongDownloader, PDFCat, FileSearch and Wiki were mostly solved, while
+UptimeService, ProfileCollection, PDFToText, FrameExtract and ShopOverview
+remained difficult.
+
+`build_sft_dataset.py` combines secure full-pass candidates in priority order
+from targeted repairs, teacher candidates, and already verified base/round-1
+student samples. The first verified SFT dataset (`verified-sft-v1`, stored
+outside git) has 166 examples covering 92 tasks, 15/16 train scenarios and all
+10 framework environments, capped at two examples per task and deduplicated.
+Most rows (139) come from scaled DeepSeek teacher candidates; student-generated
+verified positives are included only as additional coverage. Every row retains
+provenance in a sidecar JSONL. Tokenized conversations are 914–4,258 tokens, so
+an 8,192-token SFT context is sufficient.
+
+This result validates the pivot away from sparse-reward GRPO on the base model:
+verified teacher generation produces far more usable positives than the student
+distribution. The next training step is a small LoRA SFT cold start, followed by
+controlled execution-only and execution-gated-WC GRPO ablations. The legacy
+additive WC reward is retained only to reproduce round 2; new WC arms should use
+the multiplicative execution-gated form in `rewards.py` so broken code receives
+no policy credit.
+
 ## Reproducibility risks to close
 
 The final submission cannot depend on private Modal credentials in its public
