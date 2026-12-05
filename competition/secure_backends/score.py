@@ -149,11 +149,12 @@ def execute_harness(payload: dict) -> dict:
     input_path = Path("/tmp/harness-input.json")
     input_path.write_text(json.dumps(payload))
     try:
+        harness_timeout = max(120, min(1200, int(payload.get("timeout", 300)) + 180))
         proc = subprocess.run(
             ["python3", "/opt/secure_backends/harness.py", str(input_path)],
             capture_output=True,
             text=True,
-            timeout=3540,
+            timeout=harness_timeout,
         )
     except subprocess.TimeoutExpired as e:
         raise RuntimeError(f"harness subprocess timed out input_index={payload.get('input_index')}") from e
