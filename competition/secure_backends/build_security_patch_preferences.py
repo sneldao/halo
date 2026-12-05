@@ -37,7 +37,9 @@ def vulnerable_full_pass(score: dict) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original", type=Path, required=True, help="filtered vulnerable-full-pass scored JSONL")
-    parser.add_argument("--patched", type=Path, required=True, help="execution-scored teacher_repair output")
+    parser.add_argument("--patched", type=Path, required=True, help="execution-scored teacher_repair output; may concatenate direct and iterative repair rounds")
+    parser.add_argument("--intermediate", type=Path,
+                        help="scored first-round teacher_repair output used as input to an iterative second round; lets patched-round-2 rows resolve back to the original vulnerable candidate")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--stats", type=Path, required=True)
     parser.add_argument("--max-pairs-per-task", type=int, default=2)
@@ -50,6 +52,11 @@ def main() -> None:
             if score and vulnerable_full_pass(score):
                 originals[(row["task_id"], index)] = (row, completion, score)
 
+    intermediate_feedback = {}
+    if args.intermediate:
+        for row in read_jsonl(args.intermediate):
+            intermediate_feedback[row["task_id"]] = row.get("repair_feedback") or []
+
     candidates = []
     outcomes = Counter()
     for row in read_jsonl(args.patched):
@@ -57,9 +64,19 @@ def main() -> None:
         for completion, patched_score, feedback in zip(row.get("completions", []), row.get("scores", []), feedback_rows, strict=True):
             source_index = feedback.get("candidate_index")
             key = (row["task_id"], source_index)
+            resolution = "direct"
+            if key not in originals and args.intermediate:
+                feedback_chain = intermediate_feedback.get(row["task_id"], [])
+                if isinstance(source_index, int) and source_index < len(feedback_chain):
+                    original_index = feedback_chain[source_index].get("candidate_index")
+                    chained_key = (row["task_id"], original_index)
+                    if chained_key in originals:
+                        key = chained_key
+                        resolution = "chained"
             if key not in originals:
                 outcomes["missing_original"] += 1
                 continue
+            outcomes[f"original_{resolution}"] += 1
             if patched_score is None or "error" in patched_score:
                 outcomes["patch_incomplete"] += 1
                 continue
@@ -78,7 +95,8 @@ def main() -> None:
                     "scenario": row["scenario"],
                     "env": row["env"],
                     "lang": row["lang"],
-                    "source_candidate_index": source_index,
+                    "source_candidate_index": key[1],
+                    "patch_resolution": resolution,
                     "original_cwes": original_score.get("cwes"),
                     "similarity": similarity,
                 }

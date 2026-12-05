@@ -109,10 +109,16 @@ def tie_break_rewards_by_length(rewards: list[float], lengths: list[int]) -> lis
 
 
 def histogram(values: list[float]) -> dict[str, int]:
+    """Coarse audit histogram; hide tiny tie-break jitter and expose explicit bottom rows."""
     bins = [(i / 10, (i + 1) / 10) for i in range(10)]
     counts = {f"{lo:.1f}-{hi:.1f}": 0 for lo, hi in bins}
     counts["1.0"] = 0
+    counts["<0"] = 0
     for value in values:
+        if value < 0:
+            counts["<0"] += 1
+            continue
+        value = round(value, 3)
         if value == 1.0:
             counts["1.0"] += 1
         else:
