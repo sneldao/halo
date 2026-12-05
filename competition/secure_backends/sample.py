@@ -56,9 +56,10 @@ def main() -> None:
 
     llm_args = {
         "model": args.model,
-        "revision": args.revision,
         "max_model_len": args.max_model_len,
     }
+    if args.revision.lower() not in {"", "none"}:
+        llm_args["revision"] = args.revision
     lora_request = None
     if args.lora is not None:
         llm_args.update({"enable_lora": True, "max_lora_rank": 64})

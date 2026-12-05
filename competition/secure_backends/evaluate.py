@@ -59,7 +59,12 @@ def parse_model_spec(text: str) -> tuple[str, str | None]:
         if not run_name or not RUN_NAME_RE.fullmatch(run_name):
             raise ValueError(f"adapter run name may contain only letters, digits, dot, underscore and dash: {run_name!r}")
         return "adapter", run_name
-    raise ValueError(f"--model must be 'base' or 'adapter:<run-name>', got {text!r}")
+    if text.startswith("merged:"):
+        model_name = text[len("merged:") :]
+        if not model_name or not RUN_NAME_RE.fullmatch(model_name):
+            raise ValueError(f"merged model name may contain only letters, digits, dot, underscore and dash: {model_name!r}")
+        return "merged", model_name
+    raise ValueError(f"--model must be 'base', 'adapter:<run-name>' or 'merged:<model-name>', got {text!r}")
 
 
 def parse_seeds(text: str) -> list[int]:
@@ -121,7 +126,7 @@ def sampling_jobs(seeds: list[int], workdir: Path) -> list[dict]:
     return jobs
 
 
-def sample_command(job: dict, prompts: Path, lora: str | None, gpu: str, limit: int | None) -> list[str]:
+def sample_command(job: dict, prompts: Path, lora: str | None, gpu: str, limit: int | None, model: str | None = None, revision: str | None = None) -> list[str]:
     cmd = [
         sys.executable,
         str(SECURE_BACKENDS / "modal_sample.py"),
@@ -144,6 +149,10 @@ def sample_command(job: dict, prompts: Path, lora: str | None, gpu: str, limit: 
         cmd += ["--limit", str(limit)]
     if lora is not None:
         cmd += ["--lora", lora]
+    if model is not None:
+        cmd += ["--model", model]
+    if revision is not None:
+        cmd += ["--revision", revision]
     return cmd
 
 
@@ -331,7 +340,7 @@ def dry_run_report(args, kind, run_name, prompts, prompts_would_prepare, seeds, 
     index = 0
     for job in jobs:
         index += 1
-        cmd = sample_command(job, prompts, run_name if kind == "adapter" else None, args.gpu, args.limit)
+        cmd = sample_command(job, prompts, run_name if kind == "adapter" else None, args.gpu, args.limit, f"/volume/models/{run_name}" if kind == "merged" else None, "none" if kind == "merged" else None)
         note = "exists — would reuse" if job["sampled"].exists() else "would run (reuse if the output file exists)"
         lines.append(f"  {index}. sample '{job['name']}': {' '.join(cmd[1:])}\n       -> {job['sampled']} [{note}]")
     for job in jobs:
@@ -391,12 +400,14 @@ def main() -> None:
     prompts_sha = sha256_file(prompts)
     prompts_rows = len(read_jsonl(prompts))
     lora = run_name if kind == "adapter" else None
+    model_path = f"/volume/models/{run_name}" if kind == "merged" else None
+    revision = "none" if kind == "merged" else None
 
     for job in jobs:
         if job["sampled"].exists() and job["sampled"].stat().st_size > 0:
             sys.stderr.write(f"sample '{job['name']}': reusing {job['sampled']}\n")
             continue
-        cmd = sample_command(job, prompts, lora, args.gpu, args.limit)
+        cmd = sample_command(job, prompts, lora, args.gpu, args.limit, model_path, revision)
         sys.stderr.write(f"sample '{job['name']}': starting\n")
         rc = run_logged(cmd, args.workdir / "logs" / f"sample-{job['name']}.log")
         if rc != 0:

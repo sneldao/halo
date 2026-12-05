@@ -48,6 +48,10 @@ def sample_worker(payload: dict) -> dict:
         str(payload["seed"]),
         "--max-tokens",
         str(payload["max_tokens"]),
+        "--model",
+        str(payload["model"]),
+        "--revision",
+        str(payload["revision"]),
     ]
     if payload.get("limit") is not None:
         cmd += ["--limit", str(payload["limit"])]
@@ -80,6 +84,8 @@ def main() -> None:
     parser.add_argument("--max-tokens", type=int, default=4096)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--lora")
+    parser.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
+    parser.add_argument("--revision", default="cdbee75f17c01a7cc42f958dc650907174af0554")
     parser.add_argument("--gpu", default="H100")
     args = parser.parse_args()
     profile = os.environ.get("MODAL_PROFILE")
@@ -117,6 +123,8 @@ def main() -> None:
         "max_tokens": args.max_tokens,
         "limit": args.limit,
         "lora": args.lora,
+        "model": args.model,
+        "revision": args.revision,
     }
     with modal.enable_output(), app.run(environment_name="main"):
         result = function.remote(payload)
