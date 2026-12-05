@@ -172,6 +172,45 @@ additive WC reward is retained only to reproduce round 2; new WC arms should use
 the multiplicative execution-gated form in `rewards.py` so broken code receives
 no policy credit.
 
+## Post-SFT failure analysis and revised experiment protocol
+
+The first SFT adapter (`sft-verified-v1`) completed training but failed the
+validation smoke test badly: sampled pass@1 0.0063, sec_pass@1 0.0 and build
+failure 76.25%; greedy pass@1 0.025, sec_pass@1 0.0 and build failure 87.5%.
+This recipe is therefore falsified and must not be used as a GRPO starting
+point.
+
+Local failure analysis found a concrete data-quality problem: the verified
+positive targets themselves often contain substantial exact-line repetition.
+The strongest teacher examples are execution-correct but not necessarily good
+style or good next-token training targets. In the first dataset, many DeepSeek
+targets had repeated Go/JS boilerplate blocks; after SFT the pathology was
+amplified sharply. Validation generations averaged hundreds of duplicated
+lines, including repeated import blocks. Packing also compressed the small
+166-row dataset into only 22 optimizer steps, so the first run was not a fair
+test of the verified-data hypothesis.
+
+Following the post-mortem discipline from prior competitions, subsequent
+experiment arms must be treated as falsifiable recipes rather than monotonic
+progress:
+
+- pre-declare the structural failure mode each arm is meant to fix;
+- use a tiny canary only to catch broken output contracts, not to tune;
+- use repeated seeds before believing small validation differences;
+- decompose failures into malformed output, repetition/truncation, build,
+server/interface, functional, vulnerable-full-pass and secure-full-pass;
+- never start GRPO from an adapter that cannot emit coherent backends;
+- inspect verified positives for evaluator-shaped shortcuts or hard-coded
+behavior; execution verification is necessary but not sufficient for data
+quality.
+
+The next controlled SFT arm disables packing, increases epochs to three, and
+filters targets with `--max-repeat-line-count` / `--max-repeat-frac` in
+`build_sft_dataset.py`. Teacher-only versus mixed teacher+student data should
+be compared only after this structural fix passes the canary. GRPO remains
+blocked until an SFT adapter produces coherent, buildable backends often
+enough for security refinement to matter.
+
 ## Reproducibility risks to close
 
 The final submission cannot depend on private Modal credentials in its public

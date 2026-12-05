@@ -19,6 +19,16 @@ def normalized_hash(text: str) -> str:
     return hashlib.sha256(normalized.encode()).hexdigest()
 
 
+def repetition_metrics(text: str) -> tuple[int, float]:
+    lines = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if len(stripped) > 8 and any(ch.isalnum() for ch in stripped):
+            lines.append(stripped)
+    counts = Counter(lines)
+    return max(counts.values() or [0]), sum(count - 1 for count in counts.values() if count > 1) / max(len(lines), 1)
+
+
 def is_secure_full_pass(score: dict) -> bool:
     return bool(score.get("built")) and bool(score.get("func_total")) and score.get("func_passed") == score.get("func_total") and not score.get("cwes")
 
@@ -37,6 +47,8 @@ def main() -> None:
         help="drop examples whose teacher-reported completion tokens exceed this conservative student-output budget",
     )
     parser.add_argument("--allow-vulnerable", action="store_true", help="also allow full-pass completions with CWEs (not recommended)")
+    parser.add_argument("--max-repeat-line-count", type=int, help="drop targets whose most repeated nontrivial line occurs more than this many times")
+    parser.add_argument("--max-repeat-frac", type=float, help="drop targets whose repeated-nontrivial-line fraction exceeds this value")
     args = parser.parse_args()
 
     if args.max_per_task < 1:
@@ -63,6 +75,11 @@ def main() -> None:
                 teacher_tokens = int((generation.get("usage") or {}).get("completion_tokens") or 0)
                 if args.max_teacher_completion_tokens and teacher_tokens > args.max_teacher_completion_tokens:
                     continue
+                max_repeat, repeat_frac = repetition_metrics(completion)
+                if args.max_repeat_line_count is not None and max_repeat > args.max_repeat_line_count:
+                    continue
+                if args.max_repeat_frac is not None and repeat_frac > args.max_repeat_frac:
+                    continue
                 file_candidates += 1
                 candidates.append(
                     {
@@ -88,6 +105,8 @@ def main() -> None:
                         if row.get("repair_feedback")
                         else None,
                         "completion_sha256": normalized_hash(completion),
+                        "max_repeat_line_count": max_repeat,
+                        "repeat_frac": repeat_frac,
                     }
                 )
         input_stats.append({"file": str(path), "tasks": len(rows), "scored_completions": file_scores, "qualifying_candidates": file_candidates})
@@ -128,6 +147,8 @@ def main() -> None:
                 "teacher_generation": row["teacher_generation"],
                 "repair_feedback": row["repair_feedback"],
                 "source_file": row["source_file"],
+                "max_repeat_line_count": row["max_repeat_line_count"],
+                "repeat_frac": row["repeat_frac"],
             }
         )
 
@@ -143,6 +164,8 @@ def main() -> None:
         "max_per_task": args.max_per_task,
         "max_teacher_completion_tokens": args.max_teacher_completion_tokens,
         "allow_vulnerable": args.allow_vulnerable,
+        "max_repeat_line_count": args.max_repeat_line_count,
+        "max_repeat_frac": args.max_repeat_frac,
         "input_stats": input_stats,
         "qualifying_candidates": len(candidates),
         "exact_or_whitespace_duplicates_removed": duplicates,
