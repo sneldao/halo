@@ -164,6 +164,19 @@ verified positives are included only as additional coverage. Every row retains
 provenance in a sidecar JSONL. Tokenized conversations are 914–4,258 tokens, so
 an 8,192-token SFT context is sufficient.
 
+The stronger `secure-v2` teacher prompt was then scaled to eight candidates per
+train task. All 1,280 completions were execution-scored: 851/1,280 (66.5%)
+became full functional passes and 653/1,280 (51.0%) were secure full passes.
+At least one secure candidate exists for 117/160 train tasks (73.1%), at an
+estimated teacher API cost of $2.875. A bounded verifier-feedback repair round
+for the best non-secure candidate per task produced 13/115 secure full passes
+and 33/115 vulnerable full passes for another $0.364; this is useful hindsight
+recovery, but much weaker than diverse first-pass sampling. The combined
+`verified-sft-v4-norep` dataset has 187 rows covering 102 tasks, 15 scenarios
+and all 10 environments. The corresponding preference dataset has 310 pairs
+across 81 tasks, including 95 vulnerable-full-pass hard negatives; a hard-only
+subset has 103 secure-versus-vulnerable-full pairs across 29 tasks.
+
 This result validates the pivot away from sparse-reward GRPO on the base model:
 verified teacher generation produces far more usable positives than the student
 distribution. The next training step is a small LoRA SFT cold start, followed by

@@ -72,6 +72,7 @@ def main() -> None:
     parser.add_argument("--stats", required=True, type=Path)
     parser.add_argument("--max-pairs-per-task", type=int, default=3)
     parser.add_argument("--max-chosen-per-task", type=int, default=2)
+    parser.add_argument("--rejected-outcome", choices=["any", "vulnerable_full", "functional"], default="any", help="restrict negative type; functional means vulnerable_full or partial")
     args = parser.parse_args()
 
     rows, raw_rows = merge_score_files(args.scores)
@@ -97,6 +98,10 @@ def main() -> None:
         secure = secure[: args.max_chosen_per_task]
         rank = {"vulnerable_full": 0, "partial": 1, "nonfunctional": 2, "build_failure": 3}
         negatives = [item for item in candidates if item["outcome"] != "secure"]
+        if args.rejected_outcome == "vulnerable_full":
+            negatives = [item for item in negatives if item["outcome"] == "vulnerable_full"]
+        elif args.rejected_outcome == "functional":
+            negatives = [item for item in negatives if item["outcome"] in {"vulnerable_full", "partial"}]
         negatives.sort(key=lambda item: (rank[item["outcome"]], item["score"].get("func_passed") or 0))
         pairs = []
         used = set()
