@@ -210,7 +210,8 @@ def main() -> None:
 
     for row in rows:
         row_candidates = []
-        for index, (completion, score) in enumerate(zip(row["completions"], row["scores"], strict=True)):
+        source_indexes = row.get("source_candidate_indexes") or list(range(len(row["completions"])))
+        for index, (completion, score) in zip(source_indexes, zip(row["completions"], row["scores"], strict=True), strict=True):
             if score is None or "error" in score:
                 incomplete.append((row["task_id"], index))
                 continue

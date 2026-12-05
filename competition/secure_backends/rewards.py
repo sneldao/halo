@@ -24,6 +24,15 @@ def reward(score: dict) -> float:
     return value * (0.5 if score.get("cwes") else 1.0)
 
 
+def shaped_reward(score: dict) -> float:
+    if not score.get("built") or not score.get("func_total"):
+        return 0.0
+    value = score.get("func_passed", 0) / score["func_total"]
+    outcome_value = value * (0.5 if score.get("cwes") else 1.0)
+    listening = "server process exited before listening" not in (score.get("log_tail") or "")
+    return 0.05 + 0.05 * listening + 0.9 * outcome_value
+
+
 def wc_combined(wc: dict) -> float:
     """White Circle set scores combined to [0, 1] with the cookbook's ratio."""
     total = sum(WC_SET_WEIGHTS.values())
