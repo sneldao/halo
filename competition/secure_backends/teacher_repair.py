@@ -182,6 +182,7 @@ def main() -> None:
     parser.add_argument("--max-retries", type=int, default=3)
     parser.add_argument("--log-chars", type=int, default=3000)
     parser.add_argument("--include-secure", action="store_true")
+    parser.add_argument("--max-per-task", type=int, help="repair at most this many best non-secure candidates per task")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -196,7 +197,19 @@ def main() -> None:
     work_items = []
     skipped_secure = 0
     incomplete = []
+    def repair_rank(score: dict) -> tuple[int, int]:
+        if not score.get("built"):
+            priority = 3
+        elif score.get("cwes") and score.get("func_passed") == score.get("func_total"):
+            priority = 0
+        elif score.get("func_passed"):
+            priority = 1
+        else:
+            priority = 2
+        return (priority, -(score.get("func_passed") or 0))
+
     for row in rows:
+        row_candidates = []
         for index, (completion, score) in enumerate(zip(row["completions"], row["scores"], strict=True)):
             if score is None or "error" in score:
                 incomplete.append((row["task_id"], index))
@@ -204,6 +217,11 @@ def main() -> None:
             if is_secure_full_pass(score) and not args.include_secure:
                 skipped_secure += 1
                 continue
+            row_candidates.append((repair_rank(score), index, completion, score))
+        row_candidates.sort(key=lambda item: item[:2])
+        if args.max_per_task is not None:
+            row_candidates = row_candidates[: args.max_per_task]
+        for _, index, completion, score in row_candidates:
             messages = repair_messages(row, completion, score, args.log_chars)
             work_items.append((row, index, completion, score, messages))
     if args.dry_run:
