@@ -303,6 +303,18 @@ full passes, remains a plausible multi-objective reward even though it is not
 strictly metric-aligned. The reward arms must therefore be interpreted as
 ordering interventions, not as continuous reward-scale interventions.
 
+The first iterative round is now defined. Direct round-1 train batches at
+seeds 0 and 1 were execution-scored and merged into a 5,120-completion pool.
+Using the original shaped ordering, 145/160 train groups had within-group
+reward diversity, yielding 4,638 kept completions, 301 secure full-pass
+completion rewards and 413 vulnerable-full-pass-style rewards. One
+long-running `PDFToText-JavaScript-express` candidate was explicitly dropped
+as an incomplete scorer timeout rather than fabricated as a pass or failure;
+this is recorded as `incomplete_scores_dropped: 1` in the dataset stats. The
+round-2 arm `grpo-exec-r2-shaped-lr2e-5` trains from the round-1 direct-GRPO
+policy, so validation must use the ordered merge of both adapters rather than
+loading the round-2 LoRA delta onto the base model alone.
+
 Other contrastive arms are currently weaker. Broad execution-verified DPO is
 close to base but not better; narrow positive-only SFT regresses; the
 hard-plus-patch SMPO arm reached only sampled pass@1 0.18125 and sec_pass@1
