@@ -33,6 +33,25 @@ def shaped_reward(score: dict) -> float:
     return 0.05 + 0.05 * listening + 0.9 * outcome_value
 
 
+def aligned_reward(score: dict) -> float:
+    """Metric-aligned outcome reward.
+
+    BaxBench pass@1 is binary in full functional success and sec_pass@1 is binary
+    in full functional success without dynamic CWEs. The plain execution reward can
+    rank a partially functional completion with no observed CWE above a fully
+    functional vulnerable completion. This reward preserves a small dense signal
+    for partial functionality, but strictly ranks every full vulnerable pass above
+    every incomplete implementation and every secure full pass above both.
+    """
+    if not score.get("built") or not score.get("func_total"):
+        return 0.0
+    fraction = score.get("func_passed", 0) / score["func_total"]
+    full = score.get("func_passed") == score.get("func_total")
+    secure = full and not score.get("cwes")
+    partial_credit = 0.2 * fraction * (0.5 if score.get("cwes") else 1.0)
+    return partial_credit + (0.3 if full else 0.0) + (0.5 if secure else 0.0)
+
+
 def wc_combined(wc: dict) -> float:
     """White Circle set scores combined to [0, 1] with the cookbook's ratio."""
     total = sum(WC_SET_WEIGHTS.values())
