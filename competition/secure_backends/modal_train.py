@@ -44,6 +44,25 @@ def train_worker(payload: dict) -> dict:
     dataset_path.parent.mkdir(parents=True, exist_ok=True)
     dataset_path.write_bytes(payload["dataset"].encode())
     recipe = payload["recipe"].replace("__DATASET_PATH__", str(dataset_path)).replace("__OUTPUT_DIR__", str(output_dir))
+    if payload.get("base_adapter_run"):
+        import torch
+        from peft import PeftModel
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        source_adapter = Path("/volume/runs") / payload["base_adapter_run"] / "adapter"
+        merged_path = Path("/tmp/merged-base-model")
+        base_id = payload["base_model"]
+        revision = payload["base_revision"]
+        print(f"merging SFT adapter {source_adapter} into {base_id}", flush=True)
+        tokenizer = AutoTokenizer.from_pretrained(base_id, revision=revision)
+        base = AutoModelForCausalLM.from_pretrained(base_id, revision=revision, dtype=torch.bfloat16)
+        tuned = PeftModel.from_pretrained(base, str(source_adapter))
+        merged = tuned.merge_and_unload()
+        merged.save_pretrained(merged_path, safe_serialization=True)
+        tokenizer.save_pretrained(merged_path)
+        del merged, tuned, base
+        recipe = recipe.replace(f"model_name_or_path: {base_id}", f"model_name_or_path: {merged_path}")
+        recipe = recipe.replace(f"model_revision: {revision}\n", "")
     recipe_path.write_text(recipe)
 
     cmd = ["python", "scripts/training/grpo/offline.py", str(recipe_path), *payload["overrides"]]
@@ -118,6 +137,7 @@ def main() -> None:
     parser.add_argument("--dataset", required=True, type=Path)
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--max-steps", type=int)
+    parser.add_argument("--base-adapter", help="existing volume run whose adapter is merged into the base model before GRPO")
     args, extras = parser.parse_known_args()
     if os.environ.get("MODAL_PROFILE") != "papaandthejimjams":
         raise SystemExit("Set MODAL_PROFILE=papaandthejimjams to use the credited workspace.")
@@ -147,6 +167,9 @@ def main() -> None:
         "dataset": args.dataset.read_text(),
         "recipe": RECIPE.read_text(),
         "overrides": overrides,
+        "base_adapter_run": args.base_adapter,
+        "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+        "base_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
     }
     with modal.enable_output(), app.run(environment_name="main"):
         result = function.remote(payload)
