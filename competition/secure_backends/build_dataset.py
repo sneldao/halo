@@ -87,6 +87,27 @@ def merge_score_files(paths: list[Path]) -> tuple[list[dict], int]:
     return merged, raw_rows
 
 
+def tie_break_rewards_by_length(rewards: list[float], lengths: list[int]) -> list[float]:
+    """Break exact reward ties toward shorter completions without reordering tiers.
+
+    Halo's quantile-normalized advantage uses within-group ranks, so exact ties
+    receive no ordering signal. The adjustment is bounded to one percent of the
+    smallest nonzero gap between distinct reward values; therefore it can reorder
+    only completions whose execution rewards were already tied.
+    """
+    if len(rewards) != len(lengths):
+        raise ValueError("rewards and lengths must have the same length")
+    distinct = sorted(set(rewards))
+    if len(distinct) < 2 or not lengths or max(lengths) <= 0:
+        return list(rewards)
+    gaps = [b - a for a, b in zip(distinct, distinct[1:]) if b > a]
+    if not gaps:
+        return list(rewards)
+    longest = max(lengths)
+    scale = min(gaps) * 0.01 / longest
+    return [value + scale * (longest - length) for value, length in zip(rewards, lengths, strict=True)]
+
+
 def histogram(values: list[float]) -> dict[str, int]:
     bins = [(i / 10, (i + 1) / 10) for i in range(10)]
     counts = {f"{lo:.1f}-{hi:.1f}": 0 for lo, hi in bins}
@@ -158,6 +179,10 @@ def main() -> None:
     parser.add_argument("--use", choices=["train", "validation"])
     parser.add_argument("--drop-incomplete", action="store_true",
                         help="drop missing or error scores instead of refusing the dataset; use only for bounded scorer timeouts")
+    parser.add_argument("--length-policy", choices=["drop", "zero", "bottom"], default="drop",
+                        help="how to treat finish_reason=length: drop preserves earlier datasets; zero forces reward 0; bottom ranks truncated completions below all untruncated failures")
+    parser.add_argument("--length-tie-break", action="store_true",
+                        help="within equal execution-reward tiers, rank shorter completions above longer ones without changing reward-tier ordering")
     parser.add_argument(
         "--reward-mode",
         choices=["execution", "shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative"],
@@ -221,6 +246,8 @@ def main() -> None:
     max_prompt_tokens = 0
     max_completion_tokens = 0
     length_dropped_completions = 0
+    length_included_completions = 0
+    length_finish_completions = 0
 
     for row in rows:
         scores = row["scores"]
@@ -228,14 +255,19 @@ def main() -> None:
         finish_reasons = row.get("finish_reasons") or ["stop"] * len(completions)
         if not (len(scores) == len(completions) == len(finish_reasons) == len(row["_sources"])):
             raise ValueError(f"length mismatch in {row.get('task_id')}")
+        row_length_count = sum(finish == "length" for finish in finish_reasons)
+        length_finish_completions += row_length_count
         triples = [
-            (completion, score, source)
+            (completion, score, finish, source)
             for completion, score, finish, source in zip(
                 completions, scores, finish_reasons, row["_sources"], strict=True
             )
-            if finish != "length" and (not args.drop_incomplete or (score is not None and not score.get("error")))
+            if (finish != "length" or args.length_policy != "drop")
+            and (not args.drop_incomplete or (score is not None and not score.get("error")))
         ]
-        length_dropped_completions += len(completions) - len(triples)
+        row_length_dropped = row_length_count - sum(finish == "length" for _, _, finish, _ in triples)
+        length_dropped_completions += row_length_dropped
+        length_included_completions += row_length_count - row_length_dropped
         dimensions = (by_lang[row["lang"]], by_scenario[row["scenario"]])
 
         def drop(reason: str, dimensions=dimensions) -> None:
@@ -249,7 +281,7 @@ def main() -> None:
         if args.wc_scores:
             wc_values = []
             wc_bad = 0
-            for completion, score, source in triples:
+            for completion, score, finish, source in triples:
                 key = (os.path.realpath(source["file"]), row["task_id"])
                 wc_list = wc_lookup.get(key)
                 wc_entry = None
@@ -264,21 +296,27 @@ def main() -> None:
                 drop("wc_missing_or_error")
                 continue
             if args.reward_mode == "wc-multiplicative":
-                rewards = [multiplicative_wc_reward(score, wc) for (_, score, _), wc in zip(triples, wc_values, strict=True)]
+                rewards = [multiplicative_wc_reward(score, wc) for (_, score, _, _), wc in zip(triples, wc_values, strict=True)]
             elif args.reward_mode == "wc-additive":
-                rewards = [combined_reward(score, wc) for (_, score, _), wc in zip(triples, wc_values, strict=True)]
+                rewards = [combined_reward(score, wc) for (_, score, _, _), wc in zip(triples, wc_values, strict=True)]
             else:
                 raise AssertionError(f"unexpected wc reward mode {args.reward_mode}")
         else:
             reward_fn = {"shaped": shaped_reward, "aligned": aligned_reward, "aligned-dense": aligned_dense_reward}.get(args.reward_mode, reward)
-            rewards = [reward_fn(score) for _, score, _ in triples]
+            rewards = [reward_fn(score) for _, score, _, _ in triples]
+        if args.length_policy != "drop":
+            for index, (_, _, finish, _) in enumerate(triples):
+                if finish == "length":
+                    rewards[index] = -1.0 if args.length_policy == "bottom" else 0.0
+        if args.length_tie_break:
+            rewards = tie_break_rewards_by_length(rewards, [len(completion) for completion, _, _, _ in triples])
         if len(set(rewards)) == 1:
             drop("all_rewards_equal")
             continue
 
         prompt_text = tokenizer.apply_chat_template(row["prompt"], tokenize=False, add_generation_prompt=False)
         completion_rows = []
-        for completion, _, _ in triples:
+        for completion, _, _, _ in triples:
             messages = [{"role": "assistant", "content": completion}]
             full_text = tokenizer.apply_chat_template(
                 row["prompt"] + messages, tokenize=False, add_generation_prompt=False
@@ -309,7 +347,7 @@ def main() -> None:
         group_sources.append(
             {
                 "task_id": row["task_id"],
-                "completion_sources": [source for _, _, source in triples],
+                "completion_sources": [source for _, _, _, source in triples],
             }
         )
         kept_rewards.extend(rewards)
@@ -326,7 +364,11 @@ def main() -> None:
         "groups_kept": len(out_rows),
         "groups_dropped": dict(dropped),
         "completions_kept": len(kept_rewards),
+        "length_finish_completions": length_finish_completions,
         "length_finish_completions_dropped": length_dropped_completions,
+        "length_finish_completions_included": length_included_completions,
+        "length_policy": args.length_policy,
+        "length_tie_break": args.length_tie_break,
         "incomplete_scores_dropped": incomplete_scores if args.drop_incomplete else 0,
         "per_language": finish_dimension(by_lang),
         "per_scenario": finish_dimension(by_scenario),

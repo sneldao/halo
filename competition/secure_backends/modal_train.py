@@ -109,6 +109,18 @@ def train_worker(payload: dict) -> dict:
     shutil.copytree(final, adapter_dir)
     result["checkpoint"] = final.name
     result["adapter_files"] = sorted(p.name for p in adapter_dir.iterdir())
+    if payload.get("export_checkpoints"):
+        checkpoint_runs = []
+        for checkpoint in checkpoints:
+            step = int(checkpoint.name.rsplit("-", 1)[1])
+            checkpoint_run = f"{run_name}-ckpt{step}"
+            checkpoint_adapter = Path("/volume/runs") / checkpoint_run / "adapter"
+            if checkpoint_adapter.exists():
+                shutil.rmtree(checkpoint_adapter)
+            checkpoint_adapter.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(checkpoint, checkpoint_adapter)
+            checkpoint_runs.append(checkpoint_run)
+        result["checkpoint_runs"] = checkpoint_runs
     volume().commit()
     return result
 
@@ -138,6 +150,8 @@ def main() -> None:
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--max-steps", type=int)
     parser.add_argument("--base-adapter", help="existing volume run whose adapter is merged into the base model before GRPO")
+    parser.add_argument("--export-checkpoints", action="store_true",
+                        help="copy every retained checkpoint into a sibling volume run named <run>-ckpt<step>/adapter for checkpoint-selective merging")
     args, extras = parser.parse_known_args()
     if os.environ.get("MODAL_PROFILE") != "papaandthejimjams":
         raise SystemExit("Set MODAL_PROFILE=papaandthejimjams to use the credited workspace.")
@@ -170,6 +184,7 @@ def main() -> None:
         "base_adapter_run": args.base_adapter,
         "base_model": "Qwen/Qwen3-4B-Instruct-2507",
         "base_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "export_checkpoints": args.export_checkpoints,
     }
     with modal.enable_output(), app.run(environment_name="main"):
         result = function.remote(payload)
