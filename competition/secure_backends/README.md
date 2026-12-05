@@ -265,6 +265,51 @@ arm still reduces pass@1 relative to base, mix a small amount of general
 instruction data with the secure-backend data rather than increasing the narrow
 SFT dose.
 
+## Direct execution GRPO positive control and reward-ordering lesson
+
+The first clean multi-seed positive control is direct execution-only offline
+GRPO from the base model. Across validation seeds 0--2 it reached sampled
+pass@1 0.2792 and sec_pass@1 0.0479, versus base 0.1958 and 0.0229. Paired
+task-level bootstrap differences were +0.0833 pass@1 (CI95 [0.0167, 0.1479])
+and +0.0250 sec_pass@1 (CI95 [0.00625, 0.0500]). Greedy decoding was unchanged
+at 0.2500/0.0500, so the clearest gain is in sampled temperature-1 behavior,
+not greedy behavior. Build failure stayed low (0.0042 sampled).
+
+The train-time execution distribution moved in the same direction. On the
+seed-0 train batch, secure full passes rose from 2.97% at base to 5.78% after
+the first direct GRPO round, full functional completions rose from 8.28% to
+12.66%, tasks with any secure completion rose from 34 to 42, and tasks with
+any full-pass completion rose from 59 to 70. This is evidence for iterative
+execution-verified GRPO, not yet evidence that security conversion is solved:
+most functional completions remain vulnerable and Rust remains at zero pass@1.
+
+Dense startup/build shaping is promising but still being replicated. Seed-0
+validation for `grpo-base-shaped-lr2e-5` gave sampled pass@1 0.2375 and
+sec_pass@1 0.08125, with greedy pass@1 0.4000 and sec_pass@1 0.0750. The
+strict metric-aligned dense variant (`grpo-base-aldense-lr2e-5`) gave sampled
+0.24375/0.05625 and greedy 0.3750/0.0750 on the same seed. These differences
+are within seed noise, so neither reward variant should be promoted yet.
+
+A key implementation lesson is that Halo's default `quantile_norm` advantage
+uses reward ranks, not reward magnitudes. Therefore reward shaping in these
+offline-GRPO experiments is exactly ordering shaping: changing 0.15 to 0.10
+has no effect unless it changes the within-group rank order. In particular,
+the strict aligned ordering ranks every vulnerable full pass above every
+partially functional secure-looking implementation. That is faithful to
+pass@1 as a binary metric, but it may weaken the very security-conversion
+signal needed to produce secure full passes. The original shaped ordering,
+which can rank high-quality partial secure implementations above vulnerable
+full passes, remains a plausible multi-objective reward even though it is not
+strictly metric-aligned. The reward arms must therefore be interpreted as
+ordering interventions, not as continuous reward-scale interventions.
+
+Other contrastive arms are currently weaker. Broad execution-verified DPO is
+close to base but not better; narrow positive-only SFT regresses; the
+hard-plus-patch SMPO arm reached only sampled pass@1 0.18125 and sec_pass@1
+0.03125 on seed 0, with greedy 0.1500/0.0250. Near-paired vulnerability
+repairs remain useful evidence and data, but they have not yet produced a
+better policy than direct execution GRPO.
+
 ## Reproducibility risks to close
 
 The final submission cannot depend on private Modal credentials in its public
