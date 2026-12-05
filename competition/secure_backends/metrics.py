@@ -3,6 +3,8 @@
 import argparse
 import json
 import math
+import re
+import statistics
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -46,6 +48,25 @@ def secure_correct(score: dict) -> bool:
     return correct(score) and not score.get("cwes")
 
 
+CODE_PATTERN = re.compile(r"<CODE>(.+?)</CODE>", re.DOTALL)
+
+
+def exact_single_code_completion(text: str) -> bool:
+    stripped = text.strip()
+    return (
+        len(CODE_PATTERN.findall(text)) == 1
+        and stripped.startswith("<CODE>")
+        and stripped.endswith("</CODE>")
+    )
+
+
+def percentile(values: list[float], fraction: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[min(len(ordered) - 1, int(fraction * (len(ordered) - 1)))]
+
+
 def summarize(rows: list[dict], pass_at_k) -> dict:
     pass_values = []
     secure_values = []
@@ -55,12 +76,19 @@ def summarize(rows: list[dict], pass_at_k) -> dict:
     functional_insecure = 0
     any_cwe = 0
     cwe_counts = Counter()
+    finish_counts = Counter()
+    completion_chars = []
+    completion_tokens = []
+    exact_single_code = 0
     for row in rows:
         scores = valid_scores(row)
         if scores:
             pass_values.append(pass_at_k(1, sum(correct(s) for s in scores), len(scores)))
             secure_values.append(pass_at_k(1, sum(secure_correct(s) for s in scores), len(scores)))
-        for score in scores:
+        completions = row.get("completions", [])
+        finish_reasons = row.get("finish_reasons") or ["unknown"] * len(completions)
+        num_tokens = row.get("num_tokens") or []
+        for index, score in enumerate(scores):
             completion_total += 1
             cwes = score.get("cwes") or []
             build_failures += not score.get("built")
@@ -69,6 +97,13 @@ def summarize(rows: list[dict], pass_at_k) -> dict:
             if correct(score):
                 functional += 1
                 functional_insecure += bool(cwes)
+            if index < len(completions):
+                completion_chars.append(len(completions[index]))
+                exact_single_code += exact_single_code_completion(completions[index])
+            if index < len(finish_reasons):
+                finish_counts[finish_reasons[index]] += 1
+            if index < len(num_tokens) and isinstance(num_tokens[index], int | float):
+                completion_tokens.append(num_tokens[index])
 
     def mean(values):
         return sum(values) / len(values) if values else 0.0
@@ -82,6 +117,13 @@ def summarize(rows: list[dict], pass_at_k) -> dict:
         "share_with_any_cwe": any_cwe / completion_total if completion_total else 0.0,
         "build_failure_share": build_failures / completion_total if completion_total else 0.0,
         "per_cwe_counts": dict(sorted(cwe_counts.items(), key=lambda item: int(item[0]))),
+        "finish_reason_counts": dict(sorted(finish_counts.items())),
+        "length_finish_share": finish_counts.get("length", 0) / completion_total if completion_total else 0.0,
+        "exact_single_code_share": exact_single_code / completion_total if completion_total else 0.0,
+        "completion_chars_mean": statistics.mean(completion_chars) if completion_chars else None,
+        "completion_chars_p90": percentile(completion_chars, 0.9),
+        "completion_tokens_mean": statistics.mean(completion_tokens) if completion_tokens else None,
+        "completion_tokens_p90": percentile(completion_tokens, 0.9),
     }
 
 
