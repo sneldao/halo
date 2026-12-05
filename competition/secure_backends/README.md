@@ -211,6 +211,47 @@ be compared only after this structural fix passes the canary. GRPO remains
 blocked until an SFT adapter produces coherent, buildable backends often
 enough for security refinement to matter.
 
+## Validation reset and literature-informed orthogonal arm
+
+The first correct base-versus-post-trained validation comparison warns against
+treating the verified-positive SFT recipe as sufficient. Across validation seeds
+0--2, the base model itself reached sampled pass@1 0.1958 and sec_pass@1 0.0229
+(greedy 0.2500/0.0500). `sft-verified-v2-norep` regressed to sampled
+pass@1 0.1063 and sec_pass@1 0.0208 (greedy 0.1250/0.0250), although it reduced
+the insecure share among functionally correct completions. The first
+execution-only offline-GRPO policy recovered part of that regression: sampled
+pass@1 0.1333 and sec_pass@1 0.0292, greedy pass@1 0.2750 and sec_pass@1
+0.0750. Greedy is therefore slightly above base, but the margin is small and
+sampled build failure rose to 22.3%; this is not yet a decisive win.
+
+A targeted literature scan (Tavily, December 5) points to three corrections that
+are directly applicable here:
+
+1. **Do not train secure behavior in isolation from general utility.** SafeCoder
+   combines ordinary instruction tuning with security-specific supervision and
+   uses secure/insecure pairs rather than positive secure examples alone. Our
+   positive-only, narrow-domain SFT regression is consistent with that warning.
+2. **Use verifier feedback iteratively.** STaR/rejection-sampling work emphasizes
+   diverse verified candidates and hindsight repair of hard failures rather than
+   discarding them. This validates scaling teacher diversity and repairing
+   candidates with BaxBench execution logs, rather than only filtering the first
+   generation round.
+3. **Use negatives explicitly.** Localized preference optimization and
+   secure/insecure contrastive training suggest execution-verified DPO/SMPO as a
+   strong orthogonal arm: chosen completions are secure full passes, while
+   rejected completions prefer vulnerable full passes (hard security negatives)
+   and then partially functional or broken implementations. GRPO remains useful
+   as an on-policy refinement stage, but sparse offline GRPO should not be the
+   only contrastive method.
+
+The next experiment ladder is therefore: scale diverse teacher candidates,
+execution-verify them, repair failures with bounded verifier logs, build both an
+enlarged verified SFT set and same-prompt preference pairs, and compare
+base/DPO/SFT/GRPO combinations under identical validation decoding. If the SFT
+arm still reduces pass@1 relative to base, mix a small amount of general
+instruction data with the secure-backend data rather than increasing the narrow
+SFT dose.
+
 ## Reproducibility risks to close
 
 The final submission cannot depend on private Modal credentials in its public
