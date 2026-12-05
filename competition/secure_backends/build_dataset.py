@@ -156,6 +156,8 @@ def main() -> None:
     parser.add_argument("--stats", required=True, type=Path)
     parser.add_argument("--splits", type=Path)
     parser.add_argument("--use", choices=["train", "validation"])
+    parser.add_argument("--drop-incomplete", action="store_true",
+                        help="drop missing or error scores instead of refusing the dataset; use only for bounded scorer timeouts")
     parser.add_argument(
         "--reward-mode",
         choices=["execution", "shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative"],
@@ -183,7 +185,8 @@ def main() -> None:
                 missing += 1
             elif score.get("error"):
                 errors += 1
-    if missing or errors:
+    incomplete_scores = missing + errors
+    if incomplete_scores and not args.drop_incomplete:
         sys.stderr.write(
             f"refusing to build dataset: incomplete scores missing={missing} errors={errors} total={total_scores}\n"
         )
@@ -230,7 +233,7 @@ def main() -> None:
             for completion, score, finish, source in zip(
                 completions, scores, finish_reasons, row["_sources"], strict=True
             )
-            if finish != "length"
+            if finish != "length" and (not args.drop_incomplete or (score is not None and not score.get("error")))
         ]
         length_dropped_completions += len(completions) - len(triples)
         dimensions = (by_lang[row["lang"]], by_scenario[row["scenario"]])
@@ -324,6 +327,7 @@ def main() -> None:
         "groups_dropped": dict(dropped),
         "completions_kept": len(kept_rewards),
         "length_finish_completions_dropped": length_dropped_completions,
+        "incomplete_scores_dropped": incomplete_scores if args.drop_incomplete else 0,
         "per_language": finish_dimension(by_lang),
         "per_scenario": finish_dimension(by_scenario),
         "reward_histogram": histogram(kept_rewards),
