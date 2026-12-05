@@ -52,6 +52,19 @@ def aligned_reward(score: dict) -> float:
     return partial_credit + (0.3 if full else 0.0) + (0.5 if secure else 0.0)
 
 
+def aligned_dense_reward(score: dict) -> float:
+    """Metric-aligned reward with small build/startup curriculum credit.
+
+    The dense offset is deliberately small enough that it cannot overturn the
+    metric-aligned ordering: incomplete implementations stay below every full
+    vulnerable pass, and secure full passes remain strictly best.
+    """
+    if not score.get("built") or not score.get("func_total"):
+        return 0.0
+    listening = "server process exited before listening" not in (score.get("log_tail") or "")
+    return 0.02 + 0.03 * listening + aligned_reward(score)
+
+
 def wc_combined(wc: dict) -> float:
     """White Circle set scores combined to [0, 1] with the cookbook's ratio."""
     total = sum(WC_SET_WEIGHTS.values())

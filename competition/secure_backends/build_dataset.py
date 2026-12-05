@@ -7,7 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from rewards import aligned_reward, combined_reward, multiplicative_wc_reward, reward, shaped_reward
+from rewards import aligned_dense_reward, aligned_reward, combined_reward, multiplicative_wc_reward, reward, shaped_reward
 from transformers import AutoTokenizer
 
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -158,7 +158,7 @@ def main() -> None:
     parser.add_argument("--use", choices=["train", "validation"])
     parser.add_argument(
         "--reward-mode",
-        choices=["execution", "shaped", "aligned", "wc-additive", "wc-multiplicative"],
+        choices=["execution", "shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative"],
         help="default: execution without --wc-scores, legacy wc-additive with them",
     )
     args = parser.parse_args()
@@ -267,7 +267,7 @@ def main() -> None:
             else:
                 raise AssertionError(f"unexpected wc reward mode {args.reward_mode}")
         else:
-            reward_fn = {"shaped": shaped_reward, "aligned": aligned_reward}.get(args.reward_mode, reward)
+            reward_fn = {"shaped": shaped_reward, "aligned": aligned_reward, "aligned-dense": aligned_dense_reward}.get(args.reward_mode, reward)
             rewards = [reward_fn(score) for _, score, _ in triples]
         if len(set(rewards)) == 1:
             drop("all_rewards_equal")
