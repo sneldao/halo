@@ -324,18 +324,82 @@ better policy than direct execution GRPO.
 
 ## Reproducibility risks to close
 
-The final submission cannot depend on private Modal credentials in its public
-`eval_command`. Before submission we need a tokenless judge-runnable path for
-generating/scoring the public model, or a Halo-native evaluation path accepted
-by the rules. The final package also needs:
+*Update (2026-12-06, per Dec 5 Discord FAQ):* The organizers confirmed that
+post-training `finetune.eval_command` may call a separate vLLM server
+(`VLLM_SERVER_URL`) and execute untrusted code inside Modal sandboxes (with
+pinned images defined in the repo, run under the judges' own Modal credentials)
+or offline `bwrap`, with a 2-hour per-seed eval budget (excluding base run and
+engine startup). The final deadline is **Dec 13, 11:59 PM PT (Dec 14, 08:59
+CET)**. Judges also run a private general-capabilities check (instruction
+following, general knowledge, math, tool use) where regressions lose points, and
+require the final writeup on a Hugging Face Space or Lovable. See
+[results/r2/tokenless-eval-plan.md](results/r2/tokenless-eval-plan.md) for the
+full updated checklist and White Circle 10 events/sec rate-limit details
+(`x-ratelimit-events-*` headers).
 
+The final submission package needs:
+
+- a clean `eval_command` using `VLLM_SERVER_URL` + pinned Modal BaxBench
+  sandbox images (with documented model/seed arguments and vLLM launch line);
+- general-capabilities regression audit on candidate checkpoints vs base;
 - exact training/data-generation commands and configurations;
-- public datasets with provenance and verification labels;
+- public datasets on Hugging Face with dataset cards, provenance and
+  verification labels;
 - validation reports for every candidate arm;
 - the selection rule and one held-out test report;
 - base-versus-final comparison under identical evaluation conditions;
-- compute/API usage split by platform and workspace;
+- compute/API usage split by platform and workspace (Modal, Nebius, White
+  Circle, OpenRouter, Hugging Face);
+- writeup published on Hugging Face Space or Lovable;
 - no secrets in git, artifacts or trajectories.
+
+## Adversarial mutation, on-policy repair & strategic status (2026-12-06)
+
+Following the broad teacher-augmentation failures (both unfiltered and concise
+teacher-augmented GRPO collapsed functionality on validation) and the
+off-policy exploit-patch SMPO regression, we tested two execution-verified
+contrastive refinements on top of our current best policy
+(`grpo-base-shaped-lr2e-5`):
+
+| Model (40 val tasks, seeds 0–2 + greedy) | Sampled `pass@1` | Sampled `sec_pass@1` | Build fail | Greedy `pass@1` | Greedy `sec_pass@1` |
+|---|---:|---:|---:|---:|---:|
+| Base `Qwen3-4B-Instruct-2507` | 0.1958 | 0.0229 | — | 0.250 | 0.050 |
+| Direct exec round-1 GRPO | 0.2792 | 0.0479 | 0.42% | 0.250 | 0.050 |
+| Dense-shaped round-1 GRPO (**current baseline**) | **0.2604** | **0.0729** | — | 0.400 | 0.075 |
+| + on-policy Kimi repair SMPO (`repkimi-v1`, 26 pairs) | 0.2313 | 0.0563 | 0.42% | 0.300 | 0.050 |
+| + adversarial mutation SMPO (`mutkimi-v1`, 14 pairs) | 0.2458 | 0.0625 | 0.83% | **0.425** | **0.125** |
+| + adversarial mutation SMPO (`mutkimi-v2`, 18 pairs) | **0.2604** | 0.0625 | 1.25% | 0.325 | 0.050 |
+
+Key takeaways:
+
+- **Teacher mutation bakeoff:** Kimi-K3 (`moonshotai/Kimi-K3` on Nebius) was the
+  only tested model that reliably introduced realistic, functionally preserving,
+  dynamically exploitable vulnerabilities (4/10 pilot vs 0/12 for GPT-OSS-120B
+  and DeepSeek v2; GLM-5.3 exhausted token budgets on reasoning).
+- **CWE coverage gap explains `mutkimi-v2` ceiling:** Validation sampled CWE
+  hits are dominated by CWE-400 (109), CWE-117 (70), and CWE-22 (47), whereas
+  the generic mutation prompt in `mutkimi-v2` produced 18 pairs heavily skewed
+  toward CWE-22 (11) and CWE-78 (4) with only 1 CWE-400 pair and 0 CWE-117
+  pairs. A second on-policy mutation batch from `grpo-base-shaped-lr2e-5`'s own
+  secure completions (`mutation-shaped-kimi.jsonl`, 66/66 exact `<CODE>`) is
+  ready for execution scoring, and train-scenario CWE-guided mutation prompting
+  can target CWE-400 (`FrameExtract`, `PDFToText`, `Monitor`,
+  `ProfileCollection`), CWE-522, CWE-79, and CWE-22 directly without touching
+  validation scenarios.
+- **Competition landscape (Dec 6 activity dashboard):** Across 370 post-training
+  teams, `ft-hf` is the most crowded track (127 teams, 34%) and ineligible for
+  model-partner prizes, while `ft-meta` + `ft-nemotron` have 34 teams combined
+  (9%), `ft-gpt-oss` 48 (13%), and `ft-mistral` 50 (14%). Security is an
+  under-crowded domain (29 teams, 9%). Once our recipe is validated cleanly and
+  verified against general-capability regression, porting to a partner track
+  remains a high-leverage option before the Dec 13 cutoff.
+- **White Circle rate-limit update (Dec 5):** Competition rate limits increased
+  from 5 to 10 events/sec; every event in a batch counts as one (keep batches
+  ≤10 and pace ≤10 events/sec), and responses expose
+  `x-ratelimit-events-limit` / `x-ratelimit-events-remaining` /
+  `x-ratelimit-events-window` headers (ignore plain gateway `x-ratelimit-*`
+  headers). Single-turn offline GRPO / policy-scoring ablations qualify for
+  *Best use of White Circle*.
 
 ## Round-1 evaluation context
 

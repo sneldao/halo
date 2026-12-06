@@ -166,3 +166,23 @@ Before final use it still needs:
 4. a clear report label that the dynamic command covers only the 12 Python
    validation tasks, with the full four-language Modal results reported as
    additional development evidence.
+
+## Organizer FAQ update (2026-12-06) — supersedes the no-Modal assumption
+
+The Dec 5 Halo Competition Discord FAQ (`https://whitecircle.notion.site/Discord-FAQ-42bc3dbe979081feb05fee9b655d328c`) resolved every open infrastructure question above and significantly expands what `finetune.eval_command` can run:
+
+- **Deadline:** Dec 13, 11:59 PM PT (Dec 14, 08:59 CET) — supersedes the earlier Dec 10 date in older `AGENTS.md` copies.
+- **vLLM server preferred for eval:** Judges prefer `eval_command` calling a separate vLLM endpoint (`VLLM_SERVER_URL`) rather than generating inside the training image; include the vLLM launch line and define CLI flags for model and seed.
+- **Modal sandboxes explicitly allowed:** `eval_command` may call a partner sandbox such as Modal (or run offline with `bwrap`, which works on judge nodes). Judges run with their own partner credentials (Modal, White Circle, etc.). Custom Modal sandbox images are allowed as long as the image is defined in the repo with pinned packages so it builds under judge credentials.
+- **Time budget:** 2 hours per seed on vLLM (grading included); base-model run and engine start-up do not count. Everything outside training and evaluating fits in 30 minutes.
+- **Packages/patching:** `"Installs nothing"` means the container image is not rebuilt/restarted; a pinned `pip install` at command start or vendored source on `PYTHONPATH` is permitted. Jobs may download packages/binaries/toolchains, and may only upload to partner services.
+- **General-capabilities check:** Judges run a private check covering instruction following, general knowledge, math, and tool use; regression costs points. We must probe candidate checkpoints for general-capability degradation and `<CODE>` format leakage before selecting a final model.
+- **Writeup & data publishing:** Writeup must be published on a Hugging Face Space or Lovable (a repo markdown file alone is insufficient; video walkthrough optional). Full training datasets (including closed-API teacher outputs) must be published on Hugging Face with a dataset card. Trajectories are required only for *Best projects overall* (not `ft-*` track or partner prizes).
+- **White Circle best-use & rate limits:** Single-turn generators scored by White Circle in offline GRPO qualify for *Best use of White Circle*. Competition rate limits were raised from 5 to **10 events/sec** (Dec 5); every event in a batch counts as one, so keep batches ≤10 and send at most 10 events/sec. Use `x-ratelimit-events-limit` / `x-ratelimit-events-remaining` / `x-ratelimit-events-window` headers (ignore plain gateway `x-ratelimit-*` headers; see `https://whitecircle.com/docs/latest/events/rate-limits`).
+
+**Updated evaluation strategy:**
+
+1. Promote the **full 4-language BaxBench dynamic evaluator** (separate vLLM server via `VLLM_SERVER_URL` + pinned Modal sandbox in `competition/secure_backends/score.py`) to the primary `finetune.eval_command` path, verified end-to-end with pinned packages and clean model/seed arguments.
+2. Keep `judge_eval.py` / `score_local.py` as a lightweight offline Python-subset diagnostic fallback rather than limiting the official eval to 12 Python tasks.
+3. Add a general-capabilities regression check (instruction following, general knowledge, math, tool use, and `<CODE>` tag leakage) to our pre-promotion gate alongside BaxBench multi-seed validation.
+

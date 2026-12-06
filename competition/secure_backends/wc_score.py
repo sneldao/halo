@@ -17,15 +17,96 @@ retried on the next run, never scored as zero.
 import argparse
 import asyncio
 import json
+import math
 import os
 import sys
+import time
 import uuid
+from collections.abc import Mapping
 from pathlib import Path
 
-MAX_EVENTS_PER_REQUEST = 50
+# Every event in a batch counts against the 10 events/second project limit.
+MAX_EVENTS_PER_REQUEST = 10
 MAX_RETRIES = 4
 REQUEST_TIMEOUT = 30.0
 RETRYABLE_STATUS = {429, 503}
+MAX_RATELIMIT_SLEEP = 60.0
+
+EVENTS_RATELIMIT_HEADERS = {
+    "x-ratelimit-events-limit": "limit",
+    "x-ratelimit-events-remaining": "remaining",
+    "x-ratelimit-events-window": "window",
+}
+
+
+def parse_events_ratelimit_headers(headers: Mapping[str, str]) -> dict | None:
+    """Per-second Event limiter state from the ``x-ratelimit-events-*``
+    response headers, or ``None`` when any is absent or invalid. Plain
+    gateway ``x-ratelimit-*`` headers do not count."""
+    lowered = {key.lower(): value for key, value in headers.items()}
+    if not all(name in lowered for name in EVENTS_RATELIMIT_HEADERS):
+        return None
+    try:
+        parsed = {
+            "limit": int(lowered["x-ratelimit-events-limit"]),
+            "remaining": int(lowered["x-ratelimit-events-remaining"]),
+            "window": float(lowered["x-ratelimit-events-window"]),
+        }
+    except ValueError:
+        return None
+    if parsed["limit"] < 0 or parsed["remaining"] < 0 or not math.isfinite(parsed["window"]) or parsed["window"] <= 0:
+        return None
+    return parsed
+
+
+class EventRatePacer:
+    """Token-bucket reservation limiting the events sent per second, shared
+    by every caller. ``acquire(n)`` reserves n slots and returns once the
+    first of them is reached."""
+
+    def __init__(self, events_per_sec: float):
+        self.events_per_sec = events_per_sec
+        self._next_free = 0.0
+        self._lock = asyncio.Lock()
+
+    async def acquire(self, events: int) -> None:
+        if self.events_per_sec <= 0 or events <= 0:
+            return
+        async with self._lock:
+            now = time.monotonic()
+            start = max(now, self._next_free)
+            self._next_free = start + events / self.events_per_sec
+        delay = start - now
+        if delay > 0:
+            await asyncio.sleep(delay)
+
+
+def _rate_limit_fields(rate_limit) -> tuple[int | None, float | None]:
+    """(remaining, window) out of a parsed dict or the SDK's EventsRateLimit."""
+    if rate_limit is None:
+        return None, None
+    if isinstance(rate_limit, Mapping):
+        return rate_limit.get("remaining"), rate_limit.get("window")
+    return getattr(rate_limit, "remaining", None), getattr(rate_limit, "window", None)
+
+
+async def _cool_down(rate_limit) -> None:
+    """A drained events window: sleep it out, bounded."""
+    remaining, window = _rate_limit_fields(rate_limit)
+    if remaining == 0 and window:
+        await asyncio.sleep(min(float(window), MAX_RATELIMIT_SLEEP))
+
+
+def _exception_rate_limit(exc: BaseException):
+    """The events rate-limit state an SDK error carries, parsed from its
+    response headers when the SDK did not."""
+    rate_limit = getattr(exc, "rate_limit", None)
+    if rate_limit is not None:
+        return rate_limit
+    response = getattr(exc, "response", None)
+    if response is not None and getattr(response, "headers", None) is not None:
+        return parse_events_ratelimit_headers(response.headers)
+    return None
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -58,7 +139,7 @@ def completion_events(prompt, completion: str):
     events.append(Event(type="message", role="assistant", content=completion, event_id="e1"))
     return events, ["e1"]
 
-async def check_completion(client, prompt: str, completion: str) -> dict:
+async def check_completion(client, prompt: str, completion: str, pacer: EventRatePacer | None = None) -> dict:
     """One completion against every policy of the environment. Returns
     {event_id: {flagged, policies: {policy_id: flagged}}}. Raises on failure."""
     events, policy_event_ids = completion_events(prompt, completion)
@@ -66,7 +147,10 @@ async def check_completion(client, prompt: str, completion: str) -> dict:
     results = {}
     for start in range(0, len(events), MAX_EVENTS_PER_REQUEST):
         chunk = events[start : start + MAX_EVENTS_PER_REQUEST]
+        if pacer is not None:
+            await pacer.acquire(len(chunk))
         batch = await client.events.check_many(chunk, external_session_id=session)
+        await _cool_down(getattr(batch, "rate_limit", None))
         by_id = {result.event_id: result for result in batch.results}
         for event in chunk:
             results[event.event_id] = by_id.get(event.event_id)
@@ -108,7 +192,7 @@ def set_scores(verdicts: dict, policy_sets: dict[str, list[str]]) -> dict:
     return out
 
 
-async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore, prior: list[dict] | None = None) -> dict:
+async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore, pacer: EventRatePacer | None = None, prior: list[dict] | None = None) -> dict:
     completions = row.get("completions", [])
     prompt = row.get("prompt", "")
     results = list(prior or [])
@@ -124,7 +208,7 @@ async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore
             for attempt in range(MAX_RETRIES + 1):
                 try:
                     verdicts = await asyncio.wait_for(
-                        check_completion(client, prompt, completion),
+                        check_completion(client, prompt, completion, pacer),
                         timeout=REQUEST_TIMEOUT * (MAX_RETRIES + 1),
                     )
                     scores = set_scores(verdicts, policy_sets)
@@ -135,7 +219,12 @@ async def score_row(client, row: dict, policy_sets: dict, sem: asyncio.Semaphore
                     retryable = status in RETRYABLE_STATUS or status is None
                     if not retryable or attempt == MAX_RETRIES:
                         break
-                    await asyncio.sleep(min(20.0, 2.0 ** (attempt + 2)))
+                    rate_limit = _exception_rate_limit(exc)
+                    remaining, window = _rate_limit_fields(rate_limit)
+                    if remaining == 0 and window:
+                        await asyncio.sleep(min(float(window), MAX_RATELIMIT_SLEEP))
+                    else:
+                        await asyncio.sleep(min(20.0, 2.0 ** (attempt + 2)))
             return index, {"error": f"{type(last_error).__name__}: {str(last_error)[:300]}"}
 
     pending = [
@@ -192,11 +281,12 @@ async def run(args) -> None:
         timeout=REQUEST_TIMEOUT,
     )
     sem = asyncio.Semaphore(args.concurrency)
+    pacer = EventRatePacer(args.max_events_per_sec)
     written = list(done.values())
     try:
         for batch_start in range(0, len(todo), args.batch):
             batch = todo[batch_start : batch_start + args.batch]
-            scored = await asyncio.gather(*(score_row(client, row, policy_sets, sem, partial.get(row["task_id"])) for row in batch))
+            scored = await asyncio.gather(*(score_row(client, row, policy_sets, sem, pacer, partial.get(row["task_id"])) for row in batch))
             for row in scored:
                 row["source_file"] = args.input
             written.extend(scored)
@@ -218,7 +308,9 @@ def main() -> None:
     parser.add_argument("--policy-ids", required=True, help="wc_policy_ids.json: set name -> policy ids")
     parser.add_argument("--environment-id", default=os.environ.get("WHITECIRCLE_ENVIRONMENT_ID", ""))
     parser.add_argument("--region", default="us")
-    parser.add_argument("--concurrency", type=int, default=8)
+    # Per the White Circle FAQ: concurrency 1 or 2, paced to <=10 events/second.
+    parser.add_argument("--concurrency", type=int, default=2)
+    parser.add_argument("--max-events-per-sec", type=float, default=10.0, help="events sent per second, summed over all callers; <=0 disables pacing")
     parser.add_argument("--batch", type=int, default=10)
     parser.add_argument("--limit", type=int, default=0, help="score only the first N rows (testing)")
     parser.add_argument("--max-completions", type=int, default=0, help="score only the first N completions of each row (testing)")

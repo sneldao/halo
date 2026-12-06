@@ -1,0 +1,36 @@
+{
+  "deepseek": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "mutation_outputs": 1,
+    "note": "pilot generation mostly failed before content because reasoning consumed max_tokens; not execution-scored",
+    "responses": 1,
+    "tasks": 1
+  },
+  "glm": {
+    "model": "zai-org/GLM-5.3",
+    "mutation_outputs": 1,
+    "note": "pilot generation mostly failed before content because reasoning consumed max_tokens; not execution-scored",
+    "responses": 1,
+    "tasks": 1
+  },
+  "gptoss": {
+    "built": 11,
+    "full_pass": 11,
+    "model": "openai/gpt-oss-120b",
+    "mutation_outputs": 12,
+    "scored": 12,
+    "secure_full_pass": 11,
+    "tasks": 12,
+    "vulnerable_full_pass": 0
+  },
+  "kimi": {
+    "built": 10,
+    "full_pass": 9,
+    "model": "moonshotai/Kimi-K3",
+    "mutation_outputs": 10,
+    "scored": 10,
+    "secure_full_pass": 5,
+    "tasks": 10,
+    "vulnerable_full_pass": 4
+  }
+}

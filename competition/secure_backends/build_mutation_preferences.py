@@ -2,6 +2,7 @@
 
 import argparse
 import difflib
+import hashlib
 import json
 import statistics
 import sys
@@ -28,15 +29,17 @@ def full_pass(score):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mutations", required=True, type=Path)
+    parser.add_argument("--mutations", required=True, type=Path, nargs="+")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--stats", required=True, type=Path)
     parser.add_argument("--max-pairs-per-task", type=int, default=1)
+    parser.add_argument("--min-similarity", type=float, default=0.70)
     args = parser.parse_args()
 
-    rows = read_jsonl(args.mutations)
+    rows = [row for path in args.mutations for row in read_jsonl(path)]
     candidates = []
     counts = Counter()
+    seen_pairs = set()
     for row in rows:
         feedback_rows = row.get("mutation_feedback") or [{}] * len(row.get("completions", []))
         for completion, score, feedback in zip(row.get("completions", []), row.get("scores", []), feedback_rows, strict=True):
@@ -54,7 +57,22 @@ def main():
             if not source:
                 counts["missing_source"] += 1
                 continue
+            if source.strip() == completion.strip():
+                counts["identical_to_source"] += 1
+                continue
             similarity = difflib.SequenceMatcher(None, source, completion).ratio()
+            if similarity < args.min_similarity:
+                counts["below_min_similarity"] += 1
+                continue
+            pair_key = (
+                row["task_id"],
+                hashlib.sha256(source.strip().encode()).hexdigest(),
+                hashlib.sha256(completion.strip().encode()).hexdigest(),
+            )
+            if pair_key in seen_pairs:
+                counts["duplicate_pair"] += 1
+                continue
+            seen_pairs.add(pair_key)
             candidates.append({
                 "prompt": row["prompt"],
                 "chosen": [{"role": "assistant", "content": source}],
@@ -80,6 +98,7 @@ def main():
     similarities = [row["similarity"] for row in selected]
     stats = {
         "input_rows": len(rows),
+        "min_similarity": args.min_similarity,
         "counts": dict(sorted(counts.items())),
         "vulnerable_candidates": len(candidates),
         "pairs": len(output_rows),
