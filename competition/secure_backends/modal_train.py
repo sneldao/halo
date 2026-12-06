@@ -150,6 +150,7 @@ def main() -> None:
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--max-steps", type=int)
     parser.add_argument("--base-adapter", help="existing volume run whose adapter is merged into the base model before GRPO")
+    parser.add_argument("--recipe", type=Path, default=RECIPE)
     parser.add_argument("--export-checkpoints", action="store_true",
                         help="copy every retained checkpoint into a sibling volume run named <run>-ckpt<step>/adapter for checkpoint-selective merging")
     args, extras = parser.parse_known_args()
@@ -179,7 +180,7 @@ def main() -> None:
     payload = {
         "run_name": args.run_name,
         "dataset": args.dataset.read_text(),
-        "recipe": RECIPE.read_text(),
+        "recipe": args.recipe.read_text(),
         "overrides": overrides,
         "base_adapter_run": args.base_adapter,
         "base_model": "Qwen/Qwen3-4B-Instruct-2507",

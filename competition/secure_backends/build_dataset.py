@@ -235,6 +235,8 @@ def stratified_select(triples: list, max_per_group: int) -> list:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--revision", default=REVISION)
     parser.add_argument("--scores", required=True, type=Path, nargs="+")
     parser.add_argument("--wc-scores", type=Path, nargs="*", default=None,
                         help="wc_score.py outputs aligned with the execution-scored files; when given, every kept completion must carry wc data without error")
@@ -305,7 +307,12 @@ def main() -> None:
         rows, split_filter = apply_split_filter(rows, args.splits, args.use)
         rows_considered = len(rows)
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+    tokenizer_kwargs = {}
+    if args.revision.lower() not in {"", "none"}:
+        tokenizer_kwargs["revision"] = args.revision
+    if "mistral" in args.model.lower():
+        tokenizer_kwargs["fix_mistral_regex"] = True
+    tokenizer = AutoTokenizer.from_pretrained(args.model, **tokenizer_kwargs)
     out_rows = []
     group_sources = []
     dropped = Counter()
@@ -452,7 +459,7 @@ def main() -> None:
         "reward_histogram": histogram(kept_rewards),
         "max_prompt_tokens": max_prompt_tokens,
         "max_completion_tokens": max_completion_tokens,
-        "tokenizer": {"model": MODEL, "revision": REVISION},
+        "tokenizer": {"model": args.model, "revision": args.revision},
         "reward_mode": args.reward_mode,
         "sources": group_sources,
     }
