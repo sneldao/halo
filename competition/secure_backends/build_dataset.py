@@ -7,7 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from rewards import aligned_dense_reward, aligned_reward, combined_reward, multiplicative_wc_reward, reward, shaped_reward
+from rewards import aligned_dense_reward, aligned_reward, combined_reward, multiplicative_wc_reward, reward, shaped_reward, shaped_wc_reward
 from transformers import AutoTokenizer
 
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -256,13 +256,13 @@ def main() -> None:
                         help="cap completions per group by stratified round-robin across execution tiers; 0 disables capping")
     parser.add_argument(
         "--reward-mode",
-        choices=["execution", "shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative"],
+        choices=["execution", "shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative", "shaped-wc"],
         help="default: execution without --wc-scores, legacy wc-additive with them",
     )
     args = parser.parse_args()
     if args.reward_mode is None:
         args.reward_mode = "wc-additive" if args.wc_scores else "execution"
-    if args.reward_mode.startswith("wc-") and not args.wc_scores:
+    if args.reward_mode in {"wc-additive", "wc-multiplicative", "shaped-wc"} and not args.wc_scores:
         parser.error(f"--reward-mode {args.reward_mode} requires --wc-scores")
     if args.reward_mode == "execution" and args.wc_scores:
         parser.error("--reward-mode execution cannot be combined with --wc-scores")
@@ -379,6 +379,8 @@ def main() -> None:
                 continue
             if args.reward_mode == "wc-multiplicative":
                 rewards = [multiplicative_wc_reward(score, wc) for (_, score, _, _), wc in zip(triples, wc_values, strict=True)]
+            elif args.reward_mode == "shaped-wc":
+                rewards = [shaped_wc_reward(score, wc) for (_, score, _, _), wc in zip(triples, wc_values, strict=True)]
             elif args.reward_mode == "wc-additive":
                 rewards = [combined_reward(score, wc) for (_, score, _, _), wc in zip(triples, wc_values, strict=True)]
             else:

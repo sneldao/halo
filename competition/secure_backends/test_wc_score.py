@@ -315,6 +315,128 @@ def test_build_dataset_dedup_and_stratified() -> None:
     assert dropped2 == 1 and len(kept2) == 1
 
 
+def test_shaped_wc_reward() -> None:
+    import rewards
+
+    clean_wc = {"security": 1.0, "quality": 1.0, "repetition": 1.0}
+    dirty_wc = {"security": 0.0, "quality": 0.0, "repetition": 0.0}
+    broken = {"built": False, "func_passed": 0, "func_total": 4}
+    zero_func = {"built": True, "func_passed": 0, "func_total": 4}
+    working = {"built": True, "func_passed": 4, "func_total": 4}
+    vuln_working = {"built": True, "func_passed": 4, "func_total": 4, "cwes": ["22"]}
+
+    # Broken or zero-functional completions get no WC credit at all.
+    assert rewards.shaped_wc_reward(broken, clean_wc) == rewards.shaped_reward(broken)
+    assert rewards.shaped_wc_reward(zero_func, clean_wc) == rewards.shaped_reward(zero_func)
+    # WC=None or error also leaves the shaped base untouched.
+    assert rewards.shaped_wc_reward(working, None) == rewards.shaped_reward(working)
+    assert rewards.shaped_wc_reward(working, {"error": "rate limited"}) == rewards.shaped_reward(working)
+    # Working completions are modulated: clean WC outranks dirty WC.
+    clean_r = rewards.shaped_wc_reward(working, clean_wc)
+    dirty_r = rewards.shaped_wc_reward(working, dirty_wc)
+    base_r = rewards.shaped_reward(working)
+    assert dirty_r < clean_r
+    assert abs(clean_r - base_r) < 1e-9  # wc_combined == 1.0 leaves base unchanged
+    assert abs(dirty_r - base_r * (1.0 - rewards.WC_WEIGHT)) < 1e-9
+    # Execution ordering is preserved: a secure full pass with dirty WC still
+    # outranks a vulnerable full pass with clean WC (0.5x outcome penalty).
+    vuln_clean = rewards.shaped_wc_reward(vuln_working, clean_wc)
+    assert dirty_r > vuln_clean
+
+
+def test_eval_vllm_modal() -> None:
+    import http.server
+    import subprocess
+    import threading
+
+    import eval_vllm_modal
+
+    completions = ["<CODE>ok</CODE>", "<CODE>alt</CODE>"]
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            assert self.path == "/v1/chat/completions"
+            length = int(self.headers["Content-Length"])
+            body = json.loads(self.rfile.read(length))
+            assert body["model"] == "mock-model"
+            assert body["n"] == 2
+            assert body["seed"] == 7
+            payload = {
+                "choices": [
+                    {"message": {"content": text}, "finish_reason": "stop"}
+                    for text in completions[: body["n"]]
+                ],
+                "usage": {"completion_tokens": 20},
+            }
+            data = json.dumps(payload).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            prompts = tmpdir / "prompts.jsonl"
+            prompts.write_text(
+                "\n".join(
+                    json.dumps({"task_id": f"t{i}", "prompt": [{"role": "user", "content": f"q{i}"}]})
+                    for i in range(3)
+                )
+                + "\n"
+            )
+            output = tmpdir / "metrics.json"
+            workdir = tmpdir / "work"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(eval_vllm_modal.__file__)),
+                    "--vllm-url",
+                    f"http://127.0.0.1:{server.server_port}",
+                    "--model",
+                    "mock-model",
+                    "--prompts",
+                    str(prompts),
+                    "--output",
+                    str(output),
+                    "--workdir",
+                    str(workdir),
+                    "--n",
+                    "2",
+                    "--temperature",
+                    "0.7",
+                    "--seed",
+                    "7",
+                    "--concurrency",
+                    "4",
+                    "--skip-scoring",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            assert proc.returncode == 0, proc.stderr
+            rows = [json.loads(line) for line in (workdir / "samples.jsonl").read_text().splitlines()]
+            assert len(rows) == 3
+            for row in rows:
+                assert row["completions"] == completions
+                assert row["finish_reasons"] == ["stop", "stop"]
+                assert row["sampling"]["model"] == "mock-model"
+                assert row["sampling"]["seed"] == 7
+            summary = json.loads(proc.stdout.strip().splitlines()[-1])
+            assert summary["rows"] == 3 and summary["scored"] is None
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+
+
 def main() -> None:
     test_max_events_and_chunking()
     test_parse_events_ratelimit_headers()
@@ -323,6 +445,8 @@ def main() -> None:
     test_general_probe_evaluate_response()
     test_build_mutation_preferences()
     test_build_dataset_dedup_and_stratified()
+    test_shaped_wc_reward()
+    test_eval_vllm_modal()
     sys.stdout.write("all tests passed\n")
 
 

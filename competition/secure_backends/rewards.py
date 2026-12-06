@@ -92,3 +92,17 @@ def multiplicative_wc_reward(score: dict, wc: dict | None) -> float:
     if wc is None or "error" in wc:
         return base
     return base * ((1.0 - WC_WEIGHT) + WC_WEIGHT * wc_combined(wc))
+
+
+def shaped_wc_reward(score: dict, wc: dict | None) -> float:
+    """Dense startup/build-shaped execution reward with execution-gated White Circle modulation.
+
+    Broken or zero-functional code receives no White Circle policy credit; WC
+    only modulates completions that build and pass at least one functional test.
+    """
+    base = shaped_reward(score)
+    if wc is None or "error" in wc:
+        return base
+    if not score.get("built") or not score.get("func_total") or score.get("func_passed", 0) <= 0:
+        return base
+    return base * ((1.0 - WC_WEIGHT) + WC_WEIGHT * wc_combined(wc))
