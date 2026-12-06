@@ -115,6 +115,8 @@ def response_record(item: dict, args: argparse.Namespace, messages: list[dict]) 
         "temperature": args.temperature,
         "top_p": args.top_p,
     }
+    if args.reasoning_effort:
+        payload["reasoning_effort"] = args.reasoning_effort
     if args.seed is not None:
         payload["seed"] = args.seed + item["index"]
     started = time.monotonic()
@@ -159,6 +161,7 @@ def main() -> None:
     parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--max-tokens", type=int, default=5120)
     parser.add_argument("--seed", type=int, default=2000)
+    parser.add_argument("--reasoning-effort", default="none", help="provider-specific reasoning effort; empty disables the parameter")
     parser.add_argument("--no-seed", action="store_true")
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--timeout", type=float, default=180.0)
@@ -287,6 +290,7 @@ def main() -> None:
             "temperature": args.temperature,
             "top_p": args.top_p,
             "max_tokens": args.max_tokens,
+            "reasoning_effort": args.reasoning_effort,
             "seed": args.seed,
         }
         out["teacher_generation"] = generation
