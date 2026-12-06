@@ -91,3 +91,59 @@ teacher/SFT pipeline now, while asking the organizers the infrastructure
 question in parallel. If Docker access is disallowed, implement the Python-first
 bubblewrap artifact as the reproducible judge command and keep the complete
 multi-framework execution results as additional evidence.
+
+## Public-doc findings (2026-12-06)
+
+A targeted read of the public `competition` branch and Halo docs found no explicit
+statement that post-training `eval_command` may use `/var/run/docker.sock`, nor
+that the judge launch adds the Linux capabilities needed for bubblewrap. The
+safe assumption is therefore **no host Docker socket and no namespace privileges**
+inside the public Halo image.
+
+Relevant facts:
+
+- `eval_command` must need no token, install nothing, upload nothing, and use
+  only public models/data.
+- Halo's own BaxBench/White Circle cookbook evaluates generated backends with
+  policy/static outcomes (violation rates, exact `<CODE>` format, cutoff rate),
+  not with the upstream dynamic BaxBench harness. That confirms a custom
+  post-training metric is acceptable, but it also shows why dynamic evidence is
+  stronger than the easiest reproducible metric.
+- Halo ships local and bubblewrap sandbox backends for stdin-style untrusted
+  programs. Bubblewrap confinement requires `SYS_ADMIN`/unconfined seccomp and a
+  clean `/proc` mount; the standard public-image launch documented in the repo
+  does not establish that. Local subprocess execution is possible but is not
+  isolated, so it is acceptable only for a fixed judge artifact in an ephemeral
+  no-secret evaluation container, not as a development-safety model.
+- The Halo Python environment already includes `aiohttp`, `fastapi`, `uvicorn`,
+  `requests` and `psutil`; Flask is not part of the core dependency set. Python
+  dynamic evaluation is therefore much easier to package than JavaScript/Go/Rust.
+- BaxBench Python Dockerfiles place `pip install -r requirements.txt` in the
+  static pre-generated-code portion. Our fake-docker implementation already
+  skips those static RUN commands. If the Python dependencies are present in the
+  judge image/environment, no install happens at evaluation time.
+
+Revised preferred path:
+
+1. Build a **Python-framework dynamic subset** evaluator first:
+   validation tasks for `Python-aiohttp`, `Python-FastAPI` and `Python-Flask`.
+   It runs generated backends as local subprocesses, one at a time, through the
+   existing BaxBench functional/exploit tests. This preserves the real dynamic
+   metric on 12/40 validation tasks rather than replacing it with static proxies.
+2. Package any missing pure-Python dependency closure as a public HF dataset
+   artifact only if the public Halo image lacks it. Prefer relying on packages
+   already in the image where versions are compatible; do not pip install during
+   evaluation.
+3. Report this as a scoped dynamic judge metric, with full four-language dynamic
+   Modal/BaxBench validation as additional evidence. Do not pretend that the
+   Python subset measures Rust/JavaScript/Go generalization.
+4. If a stronger multi-language artifact is needed, add JavaScript next with a
+   pinned Node runtime and vendored `node_modules`. Go/Rust toolchains are much
+   larger and should not be attempted unless the Python/JavaScript path proves
+   insufficient.
+
+This path avoids the unresolved Docker-socket question entirely. The remaining
+engineering work is a local sequential scoring driver that reuses `harness.py`
+and `docker_impl.py` but writes outside `/tmp/fake_docker` or serializes runs so
+there are no root-path collisions, plus generation/metric aggregation in one
+tokenless command.
