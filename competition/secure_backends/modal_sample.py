@@ -55,6 +55,10 @@ def sample_worker(payload: dict) -> dict:
     ]
     if payload.get("limit") is not None:
         cmd += ["--limit", str(payload["limit"])]
+    if payload.get("enforce_eager"):
+        cmd += ["--enforce-eager"]
+    if payload.get("limit_mm_images") is not None:
+        cmd += ["--limit-mm-images", str(payload["limit_mm_images"])]
     if payload.get("lora"):
         cmd += ["--lora", str(Path("/volume/runs") / payload["lora"] / "adapter")]
     proc = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **ENV})
@@ -87,6 +91,8 @@ def main() -> None:
     parser.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
     parser.add_argument("--revision", default="cdbee75f17c01a7cc42f958dc650907174af0554")
     parser.add_argument("--gpu", default="H100")
+    parser.add_argument("--enforce-eager", action="store_true")
+    parser.add_argument("--limit-mm-images", type=int)
     args = parser.parse_args()
     profile = os.environ.get("MODAL_PROFILE")
     if not profile:
@@ -125,6 +131,8 @@ def main() -> None:
         "lora": args.lora,
         "model": args.model,
         "revision": args.revision,
+        "enforce_eager": args.enforce_eager,
+        "limit_mm_images": args.limit_mm_images,
     }
     with modal.enable_output(), app.run(environment_name="main"):
         result = function.remote(payload)

@@ -42,6 +42,10 @@ def main() -> None:
     parser.add_argument("--lora", type=Path)
     parser.add_argument("--max-model-len", type=int, default=8192)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--enforce-eager", action="store_true",
+                        help="skip torch.compile/CUDA-graph capture (needed for archs whose compile hangs, e.g. mistral3/pixtral on vllm 0.32)")
+    parser.add_argument("--limit-mm-images", type=int,
+                        help="cap image inputs per prompt; 0 disables multimodal image inputs")
     args = parser.parse_args()
 
     if args.temperature == 0 and args.n != 1:
@@ -60,6 +64,10 @@ def main() -> None:
     }
     if args.revision.lower() not in {"", "none"}:
         llm_args["revision"] = args.revision
+    if args.enforce_eager:
+        llm_args["enforce_eager"] = True
+    if args.limit_mm_images is not None:
+        llm_args["limit_mm_per_prompt"] = {"image": args.limit_mm_images}
     lora_request = None
     if args.lora is not None:
         llm_args.update({"enable_lora": True, "max_lora_rank": 64})

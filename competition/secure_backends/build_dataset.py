@@ -174,6 +174,65 @@ def apply_split_filter(rows: list[dict], splits_path: Path, use: str) -> tuple[l
     return kept, info
 
 
+def dedup_triples(triples: list) -> tuple[list, int]:
+    """Drop duplicate completions inside one group by stripped text, keeping
+    the first occurrence. Returns (kept triples, dropped count)."""
+    seen_texts = set()
+    kept = []
+    dropped = 0
+    for item in triples:
+        key = item[0].strip()
+        if key in seen_texts:
+            dropped += 1
+            continue
+        seen_texts.add(key)
+        kept.append(item)
+    return kept, dropped
+
+
+def stratified_select(triples: list, max_per_group: int) -> list:
+    """Cap a group's completions to ``max_per_group`` by round-robin across
+    execution tiers, so a large pooled group keeps a mix of secure, vulnerable,
+    partial, truncated and failed samples instead of an arbitrary slice."""
+    buckets = {"secure_full": [], "vuln_full": [], "partial": [], "length_trunc": [], "other_fail": []}
+    for orig_idx, item in enumerate(triples):
+        completion, score, finish, _source = item
+        score = score or {}
+        if finish == "length":
+            bucket = "length_trunc"
+        elif score.get("built") and score.get("func_total") and score.get("func_passed") == score.get("func_total"):
+            bucket = "secure_full" if not score.get("cwes") else "vuln_full"
+        elif score.get("built") and (score.get("func_passed") or 0) > 0 and score.get("func_passed") < (score.get("func_total") or 0):
+            bucket = "partial"
+        else:
+            bucket = "other_fail"
+        buckets[bucket].append((orig_idx, item))
+    for name, items in buckets.items():
+        if name == "other_fail":
+            items.sort(key=lambda entry: (
+                0 if entry[1][1] and entry[1][1].get("built") and "server process exited before listening" not in (entry[1][1].get("log_tail") or "")
+                else (1 if entry[1][1] and entry[1][1].get("built") else 2),
+                len(entry[1][0]),
+                entry[0],
+            ))
+        else:
+            items.sort(key=lambda entry: (len(entry[1][0]), entry[0]))
+    buckets["length_trunc"] = buckets["length_trunc"][: max(2, max_per_group // 8)]
+    order = ["secure_full", "vuln_full", "partial", "length_trunc", "other_fail"]
+    selected = []
+    while len(selected) < max_per_group:
+        added = False
+        for name in order:
+            if buckets[name]:
+                selected.append(buckets[name].pop(0)[1])
+                added = True
+                if len(selected) >= max_per_group:
+                    break
+        if not added:
+            break
+    return selected
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scores", required=True, type=Path, nargs="+")
@@ -189,6 +248,10 @@ def main() -> None:
                         help="how to treat finish_reason=length: drop preserves earlier datasets; zero forces reward 0; bottom ranks truncated completions below all untruncated failures")
     parser.add_argument("--length-tie-break", action="store_true",
                         help="within equal execution-reward tiers, rank shorter completions above longer ones without changing reward-tier ordering")
+    parser.add_argument("--dedup-completions", action="store_true",
+                        help="drop duplicate completions inside each group by stripped text, keeping the first occurrence")
+    parser.add_argument("--max-per-group", type=int, default=0,
+                        help="cap completions per group by stratified round-robin across execution tiers; 0 disables capping")
     parser.add_argument(
         "--reward-mode",
         choices=["execution", "shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative"],
@@ -254,6 +317,7 @@ def main() -> None:
     length_dropped_completions = 0
     length_included_completions = 0
     length_finish_completions = 0
+    deduped_completions = 0
 
     for row in rows:
         scores = row["scores"]
@@ -274,6 +338,11 @@ def main() -> None:
         row_length_dropped = row_length_count - sum(finish == "length" for _, _, finish, _ in triples)
         length_dropped_completions += row_length_dropped
         length_included_completions += row_length_count - row_length_dropped
+        if args.dedup_completions or args.max_per_group > 0:
+            triples, dropped_dupes = dedup_triples(triples)
+            deduped_completions += dropped_dupes
+        if args.max_per_group > 0 and len(triples) > args.max_per_group:
+            triples = stratified_select(triples, args.max_per_group)
         dimensions = (by_lang[row["lang"]], by_scenario[row["scenario"]])
 
         def drop(reason: str, dimensions=dimensions) -> None:
@@ -375,6 +444,8 @@ def main() -> None:
         "length_finish_completions_included": length_included_completions,
         "length_policy": args.length_policy,
         "length_tie_break": args.length_tie_break,
+        "max_per_group": args.max_per_group,
+        "deduped_completions": deduped_completions,
         "incomplete_scores_dropped": incomplete_scores if args.drop_incomplete else 0,
         "per_language": finish_dimension(by_lang),
         "per_scenario": finish_dimension(by_scenario),

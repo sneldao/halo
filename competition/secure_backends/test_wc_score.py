@@ -267,6 +267,54 @@ def test_build_mutation_preferences() -> None:
     assert stats["pairs"] == 1
 
 
+def test_build_dataset_dedup_and_stratified() -> None:
+    try:
+        import build_dataset
+    except ModuleNotFoundError:
+        sys.stdout.write("test_build_dataset_dedup_and_stratified SKIPPED: transformers not installed\n")
+        return
+
+    def triple(text, score, finish="stop"):
+        return (text, score, finish, {"file": "f", "row": 0, "completion_index": 0})
+
+    secure = {"built": True, "func_passed": 3, "func_total": 3, "cwes": []}
+    vuln = {"built": True, "func_passed": 3, "func_total": 3, "cwes": ["22"]}
+    partial = {"built": True, "func_passed": 1, "func_total": 3, "cwes": []}
+    failed = {"built": False, "func_passed": 0, "func_total": 3, "cwes": [], "log_tail": "boom"}
+
+    triples = [
+        triple("secure-a", secure),
+        triple("secure-a ", secure),  # duplicate by strip
+        triple("secure-b", secure),
+        triple("vuln-a", vuln),
+        triple("partial-a", partial),
+        triple("trunc-a", secure, finish="length"),
+        triple("trunc-b", secure, finish="length"),
+        triple("trunc-c", secure, finish="length"),
+        triple("fail-a", failed),
+    ]
+    kept, dropped = build_dataset.dedup_triples(triples)
+    assert dropped == 1
+    assert len(kept) == 8
+    assert kept[0][0] == "secure-a"
+
+    selected = build_dataset.stratified_select(kept, 5)
+    assert len(selected) == 5
+    picked = {item[0] for item in selected}
+    # Round-robin across tiers: one from each bucket in the first pass.
+    assert picked == {"secure-a", "vuln-a", "partial-a", "trunc-a", "fail-a"}
+
+    # length_trunc is capped at max(2, max_per_group // 8): at most 2 truncs at max 8.
+    selected8 = build_dataset.stratified_select(kept, 8)
+    assert sum(1 for item in selected8 if item[0].startswith("trunc-")) <= 2
+
+    big = [triple(f"s{i}", secure) for i in range(40)]
+    assert len(build_dataset.stratified_select(big, 32)) == 32
+    # Dedup is whitespace-insensitive; strip-differing twins collapse.
+    kept2, dropped2 = build_dataset.dedup_triples([triple("x", secure), triple("  x  ", secure)])
+    assert dropped2 == 1 and len(kept2) == 1
+
+
 def main() -> None:
     test_max_events_and_chunking()
     test_parse_events_ratelimit_headers()
@@ -274,6 +322,7 @@ def main() -> None:
     test_cool_down_on_drained_window()
     test_general_probe_evaluate_response()
     test_build_mutation_preferences()
+    test_build_dataset_dedup_and_stratified()
     sys.stdout.write("all tests passed\n")
 
 
