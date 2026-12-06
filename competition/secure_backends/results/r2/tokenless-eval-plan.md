@@ -147,3 +147,22 @@ engineering work is a local sequential scoring driver that reuses `harness.py`
 and `docker_impl.py` but writes outside `/tmp/fake_docker` or serializes runs so
 there are no root-path collisions, plus generation/metric aggregation in one
 tokenless command.
+
+## Implementation checkpoint (2026-12-06)
+
+`competition/secure_backends/judge_eval.py` and `score_local.py` now implement a
+first Python-only tokenless skeleton: vLLM generation inside the Halo image,
+local execution of the upstream BaxBench harness through `docker_impl.py`, and
+per-seed `pass@1`/`sec_pass@1` aggregation. It deliberately defaults to
+sequential scoring because the fake Docker implementation uses real root paths
+such as `/app`, `/data` and `/var/songs`; parallel local harnesses would collide.
+That makes the skeleton correct-but-slow rather than a finished judge command.
+Before final use it still needs:
+
+1. a public dependency bundle for Flask and any missing pinned Python deps;
+2. a clean-checkout smoke test inside the actual public Halo image;
+3. either evidence that sequential scoring fits the judge budget or a rootfs /
+   namespace isolation mechanism that makes parallel workers independent;
+4. a clear report label that the dynamic command covers only the 12 Python
+   validation tasks, with the full four-language Modal results reported as
+   additional development evidence.
