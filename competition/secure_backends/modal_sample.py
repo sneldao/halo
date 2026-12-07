@@ -44,6 +44,8 @@ def sample_worker(payload: dict) -> dict:
         str(payload["n"]),
         "--temperature",
         str(payload["temperature"]),
+        "--top-p",
+        str(payload.get("top_p", 1.0)),
         "--seed",
         str(payload["seed"]),
         "--max-tokens",
@@ -84,6 +86,7 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--n", type=int, required=True)
     parser.add_argument("--temperature", type=float, required=True)
+    parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--max-tokens", type=int, default=4096)
     parser.add_argument("--limit", type=int)
@@ -125,6 +128,7 @@ def main() -> None:
         "output_name": output_name,
         "n": args.n,
         "temperature": args.temperature,
+        "top_p": args.top_p,
         "seed": args.seed,
         "max_tokens": args.max_tokens,
         "limit": args.limit,
