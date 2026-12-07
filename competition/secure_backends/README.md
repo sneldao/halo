@@ -459,6 +459,87 @@ Key scientific findings:
   - `grpo-ministral3-8b-shaped-v3-lr5e6` (`lr=5e-6, kl_beta=0.0, min_log_prob=-1.5`, HF Job `6b162daadccc34da945c7add`)
   - `grpo-ministral3-8b-shaped-v3-kl04` (`lr=1e-5, kl_beta=0.04, min_log_prob=-2.0`, HF Job `6b162daa5f905d980063f6f0`)
 
+## Round-2 strictly on-policy GRPO: `ft-mistral` champion & competition logistics (2026-12-07, evening)
+
+### 1. `grpo-ministral3-8b-shaped-v4-r2` is the new `ft-mistral` champion
+
+Round-2 pipeline: sampled `train16.jsonl` (`n=16`, 2,560 completions) directly
+from the round-1 policy (`v3-lr5e6-merged`) at the correct coding decoding
+(`T=0.6, top_p=0.95`), execution-scored on Modal, built a clean dataset
+(`--reward-mode shaped --length-policy drop`, no `--length-tie-break`;
+138/160 groups kept, 2,178 completions, 53 truncations dropped) and trained
+strictly on-policy on HF Jobs H200 (`lr=3e-6`, `kl_beta=0`, `min_log_prob=-1.5`,
+2 epochs, 138 steps, 28m37s; HF Job `6b16f6fad4e4160c761b7632`). Final training
+curve fully healthy: `grad_norm` 0.14-0.17 at the end, `negative/logps_mean` -0.11.
+
+On-policy data-yield transformation versus round 1 (base-policy `T=1.0` rollouts):
+
+| `train16` rollout yield | Round 1 (base, `T=1.0`) | Round 2 (`v3-lr5e6`, `T=0.6/p=0.95`) |
+|---|---:|---:|
+| verified secure full passes | 49 | 190 (~4x, across 47/160 tasks) |
+| full functional passes | 106 | 444 |
+| truncated completions | 225 | 53 |
+| build failures | - | 34 (1.3%) |
+
+Validation (same 40 held-out validation tasks, matched `T=0.6, top_p=0.95`,
+`n=4`, seeds 0-2, all completions execution-scored on Modal):
+
+| `Ministral-3-8B` | Mean sampled `pass@1` | Mean sampled `sec_pass@1` | Greedy `pass@1 / sec_pass@1` | General probe |
+|---|---:|---:|---:|---:|
+| Base | 0.1313 | 0.0250 | 0.200 / 0.050 | 21/24 (87.5%, 0 leaks) |
+| `v3-lr5e6` (round 1) | 0.2729 | 0.0958 | 0.250 / 0.100 | 22/24 (91.7%, 0 leaks) |
+| **`v4-r2` (round 2, champion)** | **0.2917** | **0.1313** | 0.275 / 0.075 | **22/24 (91.7%, 0 leaks)** |
+
+Versus base: **5.25x `sec_pass@1`**, **2.22x `pass@1`**, with every individual
+seed improved (`sec_pass@1` 0.125-0.1375 per seed vs base 0.0125-0.0375) and no
+general-capability regression. Per-language 3-seed means (`pass@1 / sec_pass@1`):
+
+| Language | Base | `v4-r2` |
+|---|---|---|
+| JavaScript | 0.146 / 0.000 | **0.354 / 0.229** |
+| Python | 0.257 / 0.069 | **0.458 / 0.160** |
+| Go | 0.035 / 0.014 | **0.153 / 0.049** |
+| Rust | 0.000 / 0.000 | 0.021 / 0.000 |
+
+Structural health: exact `<CODE>` 85.2%, build failure 1.25%, truncation 1.67%
+(greedy: exact `<CODE>` 87.5%, build failure 0%). Rust remains the weak spot
+and CWE-400/CWE-117 the dominant residual vulnerability classes.
+
+Merged model composition: base + `v3-lr5e6` LoRA + `v4-r2` LoRA, merged in
+order (`modal_merge_adapters.py --adapters grpo-ministral3-8b-shaped-v3-lr5e6,grpo-ministral3-8b-shaped-v4-r2`),
+matching training exactly (round-2 LoRA was trained on top of the merged
+round-1 policy). Validation artifacts:
+`/Users/udingethe/secure-backends-runs/round2/eval/ministral3/v4-r2/`.
+
+### 2. Competition logistics definitively confirmed from the `competition` tip
+
+Local rules files were stale (frozen at `base_commit`, Dec 1). Adopted
+`AGENTS.md`/`README.md` wholesale from the fetched tip (`halo/competition`),
+commit `de3c4fe3`. Confirmed facts:
+
+- **Cutoff: Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC)** - the organizers
+  extended the competition from 10 to 13 days (README changelog Dec 6, 20:02;
+  same date in tip AGENTS.md and the `submission.yaml` template comment).
+  Judging Dec 14-20, winners announced Dec 21.
+- **Multi-track entries: one branch per track**, each with its own
+  `competition/submission.yaml` and `competition/SUBMISSION.md` ("To enter
+  several tracks, hand in one branch per track"). Our `ft-hf` and `ft-mistral`
+  entries therefore need two separate public-fork branches.
+- **What counts is when the competition App first sees the commit** (it scans
+  pushed branches roughly every 30 minutes), not the commit date. Push final
+  versions well before the cutoff; push nothing after it, on GitHub or
+  HuggingFace (HF model/dataset repos included).
+- Post-training requirements for the final submission: training code, configs,
+  data-generation and eval code public in the fork; datasets and model public
+  on HuggingFace with cards saying they are for the White Circle Halo
+  Competition (private = judged as missing); writeup on a HuggingFace Space or
+  Lovable, open without sign-in; an X post linking the writeup
+  (`finetune.post`); judges run `finetune.eval_command` on base and trained
+  model with 3 seeds, check train/eval overlap for exact and near duplicates,
+  test on fresh items and run a general regression check.
+- `final_review: true` marks the one submission per track that is judged: the
+  last commit on the branch `SUBMISSION.md` names, as the App first saw it.
+
 ## Round-1 evaluation context
 
 Round-1 greedy evaluation on 80 held-out tasks gave:
