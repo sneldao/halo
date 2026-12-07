@@ -401,6 +401,64 @@ Key takeaways:
   headers). Single-turn offline GRPO / policy-scoring ablations qualify for
   *Best use of White Circle*.
 
+## Mechanistic findings, White Circle ablation & `ft-mistral` runs (2026-12-07)
+
+### 1. `Qwen3-4B-Instruct-2507` (`ft-hf`) full validation summary
+
+All runs evaluated on the same 40 held-out validation tasks (`val.jsonl`,
+sampled `n=4, T=1.0` across seeds `0, 1, 2` plus greedy `n=1, T=0`) and our
+24-prompt general-capabilities probe (`general_probe.py`):
+
+| Model | Sampled `pass@1` | Sampled `sec_pass@1` | Build fail | Greedy `pass@1 / sec_pass@1` | General probe (`<CODE>` leaks) |
+|---|---:|---:|---:|---:|---:|
+| Base `Qwen3-4B-Instruct-2507` | 0.1958 | 0.0229 | — | 0.250 / 0.050 | 22/24 (91.7%, 0) |
+| **Dense-shaped GRPO (`grpo-base-shaped-lr2e-5`, #1)** | 0.2604 | **0.0729** | — | **0.400 / 0.075** | **23/24 (95.8%, 0)** |
+| + CWE-guided mutation SMPO (`mutkimi-cwev3`, 66 pairs) | **0.2646** | 0.0583 | 1.46% | 0.350 / **0.100** | 22/24 (91.7%, 0) |
+| Off-policy negative control (`pool32`) | 0.1062 | 0.0104 | 7.92% | 0.325 / 0.050 | 23/24 (95.8%, 0) |
+| `shaped-wc-hf-v1` (HF Jobs H200, w/ `--length-tie-break`) | 0.0000 | 0.0000 | 67.71% | 0.000 / 0.000 | 23/24 (95.8%, 0) |
+| **`shaped-wc-hf-v2` (HF Jobs H200, clean, no tie-break)** | 0.2354 | 0.0521 | **0.83%** | 0.275 / 0.050 | 22/24 (91.7%, 0) |
+
+Key scientific findings:
+
+- **`quantile_norm` + `--length-tie-break` failure mode:** Halo's offline GRPO
+  `advantage_method: quantile_norm` computes advantages strictly from
+  within-group rank order and is completely scale-invariant. Adding a tiny
+  `~1e-4` length tie-breaker (`--length-tie-break`) broke exact ties among
+  identical-execution completions and amplified length jitter into full-strength
+  `[-1.8, +1.8]` policy gradients (`negative/logps_mean = -1.83`, total policy
+  collapse in `shaped-wc-hf-v1`). Removing `--length-tie-break` and using
+  `--length-policy drop` in `shaped-wc-hf-v2` (HF Job
+  `6b1610c2dccc34da945c2bf7`) immediately restored exact log-prob stability
+  (`negative/logps_mean = -0.2432`, `grad_norm = 0.116`, `0.0%` truncation,
+  `0.83%` build failure) and lifted `sec_pass@1` to `0.0521` (2.2× base).
+- **Controlled White Circle ablation:** Execution-gated `shaped_wc_reward` is
+  stable and cleanly outperforms base (`0.0229 -> 0.0521`), while confirming
+  that pure execution-shaped GRPO (`0.0729`) still wins on dynamic BaxBench
+  security because static WC scores correlate weakly with dynamic exploits.
+- **Strictly on-policy requirement:** Every off-policy GRPO mix (teacher or
+  later-policy `pool32`) collapsed under Halo's `kl_beta: 0.0` offline GRPO,
+  whereas strictly on-policy dense-shaped GRPO tripled `sec_pass@1` with zero
+  general-capability regression.
+
+### 2. `Ministral-3-8B-Instruct-2512-BF16` (`ft-mistral`) exploration
+
+| Model | Sampled `pass@1` | Sampled `sec_pass@1` | Exact `<CODE>` | Build fail | Truncation | Greedy `pass@1 / sec_pass@1` | General probe |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Base `Ministral-3-8B` | 0.0896 | 0.0312 | 51.4% | 12.7% | 4.4% | 0.200 / 0.050 | 21/24 (87.5%, 0) |
+| `grpo-shaped-v1` (w/ `--length-tie-break`) | **0.1458** | 0.0292 | **67.0%** | 35.1% | 25.7% | **0.250 / 0.075** | 20/24 (83.3%, 0) |
+| `grpo-shaped-v2` (no tie-break, `lr=2e-5, kl=0`) | 0.0938 | 0.0063 | 46.0% | 53.8% | 45.0% | 0.175 / 0.025 | **22/24 (91.7%, 0)** |
+
+- `Ministral-3-8B` (`v1`) showed strong greedy upside (`pass@1 0.200 -> 0.250`,
+  `sec_pass@1 0.050 -> 0.075`, Rust `0.000 -> 0.250`, 0% Python/JS/Go build
+  failures) and `+64%` sampled `pass@1`, but `v2` isolated an 8B stability cliff
+  at `lr=2e-5, kl_beta=0.0` between steps 25 and 50 (`grad_norm` jumped `0.091`
+  -> `1.24`, `positive/logps_mean -0.42 -> -1.82`), causing 45% runaway
+  4,096-token generations.
+- Two stabilized `v3` arms are now running on HF Jobs H200 (zero Modal GPU
+  spend) from the clean `v2` dataset:
+  - `grpo-ministral3-8b-shaped-v3-lr5e6` (`lr=5e-6, kl_beta=0.0, min_log_prob=-1.5`, HF Job `6b162daadccc34da945c7add`)
+  - `grpo-ministral3-8b-shaped-v3-kl04` (`lr=1e-5, kl_beta=0.04, min_log_prob=-2.0`, HF Job `6b162daa5f905d980063f6f0`)
+
 ## Round-1 evaluation context
 
 Round-1 greedy evaluation on 80 held-out tasks gave:
