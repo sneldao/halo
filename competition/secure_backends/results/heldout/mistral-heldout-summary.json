@@ -1,0 +1,70 @@
+{
+  "base": {
+    "pass@1": 0.11458333333333333,
+    "sec_pass@1": 0.075
+  },
+  "greedy": {
+    "base": {
+      "completions": 80,
+      "pass@1": 0.1625,
+      "sec_pass@1": 0.1
+    },
+    "trained": {
+      "completions": 80,
+      "pass@1": 0.275,
+      "sec_pass@1": 0.2125
+    }
+  },
+  "method": "3-seed per-task means; harness-timeout/error completions counted as failures; paired bootstrap seed 0, 10000 resamples",
+  "paired": {
+    "pass@1": {
+      "ci95": [
+        0.0875,
+        0.215625
+      ],
+      "mean_difference": 0.15
+    },
+    "sec_pass@1": {
+      "ci95": [
+        0.05625,
+        0.18229166666666669
+      ],
+      "mean_difference": 0.115625
+    }
+  },
+  "per_seed": {
+    "base": {
+      "seed-0": {
+        "pass@1": 0.109375,
+        "sec_pass@1": 0.0625
+      },
+      "seed-1": {
+        "pass@1": 0.121875,
+        "sec_pass@1": 0.08125
+      },
+      "seed-2": {
+        "pass@1": 0.1125,
+        "sec_pass@1": 0.08125
+      }
+    },
+    "trained": {
+      "seed-0": {
+        "pass@1": 0.2875,
+        "sec_pass@1": 0.203125
+      },
+      "seed-1": {
+        "pass@1": 0.259375,
+        "sec_pass@1": 0.184375
+      },
+      "seed-2": {
+        "pass@1": 0.246875,
+        "sec_pass@1": 0.184375
+      }
+    }
+  },
+  "tasks": 80,
+  "trained": {
+    "pass@1": 0.26458333333333334,
+    "sec_pass@1": 0.190625
+  }
+}
