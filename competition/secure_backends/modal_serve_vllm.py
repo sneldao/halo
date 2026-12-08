@@ -7,6 +7,8 @@ Deploy with: modal deploy modal_serve_vllm.py  (then `modal app stop` to tear do
 
 import subprocess
 
+import os
+
 import modal
 
 IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
@@ -19,7 +21,7 @@ ENV = {
     "VLLM_USE_FLASHINFER_SAMPLER": "0",
 }
 
-MODEL = "Qwen/Qwen3-4B-Instruct-2507"
+MODEL = os.environ.get("SERVE_MODEL", "Qwen/Qwen3-4B-Instruct-2507")
 REVISION = "cdbee75f17c01a7cc42f958dc650907174af0554"
 SERVED_NAME = "qwen3-4b-it"
 
