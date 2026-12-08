@@ -54,7 +54,7 @@ finetune:
   post: ""
 
 partner:
-  used: "Modal: all execution verification of training and eval completions in pinned sandbox images, all H100 sampling/merge/eval serving, judge-facing eval path. White Circle: policy-based CWE scorer audited against dynamic exploit verification (controlled shaped_wc_reward ablation, Spearman r=-0.017). Nebius Token Factory: Kimi-K3 mutation/repair data pipeline stage. OpenRouter: multi-teacher bakeoff for the data pipeline. Lovable: writeup hosting."
+  used: "Modal: all execution verification of training and eval completions in pinned sandbox images, all H100 sampling/merge/eval serving, judge-facing eval path. White Circle: policy-based CWE scorer audited against dynamic exploit verification (controlled shaped_wc_reward ablation, Spearman r=-0.017). Nebius Token Factory: Kimi-K3 mutation/repair data pipeline stage. OpenRouter: multi-teacher bakeoff for the data pipeline."
   url: ""
   video: ""
 
