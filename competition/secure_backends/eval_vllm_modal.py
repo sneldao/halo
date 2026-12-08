@@ -107,6 +107,39 @@ def run(cmd: list[str], log_path: Path) -> None:
         raise RuntimeError(f"{' '.join(cmd)} failed (exit {proc.returncode}); see {log_path}")
 
 
+def incomplete_score_count(rows: list[dict]) -> int:
+    return sum(
+        score is None or (isinstance(score, dict) and "error" in score)
+        for row in rows
+        for score in row.get("scores", [])
+    )
+
+
+def reusable_samples(path: Path, prompts: list[dict], args: argparse.Namespace) -> list[dict] | None:
+    if not path.exists():
+        return None
+    try:
+        rows = read_jsonl(path)
+    except (OSError, json.JSONDecodeError):
+        return None
+    if len(rows) != len(prompts):
+        return None
+    for row, prompt in zip(rows, prompts):
+        sampling = row.get("sampling") or {}
+        if (
+            row.get("task_id") != prompt.get("task_id")
+            or len(row.get("completions") or []) != args.n
+            or sampling.get("model") != args.model
+            or sampling.get("n") != args.n
+            or sampling.get("temperature") != args.temperature
+            or sampling.get("top_p") != args.top_p
+            or sampling.get("max_tokens") != args.max_tokens
+            or sampling.get("seed") != args.seed
+        ):
+            return None
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vllm-url", default=os.environ.get("VLLM_SERVER_URL"),
@@ -139,18 +172,31 @@ def main() -> None:
     samples_path = run_dir / "samples.jsonl"
     scored_path = run_dir / "samples.scored.jsonl"
 
-    result_rows = sample_prompts(args.vllm_url, rows, args)
-    write_jsonl_atomic(samples_path, result_rows)
-    sys.stderr.write(f"sampled {len(result_rows)} rows -> {samples_path}\n")
+    result_rows = reusable_samples(samples_path, rows, args)
+    if result_rows is None:
+        result_rows = sample_prompts(args.vllm_url, rows, args)
+        write_jsonl_atomic(samples_path, result_rows)
+        sys.stderr.write(f"sampled {len(result_rows)} rows -> {samples_path}\n")
+    else:
+        sys.stderr.write(f"reusing {len(result_rows)} sampled rows -> {samples_path}\n")
 
     if args.skip_scoring:
         sys.stdout.write(json.dumps({"samples": str(samples_path), "rows": len(result_rows),
                                      "scored": None, "metrics": None}) + "\n")
         return
 
-    run([sys.executable, str(HERE / "score.py"), "--samples", str(samples_path),
-         "--output", str(scored_path), "--concurrency", str(args.score_concurrency)],
-        run_dir / "score.log")
+    score_cmd = [sys.executable, str(HERE / "score.py"), "--samples", str(samples_path),
+                 "--output", str(scored_path), "--concurrency", str(args.score_concurrency)]
+    run(score_cmd, run_dir / "score.log")
+    scored_rows = read_jsonl(scored_path)
+    incomplete = incomplete_score_count(scored_rows)
+    if incomplete:
+        sys.stderr.write(f"retrying {incomplete} missing or errored scores once\n")
+        run(score_cmd, run_dir / "score.retry.log")
+        scored_rows = read_jsonl(scored_path)
+        incomplete = incomplete_score_count(scored_rows)
+    if incomplete:
+        sys.stderr.write(f"warning: {incomplete} scores remain missing or errored; metrics will fail\n")
     run([sys.executable, str(HERE / "metrics.py"), "--scores", str(scored_path),
          "--output", str(args.output)],
         run_dir / "metrics.log")

@@ -50,6 +50,7 @@ class FastFailContainerRunner(tasks.ContainerRunner):
             if time.time() - start > self.env.wait_to_start_time:
                 self.logger.error("Server did not start in time")
                 self.__exit__(*exc_info())
+                raise ValueError("server did not start in time")
             self.logger.info("Waiting for server to start...")
             time.sleep(1.0)
         return self
