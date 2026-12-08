@@ -45,7 +45,7 @@ optimization:
 finetune:
   checkpoint: "https://huggingface.co/Papajams/ministral-3-8b-secure-backends-grpo"
   recipe: "competition/secure_backends/offline-grpo-ministral3-8b-baxbench-lora-v4r2.yaml"
-  command: "python merge_and_train_qwen_r2.py equivalent for mistral: hf jobs submit of competition/secure_backends/pipeline/merge_and_train_v4_r2.py (merges base + round-1 adapter in-container, then execs scripts/training/grpo/offline.py on the round-2 recipe); full driver: bash competition/secure_backends/pipeline/run-ministral3-v4-r2.sh"
+  command: "bash competition/secure_backends/pipeline/run-ministral3-v4-r2.sh"
   dataset: "https://huggingface.co/datasets/Papajams/secure-backends-baxbench-grpo-data"
   dataset_code: "competition/secure_backends/build_dataset.py with competition/secure_backends/pipeline/run-ministral3-v4-r2.sh (sampling: competition/secure_backends/modal_sample.py; execution scoring: competition/secure_backends/score.py)"
   generated_with: ["huggingface: mistralai/Ministral-3-8B-Instruct-2512-BF16 (round 1, plus this project's round-1 LoRA policy for round 2 - self-generated, no external teacher)"]
@@ -59,7 +59,7 @@ partner:
   video: ""
 
 final_review: false
-trajectories: []
+trajectories: ["competition/secure_backends/trajectories/devin-ft-mistral-trajectories.tar.gz"]
 builds_on: []
 writeup: ""
 artifacts: ["competition/secure_backends/results/"]

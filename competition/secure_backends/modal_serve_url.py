@@ -1,9 +1,10 @@
 """Print the public web URL of the deployed secure-backends vLLM server."""
+import os
 import sys
 
 import modal
 
-APP_NAME = "secure-backends-vllm-serve"
+APP_NAME = os.environ.get("SERVE_APP_NAME", "secure-backends-vllm-serve")
 
 try:
     fn = modal.Function.from_name(APP_NAME, "serve")

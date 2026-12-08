@@ -12,6 +12,7 @@ the existing score.py/metrics.py CLIs so behavior matches our other evals.
 import argparse
 import json
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,15 @@ def write_jsonl_atomic(path: Path, rows: list[dict]) -> None:
     os.replace(tmp, path)
 
 
+def http_ssl_context() -> ssl.SSLContext:
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
 def chat_completion(vllm_url: str, payload: dict, timeout: float = 600.0) -> dict:
     body = json.dumps(payload).encode()
     request = urllib.request.Request(
@@ -44,7 +54,7 @@ def chat_completion(vllm_url: str, payload: dict, timeout: float = 600.0) -> dic
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urllib.request.urlopen(request, timeout=timeout, context=http_ssl_context()) as response:
         return json.loads(response.read().decode())
 
 
@@ -142,7 +152,7 @@ def main() -> None:
          "--output", str(scored_path), "--concurrency", str(args.score_concurrency)],
         run_dir / "score.log")
     run([sys.executable, str(HERE / "metrics.py"), "--scores", str(scored_path),
-         "--output", str(args.output), "--allow-incomplete"],
+         "--output", str(args.output)],
         run_dir / "metrics.log")
     metrics = json.loads(Path(args.output).read_text())
     overall = metrics.get("overall", {})

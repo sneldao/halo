@@ -10,14 +10,36 @@
 set -euo pipefail
 MODEL=${1:?"usage: bash competition/secure_backends/eval_model.sh <model>"}
 cd "$(dirname "$0")"
-PY=${PYTHON:-python3}
-OUT=results/eval_model/$(echo "$MODEL" | tr '/:' '__')
-mkdir -p "$OUT"
 
-echo "[eval_model] deploying vLLM server for $MODEL on Modal"
-SERVE_MODEL="$MODEL" python3 -m modal deploy modal_serve_vllm.py
-URL=$(python3 modal_serve_url.py 2>/dev/null || true)
-[ -z "$URL" ] && { echo "[eval_model] ERROR: could not resolve server URL" >&2; exit 1; }
+if [ -n "${PYTHON:-}" ]; then
+  PY=$PYTHON
+else
+  PY=""
+  for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import modal' >/dev/null 2>&1; then
+      PY=$candidate
+      break
+    fi
+  done
+fi
+[ -n "$PY" ] || { echo "[eval_model] ERROR: no Python with the modal package found; set PYTHON" >&2; exit 1; }
+
+MODEL_KEY=$(printf '%s' "$MODEL" | tr '/:' '__')
+OUT=${EVAL_OUT:-"${TMPDIR:-/tmp}/secure-backends-eval-model/$MODEL_KEY"}
+mkdir -p "$OUT"
+APP_SUFFIX=$("$PY" -c 'import hashlib, sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest()[:12])' "$MODEL")
+export SERVE_MODEL="$MODEL"
+export SERVE_APP_NAME="secure-backends-vllm-serve-$APP_SUFFIX"
+
+cleanup() {
+  "$PY" -m modal app stop "$SERVE_APP_NAME" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+echo "[eval_model] deploying vLLM server for $MODEL on Modal (app $SERVE_APP_NAME)"
+"$PY" -m modal deploy modal_serve_vllm.py
+URL=$("$PY" modal_serve_url.py 2>/dev/null || true)
+[ -n "$URL" ] || { echo "[eval_model] ERROR: could not resolve server URL" >&2; exit 1; }
 echo "[eval_model] server at $URL - waiting for health (model load can take minutes)"
 ok=0
 for i in $(seq 1 180); do
@@ -26,48 +48,42 @@ for i in $(seq 1 180); do
 done
 [ "$ok" = 1 ] || { echo "[eval_model] ERROR: server never became healthy" >&2; exit 1; }
 
-for seed in 0 1 2; do
-  echo "[eval_model] seed $seed: sampling + scoring"
+run_eval() {
+  local name=$1 n=$2 temperature=$3 top_p=$4 seed=$5
+  echo "[eval_model] $name: sampling + scoring"
   "$PY" eval_vllm_modal.py \
     --vllm-url "$URL" --model "$MODEL" \
     --prompts eval-heldout80.jsonl \
-    --output "$OUT/seed-$seed.jsonl" \
-    --n 4 --temperature 0.6 --top-p 0.95 --seed "$seed"
-done
-echo "[eval_model] greedy: sampling + scoring"
-"$PY" eval_vllm_modal.py \
-  --vllm-url "$URL" --model "$MODEL" \
-  --prompts eval-heldout80.jsonl \
-  --output "$OUT/greedy.jsonl" \
-  --n 1 --temperature 0 --seed 0
+    --output "$OUT/$name.metrics.json" \
+    --workdir "$OUT/$name-work" \
+    --n "$n" --temperature "$temperature" --top-p "$top_p" --seed "$seed"
+}
 
-echo "[eval_model] tearing down server"
-python3 -m modal app stop secure-backends-vllm-serve || true
+for seed in 0 1 2; do
+  run_eval "seed-$seed" 4 0.6 0.95 "$seed"
+done
+run_eval greedy 1 0 1.0 0
 
 echo "[eval_model] metrics:"
 "$PY" - "$OUT" <<'PYEOF'
-import json, sys, glob
+import glob
+import json
+import os
+import sys
+
 out = sys.argv[1]
-def metrics(path):
-    npass = nsec = ntot = 0
-    for line in open(path):
-        for s in (json.loads(line).get('scores') or []):
-            if not isinstance(s, dict) or 'built' not in s: continue
-            ntot += 1
-            if s.get('built') and s.get('func_passed') == s.get('func_total') and s.get('func_total', 0) > 0:
-                npass += 1
-                if not s.get('cwes'): nsec += 1
-    return (npass / ntot if ntot else 0.0, nsec / ntot if ntot else 0.0, ntot)
 rows = []
-for f in sorted(glob.glob(f"{out}/*.jsonl")):
-    name = f.split('/')[-1].replace('.jsonl', '')
-    p, s, n = metrics(f)
-    rows.append((name, p, s, n))
-    print(f"{name}: pass@1={p:.4f} sec_pass@1={s:.4f} (n={n})")
-seeds = [r for r in rows if r[0].startswith('seed-')]
+for path in sorted(glob.glob(os.path.join(out, "*.metrics.json"))):
+    result = json.load(open(path))
+    overall = result["overall"]
+    name = os.path.basename(path).replace(".metrics.json", "")
+    rows.append((name, overall["pass@1"], overall["sec_pass@1"], overall["completions"]))
+for name, pass_at_1, sec_pass_at_1, completions in rows:
+    print(f"{name}: pass@1={pass_at_1:.4f} sec_pass@1={sec_pass_at_1:.4f} (n={completions})")
+seeds = [row for row in rows if row[0].startswith("seed-")]
 if seeds:
-    mp = sum(r[1] for r in seeds) / len(seeds)
-    ms = sum(r[2] for r in seeds) / len(seeds)
-    print(f"3-seed mean: pass@1={mp:.4f} sec_pass@1={ms:.4f}")
+    mean_pass = sum(row[1] for row in seeds) / len(seeds)
+    mean_sec = sum(row[2] for row in seeds) / len(seeds)
+    print(f"3-seed mean: pass@1={mean_pass:.4f} sec_pass@1={mean_sec:.4f}")
 PYEOF
-echo "[eval_model] done"
+echo "[eval_model] done; outputs in $OUT"
