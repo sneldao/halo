@@ -1,6 +1,6 @@
 # Teaching Ministral-3-8B to Write Secure Backends with Execution-Verified GRPO
 
-**Team lead: @sneldao** — White Circle Halo Competition, post-training track `ft-mistral` (also entered: best-use of Modal, White Circle, Nebius, OpenRouter, Lovable).
+**Team lead: @sneldao** — White Circle Halo Competition, post-training track `ft-mistral` (also entered: best-use of Modal, White Circle, Nebius, and OpenRouter).
 
 ## What we did and why
 
@@ -64,7 +64,7 @@ No other participant's published work is used. Tasks derive from the BaxBench be
 - **White Circle — used critically, with measured evidence.** We integrated the policy-based CWE scorer, rate-paced it, and audited it against dynamic exploit outcomes (Spearman r ≈ -0.017) with a controlled `shaped_wc_reward` training ablation. It did not correlate and did not help; we report the negative result rather than claim integration we couldn't validate.
 - **Nebius Token Factory — data-pipeline stage.** Kimi-K3 powered the mutation/repair stage of harness hardening, lifting verified yield 8% → 53% in that pipeline stage.
 - **OpenRouter — multi-teacher bakeoff** for early data-generation experiments (superseded by self-generation for the final training data).
-- **Lovable — this writeup** is hosted on Lovable.
+- **Hugging Face Spaces — this writeup** is hosted as a public static Space.
 
 ## Limitations
 

@@ -4,7 +4,7 @@
 
 - Track: `ft-mistral`
 - Model: `mistralai/Ministral-3-8B-Instruct-2512-BF16`
-- Best-use tracks: modal, white-circle, nebius, openrouter, lovable
+- Best-use tracks: modal, white-circle, nebius, openrouter
 - Team lead: @sneldao
 - Branch of the public fork for the final submission: `ft-mistral`
 
