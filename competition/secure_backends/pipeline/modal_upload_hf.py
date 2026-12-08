@@ -29,11 +29,10 @@ def upload(hf_token: str) -> dict:
     api = HfApi(token=hf_token)
     api.create_repo(REPO_ID, repo_type="model", private=True, exist_ok=True)
     print(f"[upload] starting {MODEL_DIR} -> {REPO_ID}", flush=True)
-    info = api.upload_large_folder(
+    info = api.upload_folder(
         folder_path=MODEL_DIR,
         repo_id=REPO_ID,
         repo_type="model",
-        private=True,
     )
     print(f"[upload] done: {info}", flush=True)
     return {"repo": REPO_ID, "result": str(info)}
