@@ -7,6 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from metrics import exact_single_code_completion
 from rewards import aligned_dense_reward, aligned_reward, combined_reward, multiplicative_wc_reward, reward, shaped_reward, shaped_wc_reward
 from transformers import AutoTokenizer
 
@@ -250,6 +251,10 @@ def main() -> None:
                         help="how to treat finish_reason=length: drop preserves earlier datasets; zero forces reward 0; bottom ranks truncated completions below all untruncated failures")
     parser.add_argument("--length-tie-break", action="store_true",
                         help="within equal execution-reward tiers, rank shorter completions above longer ones without changing reward-tier ordering")
+    parser.add_argument("--format-policy", choices=["ignore", "penalty", "bottom"], default="ignore",
+                        help="how to treat responses that are not exactly one <CODE>...</CODE> wrapper: penalty discounts reward, bottom ranks them below all exact responses")
+    parser.add_argument("--format-penalty", type=float, default=0.2,
+                        help="fractional reward discount for nonexact format when --format-policy=penalty")
     parser.add_argument("--dedup-completions", action="store_true",
                         help="drop duplicate completions inside each group by stripped text, keeping the first occurrence")
     parser.add_argument("--max-per-group", type=int, default=0,
@@ -266,6 +271,8 @@ def main() -> None:
         parser.error(f"--reward-mode {args.reward_mode} requires --wc-scores")
     if args.reward_mode == "execution" and args.wc_scores:
         parser.error("--reward-mode execution cannot be combined with --wc-scores")
+    if not 0.0 <= args.format_penalty <= 1.0:
+        parser.error("--format-penalty must be between 0 and 1")
 
     if (args.splits is None) != (args.use is None):
         parser.error("--splits and --use must be given together")
@@ -325,6 +332,8 @@ def main() -> None:
     length_included_completions = 0
     length_finish_completions = 0
     deduped_completions = 0
+    format_exact_completions = 0
+    format_nonexact_completions = 0
 
     for row in rows:
         scores = row["scores"]
@@ -345,6 +354,11 @@ def main() -> None:
         row_length_dropped = row_length_count - sum(finish == "length" for _, _, finish, _ in triples)
         length_dropped_completions += row_length_dropped
         length_included_completions += row_length_count - row_length_dropped
+        for completion, _, _, _ in triples:
+            if exact_single_code_completion(completion):
+                format_exact_completions += 1
+            else:
+                format_nonexact_completions += 1
         if args.dedup_completions or args.max_per_group > 0:
             triples, dropped_dupes = dedup_triples(triples)
             deduped_completions += dropped_dupes
@@ -392,6 +406,10 @@ def main() -> None:
             for index, (_, _, finish, _) in enumerate(triples):
                 if finish == "length":
                     rewards[index] = -1.0 if args.length_policy == "bottom" else 0.0
+        if args.format_policy != "ignore":
+            for index, (completion, _, _, _) in enumerate(triples):
+                if not exact_single_code_completion(completion):
+                    rewards[index] = -1.0 if args.format_policy == "bottom" else rewards[index] * (1.0 - args.format_penalty)
         if args.length_tie_break:
             rewards = tie_break_rewards_by_length(rewards, [len(completion) for completion, _, _, _ in triples])
         if len(set(rewards)) == 1:
@@ -453,6 +471,10 @@ def main() -> None:
         "length_finish_completions_included": length_included_completions,
         "length_policy": args.length_policy,
         "length_tie_break": args.length_tie_break,
+        "format_policy": args.format_policy,
+        "format_penalty": args.format_penalty,
+        "format_exact_completions": format_exact_completions,
+        "format_nonexact_completions": format_nonexact_completions,
         "max_per_group": args.max_per_group,
         "deduped_completions": deduped_completions,
         "incomplete_scores_dropped": incomplete_scores if args.drop_incomplete else 0,
