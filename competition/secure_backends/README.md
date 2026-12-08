@@ -1,6 +1,13 @@
 # Secure backend post-training
 
-This project post-trains `Qwen/Qwen3-4B-Instruct-2507` to generate single-file
+This directory is the working research log and reproducibility artifact for the
+secure-backend post-training project. The final submission is `ft-mistral`; the
+authoritative final numbers are in `../submission.yaml`, `../SUBMISSION.md` and
+[WRITEUP.md](WRITEUP.md). Earlier sections below document Qwen exploration and
+superseded candidate arms, so read them as chronological research context rather
+than final claims.
+
+The project post-trains coding models to generate single-file
 [BaxBench](https://github.com/logic-star-ai/baxbench) backends that are both
 functional and secure. The execution harness is the source of truth for the
 competition metric: a completion counts as `sec_pass` only when it builds, passes
