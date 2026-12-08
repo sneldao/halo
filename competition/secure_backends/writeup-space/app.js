@@ -95,5 +95,16 @@ $$('[data-funnel]').forEach(b=>b.addEventListener('click',()=>{$$('[data-funnel]
 function units(id,on){const e=$(id);if(!e)return;e.innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}
 units('#units1',2);units('#units2',8);
 
+
+// explanatory evidence modals
+const modalCopy={
+ harness:['Why execution instead of inspection?',`<p>A generated backend can look secure while still failing in deployment. The harness therefore builds the server, exercises its functional API, and only then launches exploit probes. It is closer to a crash test than a code review.</p><p>Timeouts and scoring errors are not hidden: they count as failures in the conservative canonical metrics.</p>`],
+ metrics:['How to read the evidence explorer',`<p><code>sec_pass@1</code> means the sampled completion both passed its functional battery and survived all applicable exploit probes. <code>pass@1</code> is functional correctness alone.</p><p>The task heatmap is paired by task: green means the trained model improved, red means it degraded, gray means no meaningful movement. Hover or tap cells for exact values.</p>`],
+ negative:['Why report a negative result?',`<p>We integrated White Circle policy-based CWE scoring and audited it against dynamic exploit outcomes. The correlation did not validate (Spearman r ≈ -0.017), so using it as reward would have been convenient but dishonest.</p><p>The final model trains only on execution-derived evidence. Reporting the negative result is part of the scientific result.</p>`]
+};
+function openModal(k){const d=modalCopy[k];if(!d)return;$('#modaltitle').textContent=d[0];$('#modalbody').innerHTML=d[1];$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true}
+$$('[data-modal]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.modal)));$('#modalclose').addEventListener('click',closeModal);$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
 // copy commands
 $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)}catch{b.textContent='select'}}));
