@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Security is an Execution Result · Halo ft-mistral</title>
+<title>The Backend Passed. Then We Attacked It · Halo ft-mistral</title>
 <meta name="description" content="Interactive technical report: execution-verified GRPO teaches Ministral-3-8B to write secure backends.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700;8..60,900&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <section id="top" class="hero panel-dark">
   <div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="eyebrow">White Circle Halo Competition · ft-mistral · Team lead @sneldao</div>
-  <h1>Security is not a vibe.<br><em>It is an execution result.</em></h1>
+  <h1>The backend passed its tests.<br><em>Then we attacked it.</em></h1>
   <p class="lede">An interactive technical report on teaching <strong>Ministral-3-8B</strong> to write backends that build, pass their tests, and survive real exploit probes.</p>
   <div class="hero-actions"><a class="button primary" href="#gauntlet">Enter the evidence machine</a><a class="button" href="https://huggingface.co/Papajams/ministral-3-8b-secure-backends-grpo" target="_blank" rel="noopener">Open the model</a></div>
   <div class="ticker" aria-label="Headline results">
@@ -27,7 +27,7 @@
 </section>
 <section id="gauntlet" class="scrolly panel-dark">
   <div class="sticky-stage">
-    <div class="stage-head"><span class="eyebrow">The gauntlet</span><h2>Every completion is fed to the machine.</h2></div>
+    <div class="stage-head"><span class="eyebrow">The crash-test facility</span><h2>Functional tests prove it can drive. Probes crash it into the wall.</h2></div>
     <div class="machine" id="machine">
       <div class="node" data-node="0"><b>01</b><strong>SAMPLE</strong><span>policy emits one backend file</span></div>
       <div class="wire"></div><div class="node" data-node="1"><b>02</b><strong>BUILD</strong><span>pinned Modal sandbox</span></div>
@@ -35,6 +35,7 @@
       <div class="wire"></div><div class="node danger" data-node="3"><b>04</b><strong>ATTACK</strong><span>CWE exploit probes</span></div>
       <div class="wire"></div><div class="node reward" data-node="4"><b>05</b><strong>TRAIN</strong><span>offline GRPO reward</span></div>
     </div>
+    <div class="instrument" id="instrument" aria-live="polite"></div>
     <div class="terminal"><div class="termbar"><i></i><i></i><i></i><span>recorded harness replay</span><button id="replay">replay</button></div><pre id="terminalout"></pre></div>
   </div>
   <div class="steps">
@@ -61,6 +62,7 @@
   <div class="section-kicker">Two strictly on-policy rounds</div><h2>The second round had more surviving signal to learn from.</h2>
   <div class="roundviz"><div class="round"><span>round 1 · base policy</span><strong>49</strong><small>secure full passes / 2,560 rollouts · 1.9%</small><div class="meter"><i style="width:25.8%"></i></div><em class="scale">relative yield scale · round 2 = 100%</em></div><div class="round hot"><span>round 2 · round-1 policy</span><strong>190+</strong><small>secure full passes / 2,560 rollouts · ≥7.4%</small><div class="meter"><i style="width:100%"></i></div><em class="scale">relative yield scale · round 2 = 100%</em></div></div>
   <div class="funnelwrap"><h3>Held-out verification funnel</h3><p class="funcaption">960 sampled completions per model across three held-out seeds. “Errors” are execution-scoring failures, counted conservatively as non-secure.</p><div class="funnelcontrols"><button class="seg on" data-funnel="trained">trained</button><button class="seg" data-funnel="base">base</button></div><div id="funnel"></div></div>
+  <div class="unitviz"><h3>Secure-yield unit grid</h3><p>Each square is roughly one percent of a 2,560-rollout training round.</p><div class="unitrow"><b>round 1</b><div class="unitgrid" id="units1"></div><span>1.9%</span></div><div class="unitrow hot"><b>round 2</b><div class="unitgrid" id="units2"></div><span>≥7.4%</span></div></div>
   <div class="negative"><h3>A negative result we trust</h3><p>We integrated White Circle policy-based CWE scoring, paced the API, audited it against dynamic exploit outcomes, and trained a controlled <code>shaped_wc_reward</code> ablation. The verdict did not validate: Spearman r ≈ <strong>-0.017</strong>. The final reward therefore uses dynamic execution only — and this writeup says so plainly.</p></div>
 </section>
 <section id="reproduce" class="panel-dark reproduce"><div class="wrap">
@@ -75,6 +77,7 @@
     <a href="https://github.com/sneldao/halo/tree/ft-mistral/competition/secure_backends/results/training" target="_blank" rel="noopener"><b>Training logs</b><span>successful H200 HF Jobs for both rounds</span></a>
     <a href="https://github.com/sneldao/halo/tree/ft-mistral/competition/secure_backends/trajectories" target="_blank" rel="noopener"><b>Trajectories</b><span>scanned compressed agent sessions</span></a>
   </div>
+  <div class="sponsorwall"><h3>With thanks to the platforms that made this possible</h3><div><b>Modal</b><span>the crash-test facility and GPU substrate</span></div><div><b>White Circle</b><span>the competition and the policy-scoring audit surface</span></div><div><b>Nebius</b><span>Kimi-K3 mutation and repair capacity</span></div><div><b>OpenRouter</b><span>early teacher bakeoff infrastructure</span></div><div><b>Hugging Face</b><span>models, datasets, training jobs, and this public evidence room</span></div></div>
   <div class="platforms"><h3>Platforms used</h3><p><b>Modal</b> — all execution verification and GPU serving; the ground-truth substrate. <b>White Circle</b> — policy scorer audited critically; negative result reported. <b>Nebius</b> — Kimi-K3 mutation/repair pipeline stage. <b>OpenRouter</b> — early multi-teacher bakeoff. <b>Hugging Face</b> — model, datasets, training jobs, and this writeup.</p></div>
   <div class="limits"><h3>Limits</h3><p>Python and JavaScript improve strongly, Go modestly, Rust remains near zero. vLLM continuous batching is not bitwise deterministic. This eval covers BaxBench-style single-file backend generation, not arbitrary software engineering. The judge-facing eval requires Modal credentials.</p></div>
 </div></section>

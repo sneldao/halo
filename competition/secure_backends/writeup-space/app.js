@@ -13,8 +13,22 @@ const railObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
 
 // scrolly machine
 const nodes=$$('.node'), steps=$$('.step');
-function setStage(i){nodes.forEach((n,j)=>n.classList.toggle('active',j===i));seedTerminal(i)}
+function setStage(i){nodes.forEach((n,j)=>n.classList.toggle('active',j===i));renderInstrument(i);seedTerminal(i)}
 const stepObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){steps.forEach(s=>s.classList.toggle('active',s===e.target));setStage(+e.target.dataset.step)}})},{rootMargin:'-42% 0px -42% 0px'});steps.forEach(s=>stepObs.observe(s));
+
+
+// crash-test instrument panel
+function blocks(vals){return vals.map(([v,c])=>`<div class="iblock ${c||''}"><i style="--v:${v}"></i></div>`).join('')}
+function chips(vals){return vals.map(([t,c])=>`<span class="ichip ${c||''}">${t}</span>`).join('')}
+const instrumentData=[
+ {t:'A candidate enters the facility',p:'One generated backend file becomes the object under test.',v:chips([['app.py','pass'],['1 file','gold']])+ '<span class="bigcount">1<small>completion</small></span>'},
+ {t:'The container either boots or the story ends',p:'Held-out trained model: 936 of 960 completions built successfully.',v:blocks([[97.5],[2.5,'red']])+ '<span class="bigcount">97.5<small>percent built</small></span>'},
+ {t:'Functional tests are the driving exam',p:'254 of 960 trained completions passed the full functional battery.',v:blocks([[26.5],[73.5,'gold']])+ '<span class="bigcount">26.5<small>percent correct</small></span>'},
+ {t:'Then the probes try the doors and windows',p:'Injection, traversal, resource exhaustion, auth bypass, leakage, and scenario CWEs.',v:chips([['cwe-22','hit'],['cwe-89','hit'],['cwe-400','hit'],['auth','hit'],['183 pass','pass']])},
+ {t:'Only survivors become gradient',p:'Secure full passes are rare enough to matter: 49 in round one, 190 in round two.',v:blocks([[26,'gold'],[100]])+ '<span class="bigcount">4×<small>secure yield</small></span>'}
+];
+function renderInstrument(i){const d=instrumentData[i]||instrumentData[0];const elx=$('#instrument');if(elx)elx.innerHTML=`<h4>${d.t}</h4><p>${d.p}</p><div class="instvis">${d.v}</div>`}
+renderInstrument(0);
 
 // terminal replay
 const term=$('#terminalout');let termTimer=null;
@@ -76,6 +90,10 @@ renderChart();drawHeat();
 // funnel
 function drawFunnel(model){const f=D.funnel[model],rows=[['completions',f.completions],['built',f.built],['correct',f.correct],['secure',f.secure],['errors',f.errors]];$('#funnel').innerHTML=rows.map(([k,v])=>`<div class="frow"><span>${k}</span><div class="fbar"><i style="--pct:${(100*v/f.completions).toFixed(1)}"></i></div><span class="fnum">${v} · ${(100*v/f.completions).toFixed(1)}%</span></div>`).join('')}
 $$('[data-funnel]').forEach(b=>b.addEventListener('click',()=>{$$('[data-funnel]').forEach(x=>x.classList.toggle('on',x===b));drawFunnel(b.dataset.funnel)}));drawFunnel('trained');
+
+// training-yield unit grids
+function units(id,on){const e=$(id);if(!e)return;e.innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}
+units('#units1',2);units('#units2',8);
 
 // copy commands
 $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)}catch{b.textContent='select'}}));
