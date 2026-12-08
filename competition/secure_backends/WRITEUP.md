@@ -6,7 +6,7 @@
 
 AI coding models write backends that work but are not secure: they pass the functional tests and fail the exploit probes. We post-trained `mistralai/Ministral-3-8B-Instruct-2512-BF16` with Halo's offline GRPO so that the backends it writes are **both**, and we measured it the way that matters: not by asking a model to judge security, but by actually building every generated server in a sandbox, running its functional test battery, and then attacking it with the scenario's real CWE exploit tests.
 
-On an 80-task held-out test split — 8 backend scenarios never used in training or validation — the fraction of completions that pass **all functional tests and all exploit probes** (`sec_pass@1`) rose from **0.0750 to 0.1941** (paired per-task bootstrap diff +0.119, 95% CI [+0.057, +0.186]), while plain functional correctness (`pass@1`) rose from 0.1146 to 0.2705. Security more than doubled **because** functionality more than doubled, not by trading one for the other.
+On an 80-task held-out test split — 8 backend scenarios never used in training or validation — the fraction of completions that pass **all functional tests and all exploit probes** (`sec_pass@1`) rose from **0.0750 to 0.1906** (paired per-task bootstrap diff +0.116, 95% CI [+0.056, +0.182]), while plain functional correctness (`pass@1`) rose from 0.1146 to 0.2646. Security more than doubled **because** functionality more than doubled, not by trading one for the other.
 
 ## Method
 
@@ -26,8 +26,8 @@ On an 80-task held-out test split — 8 backend scenarios never used in training
 
 | metric, 3-seed mean | base | trained | paired diff (95% CI) |
 |---|---:|---:|---|
-| **sec_pass@1** | 0.0750 | **0.1941** | **+0.119 [+0.057, +0.186]** |
-| **pass@1** | 0.1146 | **0.2705** | **+0.156 [+0.091, +0.218]** |
+| **sec_pass@1** | 0.0750 | **0.1906** | **+0.116 [+0.056, +0.182]** |
+| **pass@1** | 0.1146 | **0.2646** | **+0.150 [+0.088, +0.216]** |
 | sec_pass@1 greedy | 0.1000 | **0.2125** | — |
 | pass@1 greedy | 0.1625 | **0.2750** | — |
 

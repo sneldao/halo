@@ -14,7 +14,7 @@ We post-trained Ministral-3-8B toward secure single-file backend generation with
 
 ## Result
 
-On an 80-task held-out test split of 8 scenarios never used in training or validation, sec_pass@1 (completions passing all functional tests AND all CWE exploit probes) rises from 0.0750 (base) to 0.1941 (trained), mean of 3 seeds at temperature 0.6 / top_p 0.95, n=4 per task per seed, vLLM on one H100; paired per-task bootstrap diff +0.119, 95% CI [+0.057, +0.186]. pass@1 rises 0.1146 to 0.2705 (+0.156 [+0.091, +0.218]). Per-seed points (sec_pass@1, base -> trained): seed 0: 0.0625 -> 0.2031; seed 1: 0.0813 -> 0.1844; seed 2: 0.0813 -> 0.1844; greedy: 0.1000 -> 0.2125. pass@1: seed 0: 0.1094 -> 0.2875; seed 1: 0.1219 -> 0.2594; seed 2: 0.1125 -> 0.2469; greedy: 0.1625 -> 0.2750. No regression on a 24-prompt general-capability probe (22/24, zero format leaks).
+On an 80-task held-out test split of 8 scenarios never used in training or validation, sec_pass@1 (completions passing all functional tests AND all CWE exploit probes) rises from 0.0750 (base) to 0.1906 (trained), mean of 3 seeds at temperature 0.6 / top_p 0.95, n=4 per task per seed, vLLM on one H100; paired per-task bootstrap diff +0.116, 95% CI [+0.056, +0.182]. pass@1 rises 0.1146 to 0.2646 (+0.150 [+0.088, +0.216]). Per-seed points (sec_pass@1, base -> trained): seed 0: 0.0625 -> 0.2031; seed 1: 0.0813 -> 0.1844; seed 2: 0.0813 -> 0.1844; greedy: 0.1000 -> 0.2125. pass@1: seed 0: 0.1094 -> 0.2875; seed 1: 0.1219 -> 0.2594; seed 2: 0.1125 -> 0.2469; greedy: 0.1625 -> 0.2750. No regression on a 24-prompt general-capability probe (22/24, zero format leaks).
 
 ## How to reproduce
 
