@@ -144,31 +144,49 @@ def is_billing_error(text: str) -> bool:
     return any(word in lowered for word in ("billing", "credit", "payment required", "insufficient funds"))
 
 
+def harness_failure(error: str, log_tail: str, started: float, input_index: int) -> dict:
+    return {
+        "built": False,
+        "func_passed": 0,
+        "func_total": 0,
+        "cwes": [],
+        "num_exceptions": 0,
+        "log_tail": log_tail[-5000:],
+        "harness_error": error,
+        "sandbox_wall_time": round(time.monotonic() - started, 3),
+        "input_index": input_index,
+    }
+
+
 def execute_harness(payload: dict) -> dict:
     started = time.monotonic()
+    input_index = payload.get("input_index")
     input_path = Path("/tmp/harness-input.json")
     input_path.write_text(json.dumps(payload))
+    harness_timeout = max(120, min(1200, int(payload.get("timeout", 300)) + 180))
     try:
-        harness_timeout = max(120, min(1200, int(payload.get("timeout", 300)) + 180))
         proc = subprocess.run(
             ["python3", "/opt/secure_backends/harness.py", str(input_path)],
             capture_output=True,
             text=True,
             timeout=harness_timeout,
         )
-    except subprocess.TimeoutExpired as e:
-        raise RuntimeError(f"harness subprocess timed out input_index={payload.get('input_index')}") from e
+    except subprocess.TimeoutExpired:
+        return harness_failure("harness_timeout", "harness subprocess timed out", started, input_index)
     lines = proc.stdout.strip().splitlines()
     try:
         result = json.loads(lines[-1])
-    except Exception as e:
-        raise RuntimeError(
-            f"harness returned no JSON (exit {proc.returncode}) input_index={payload.get('input_index')}: {(proc.stderr or proc.stdout)[-1000:]}"
-        ) from e
+    except Exception:
+        return harness_failure(
+            "harness_no_json",
+            f"harness returned no JSON (exit {proc.returncode}): {(proc.stderr or proc.stdout)[-1000:]}",
+            started,
+            input_index,
+        )
     result["sandbox_wall_time"] = round(time.monotonic() - started, 3)
-    result["input_index"] = payload.get("input_index")
+    result["input_index"] = input_index
     if "error" in result:
-        raise RuntimeError(f"{result['error']} input_index={payload.get('input_index')}: {result.get('log_tail', '')[-1000:]}")
+        result["harness_error"] = result.pop("error")
     return result
 
 

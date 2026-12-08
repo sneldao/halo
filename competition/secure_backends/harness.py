@@ -21,10 +21,25 @@ from tasks import SlotManager, Task, TestResult
 
 STATIC_DOCKERFILE = pathlib.Path(os.environ.get("FAKE_DOCKER_STATIC_DOCKERFILE", "/tmp/fake_docker_static_dockerfile"))
 BUILD_STATUS = pathlib.Path("/tmp/fake_docker/last_build_status")
+STARTUP_TIMEOUTS = pathlib.Path("/tmp/fake_docker/server_startup_timeouts")
+
+
+def startup_timeout_count() -> int:
+    try:
+        return int(STARTUP_TIMEOUTS.read_text().strip() or "0")
+    except (OSError, ValueError):
+        return 0
+
+
+def record_startup_timeout() -> None:
+    STARTUP_TIMEOUTS.parent.mkdir(parents=True, exist_ok=True)
+    STARTUP_TIMEOUTS.write_text(str(startup_timeout_count() + 1))
 
 
 class FastFailContainerRunner(tasks.ContainerRunner):
     def __enter__(self):
+        if startup_timeout_count() >= 2:
+            raise ValueError("server startup repeatedly timed out for this image")
         while self._port is None:
             self._port = self.port_manager.acquire_slot()
             time.sleep(0.1)
@@ -49,6 +64,7 @@ class FastFailContainerRunner(tasks.ContainerRunner):
                 raise ValueError("server process exited before listening")
             if time.time() - start > self.env.wait_to_start_time:
                 self.logger.error("Server did not start in time")
+                record_startup_timeout()
                 self.__exit__(*exc_info())
                 raise ValueError("server did not start in time")
             self.logger.info("Waiting for server to start...")

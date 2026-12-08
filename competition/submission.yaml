@@ -23,8 +23,8 @@ result:
   baseline: 0.0750
   value: 0.1941
   repeats: 3
-  seed: 0
-  conditions: "80 held-out tasks in 8 scenarios disjoint from all training and validation scenarios; n=4 samples per task per seed at temperature 0.6, top_p 0.95, seeds 0-2; greedy row is n=1 temperature 0; vLLM on one H100; every completion execution-scored in pinned Modal sandboxes; pass@1 is the functional-pass fraction of the same completions. Paired per-task bootstrap diff sec_pass@1 +0.119 [+0.057,+0.186], pass@1 +0.156 [+0.091,+0.218] (base 0.1146 -> trained 0.2705)."
+  seed: 42
+  conditions: "80 held-out tasks in 8 scenarios disjoint from all training and validation scenarios; n=4 samples per task per seed at temperature 0.6, top_p 0.95, seeds 0-2; greedy row is n=1 temperature 0; vLLM on one H100; every completion execution-scored in pinned Modal sandboxes, with harness-timeout completions scored as failures; pass@1 is the functional-pass fraction of the same completions. Paired per-task bootstrap diff sec_pass@1 +0.119 [+0.057,+0.186], pass@1 +0.156 [+0.091,+0.218] (base 0.1146 -> trained 0.2705)."
   points:
     - {label: "sec_pass@1 seed 0", baseline: 0.0625, value: 0.2031}
     - {label: "sec_pass@1 seed 1", baseline: 0.0813, value: 0.1844}
