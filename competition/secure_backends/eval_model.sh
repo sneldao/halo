@@ -32,7 +32,7 @@ export SERVE_MODEL="$MODEL"
 export SERVE_APP_NAME="secure-backends-vllm-serve-$APP_SUFFIX"
 
 cleanup() {
-  "$PY" -m modal app stop "$SERVE_APP_NAME" >/dev/null 2>&1 || true
+  "$PY" -m modal app stop "$SERVE_APP_NAME" --yes >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
