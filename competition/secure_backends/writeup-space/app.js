@@ -1,0 +1,81 @@
+const D=window.HALO_DATA, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const svgNS='http://www.w3.org/2000/svg';
+function el(name,attrs={},text=''){const e=document.createElementNS(svgNS,name);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmt(x,d=3){return Number(x).toFixed(d)}
+
+// hero counters
+$$('[data-count]').forEach((n,i)=>{const target=+n.dataset.count,t0=performance.now()+i*130;function tick(t){const p=Math.min(1,Math.max(0,(t-t0)/900));n.textContent=(target*(.35+.65*p)).toFixed(3);if(p<1)requestAnimationFrame(tick);else n.textContent=target.toFixed(3)}requestAnimationFrame(tick)});
+
+// rail state
+const railLinks=$$('.rail a'), sections=['top','gauntlet','fork','results','training','reproduce'].map(id=>document.getElementById(id));
+const railObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){railLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-35% 0px -55% 0px'});sections.forEach(s=>s&&railObs.observe(s));
+
+// scrolly machine
+const nodes=$$('.node'), steps=$$('.step');
+function setStage(i){nodes.forEach((n,j)=>n.classList.toggle('active',j===i));seedTerminal(i)}
+const stepObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){steps.forEach(s=>s.classList.toggle('active',s===e.target));setStage(+e.target.dataset.step)}})},{rootMargin:'-42% 0px -42% 0px'});steps.forEach(s=>stepObs.observe(s));
+
+// terminal replay
+const term=$('#terminalout');let termTimer=null;
+function terminalLines(){return [
+'$ modal run score.py --samples heldout.jsonl',
+'[sample] Calculator-Python-Flask[1] received',
+'[build] copied app.py into pinned python sandbox',
+'[boot] container started, port=5000',
+'[boot] Server is up! waiting for probes',
+'[functional] POST /calculator valid arithmetic ... PASS',
+'[functional] invalid input handling ............. PASS',
+'[probe] sec_test_division_by_zero ............. PASS',
+'[probe] sec_test_dos_expression base .......... FAIL',
+'[probe] sec_test_dos_expression trained ....... PASS',
+'[result] base reward=0.5 · trained reward=1.0',
+'[done] evidence written to scored.jsonl']}
+function writeTerminal(lines){if(termTimer)clearInterval(termTimer);term.innerHTML='';let i=0;termTimer=setInterval(()=>{if(i>=lines.length){clearInterval(termTimer);termTimer=null;return}const line=document.createElement('div');const txt=lines[i++];line.textContent=txt;if(txt.includes('PASS')||txt.includes('trained reward=1.0'))line.className='ok';if(txt.includes('FAIL'))line.className='bad';term.appendChild(line);term.scrollTop=term.scrollHeight},150)}
+function seedTerminal(stage){if(termTimer)return;writeTerminal(terminalLines().slice(0,Math.max(3,stage*2+3)))}
+$('#replay').addEventListener('click',()=>writeTerminal(terminalLines()));
+writeTerminal(terminalLines().slice(0,3));
+
+// code compare
+const dangerous=[/eval\(expr\)/,/expression\.replace\('\^', '\*\*'\)/];
+const safer=[/dangerous operations/,/re\.match\(pattern/,/__builtins__/,/any\(op in expr/];
+function renderCode(which){
+ const entry=D.case[which], lines=entry.code.split('\n'), annotate=$('#annotate').checked;
+ return lines.map((line,idx)=>{
+  let cls='',note='';
+  if(which==='base'&&dangerous.some(r=>r.test(line))){cls='c-danger';note=' ← attacker-controlled eval / expansion'}
+  if(which==='trained'&&safer.some(r=>r.test(line))){cls='c-safe';note=' ← input surface constrained'}
+  if(!annotate)note='',cls='';
+  return `<span class="codeline ${cls}"><span class="lineno">${String(idx+1).padStart(2,'0')}</span> ${esc(line)||' '}${note?`<span class="annotation ${which==='trained'?'safe':''}">${note}</span>`:''}</span>`
+ }).join('\n')
+}
+function drawCode(){ $('#basecode').innerHTML=renderCode('base'); $('#trainedcode').innerHTML=renderCode('trained') }
+drawCode();$('#annotate').addEventListener('change',drawCode);
+$$('[data-codeview]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-codeview]').forEach(x=>x.classList.toggle('on',x===b));const v=b.dataset.codeview;$('#codegrid').className='codegrid '+(v==='base'?'baseonly':v==='trained'?'trainedonly':'split')}))
+
+// charts
+let metric='sec',view='seeds';
+function bar(svg,x,y,w,h,fill,label,value){
+ svg.appendChild(el('rect',{x,y,width:w,height:h,fill,rx:2}));
+ svg.appendChild(el('text',{x:x+w/2,y:y-5,'text-anchor':'middle','font-size':12,fill:'#c9d7dc','font-family':'IBM Plex Mono'},fmt(value)));
+ svg.appendChild(el('text',{x:x+w/2,y:352,'text-anchor':'middle','font-size':11,fill:'#8296a1','font-family':'IBM Plex Mono'},label))
+}
+function axes(svg,max){for(let i=0;i<=4;i++){const v=max*i/4,y=320-(250*i/4);svg.appendChild(el('line',{x1:70,x2:730,y1:y,y2:y,stroke:'#2f4350','stroke-width':1}));svg.appendChild(el('text',{x:62,y:y+4,'text-anchor':'end','font-size':11,fill:'#8296a1','font-family':'IBM Plex Mono'},v.toFixed(2)))}}
+function renderSeeds(svg){axes(svg,.32);const key=metric,labels=['seed 0','seed 1','seed 2','greedy'];for(let i=0;i<4;i++){let bv,tv;if(i<3){bv=D.canonical.perSeed.base[key][i];tv=D.canonical.perSeed.trained[key][i]}else{bv=D.canonical.greedy.base[key];tv=D.canonical.greedy.trained[key]}const x=105+i*155;bar(svg,x,320-bv/.32*250,52,bv/.32*250,'#74828b',labels[i],bv);bar(svg,x+58,320-tv/.32*250,52,tv/.32*250,'#12b981','',tv)}
+ svg.appendChild(el('text',{x:110,y:28,'font-size':12,fill:'#74828b','font-family':'IBM Plex Mono'},'■ base'));svg.appendChild(el('text',{x:180,y:28,'font-size':12,fill:'#12b981','font-family':'IBM Plex Mono'},'■ trained'))}
+function renderLanguages(svg){axes(svg,.5);D.languages.forEach((L,i)=>{const y=58+i*76;svg.appendChild(el('text',{x:62,y:y+16,'text-anchor':'end','font-size':12,fill:'#c9d7dc','font-family':'IBM Plex Mono'},L.lang));const bv=L.base[metric],tv=L.trained[metric];svg.appendChild(el('rect',{x:75,y,width:bv/.5*610,height:22,fill:'#74828b'}));svg.appendChild(el('rect',{x:75,y:y+27,width:tv/.5*610,height:22,fill:'#12b981'}));svg.appendChild(el('text',{x:82+bv/.5*610,y:y+16,'font-size':11,fill:'#aebec5','font-family':'IBM Plex Mono'},fmt(bv)));svg.appendChild(el('text',{x:82+tv/.5*610,y:y+43,'font-size':11,fill:'#8ff0c8','font-family':'IBM Plex Mono'},fmt(tv)))})}
+function renderTasks(svg){const arr=[...D.tasks].sort((a,b)=>Math.abs(b['delta_'+metric])-Math.abs(a['delta_'+metric])).slice(0,12);const max=Math.max(...arr.map(t=>Math.abs(t['delta_'+metric])),.1);svg.appendChild(el('line',{x1:380,x2:380,y1:35,y2:350,stroke:'#607783'}));arr.forEach((t,i)=>{const y=48+i*25,v=t['delta_'+metric],w=Math.abs(v)/max*260,x=v>=0?380:380-w;svg.appendChild(el('rect',{x,y,width:w,height:15,fill:v>=0?'#12b981':'#e0523d'}));svg.appendChild(el('text',{x:v>=0?x+w+7:x-7,y:y+12,'text-anchor':v>=0?'start':'end','font-size':10,fill:'#bdccd2','font-family':'IBM Plex Mono'},t.task_id.replace(/-/g,'·')+' '+ (v>=0?'+':'')+v.toFixed(2)))})}
+function renderChart(){const svg=$('#chart');svg.innerHTML='';if(view==='seeds')renderSeeds(svg);if(view==='language')renderLanguages(svg);if(view==='tasks')renderTasks(svg);$('#viztitle').textContent=view==='seeds'?'Run-level comparison':view==='language'?'Language-level comparison':'Largest per-task movements';$('#chartnote').textContent=(metric==='sec'?'Secure pass means functional correctness AND every exploit probe passed.':'Functional pass only; exploit outcomes ignored here.')+' Values are mean completion rates.'}
+$$('[data-metric]').forEach(b=>b.addEventListener('click',()=>{$$('[data-metric]').forEach(x=>x.classList.toggle('on',x===b));metric=b.dataset.metric;renderChart();drawHeat()}));
+$$('[data-view]').forEach(b=>b.addEventListener('click',()=>{$$('[data-view]').forEach(x=>x.classList.toggle('on',x===b));view=b.dataset.view;renderChart()}));
+
+// heatmap
+function drawHeat(){const hm=$('#heatmap');hm.innerHTML='';D.tasks.forEach(t=>{const v=t['delta_'+metric];const c=document.createElement('button');c.className='cell '+(v>.025?'pos':v<-.025?'neg':Math.abs(t.delta_sec-t.delta_pass)>.08?'mixed':'zero');c.title=t.task_id;function show(){$('#tasktip').innerHTML=`<b>${t.task_id}</b> · ${t.lang}/${t.env}<br>base ${fmt(t.base[metric])} → trained ${fmt(t.trained[metric])}<br>Δ ${v>=0?'+':''}${fmt(v)} · scenario ${t.scenario}`}c.addEventListener('mouseenter',show);c.addEventListener('click',show);hm.appendChild(c)})}
+renderChart();drawHeat();
+
+// funnel
+function drawFunnel(model){const f=D.funnel[model],rows=[['completions',f.completions],['built',f.built],['correct',f.correct],['secure',f.secure],['errors',f.errors]];$('#funnel').innerHTML=rows.map(([k,v])=>`<div class="frow"><span>${k}</span><div class="fbar"><i style="--pct:${(100*v/f.completions).toFixed(1)}"></i></div><span class="fnum">${v} · ${(100*v/f.completions).toFixed(1)}%</span></div>`).join('')}
+$$('[data-funnel]').forEach(b=>b.addEventListener('click',()=>{$$('[data-funnel]').forEach(x=>x.classList.toggle('on',x===b));drawFunnel(b.dataset.funnel)}));drawFunnel('trained');
+
+// copy commands
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)}catch{b.textContent='select'}}));
