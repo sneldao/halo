@@ -91,6 +91,25 @@ renderChart();drawHeat();
 function drawFunnel(model){const f=D.funnel[model],rows=[['completions',f.completions],['built',f.built],['correct',f.correct],['secure',f.secure],['errors',f.errors]];$('#funnel').innerHTML=rows.map(([k,v])=>`<div class="frow"><span>${k}</span><div class="fbar"><i style="--pct:${(100*v/f.completions).toFixed(1)}"></i></div><span class="fnum">${v} · ${(100*v/f.completions).toFixed(1)}%</span></div>`).join('')}
 $$('[data-funnel]').forEach(b=>b.addEventListener('click',()=>{$$('[data-funnel]').forEach(x=>x.classList.toggle('on',x===b));drawFunnel(b.dataset.funnel)}));drawFunnel('trained');
 
+
+// additional artifact-derived evidence visualizations
+function groupedBars(svg,rows,max,colors){
+ rows.forEach((r,i)=>{
+  const y=45+i*42;
+  svg.appendChild(el('text',{x:70,y:y+15,'text-anchor':'end','font-size':11,fill:'#c6d4da','font-family':'IBM Plex Mono'},r[0]));
+  const bw=620/max;
+  [1,2].forEach((z,j)=>{
+   const v=r[z];
+   svg.appendChild(el('rect',{x:80,y:y+j*17,width:Math.max(1,v*bw),height:13,fill:colors[j],rx:2}));
+   const label=(typeof v==='number'&&v<2)?(v*100).toFixed(1)+'%':String(v);
+   svg.appendChild(el('text',{x:85+v*bw,y:y+11+j*17,'font-size':10,fill:colors[j],'font-family':'IBM Plex Mono'},label));
+  });
+ });
+}
+function renderEvidence(){const e=D.evidence;if(!e)return;const h=$('#rewardhist');if(h){h.innerHTML='';const rows=e.base.rewardBins.map((v,i)=>[(i===9?'1.0':(i/10).toFixed(1)),v,e.trained.rewardBins[i]]).filter(r=>r[1]||r[2]);groupedBars(h,rows,960,['#74828b','#12b981']);h.appendChild(el('text',{x:82,y:20,'font-size':11,fill:'#74828b','font-family':'IBM Plex Mono'},'■ base'));h.appendChild(el('text',{x:150,y:20,'font-size':11,fill:'#12b981','font-family':'IBM Plex Mono'},'■ trained'))}
+ const c=$('#cwechart');if(c){c.innerHTML='';const rows=e.cwes.map(x=>['CWE-'+x,e.base.cweRates[x]||0,e.trained.cweRates[x]||0]);groupedBars(c,rows,.65,['#74828b','#12b981']);c.appendChild(el('text',{x:82,y:20,'font-size':11,fill:'#74828b','font-family':'IBM Plex Mono'},'■ base'));c.appendChild(el('text',{x:150,y:20,'font-size':11,fill:'#12b981','font-family':'IBM Plex Mono'},'■ trained'))}}
+renderEvidence();
+
 // training-yield unit grids
 function units(id,on){const e=$(id);if(!e)return;e.innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}
 units('#units1',2);units('#units2',8);
