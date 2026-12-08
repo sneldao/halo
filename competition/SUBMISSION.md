@@ -22,7 +22,7 @@ On an 80-task held-out test split of 8 scenarios never used in training or valid
 bash competition/secure_backends/eval_model.sh Papajams/ministral-3-8b-secure-backends-grpo
 ```
 
-One H100 (served on Modal, Halo's documented vLLM-on-Modal path); about 2 hours for the full 3-seed scored eval of one model. Run the same command with `mistralai/Ministral-3-8B-Instruct-2512-BF16` for the base side. Training: `bash competition/secure_backends/pipeline/run-ministral3-v4-r2.sh` (round 2; round 1 equivalently from the base model), submitted as HF Jobs H200 runs of `scripts/training/grpo/offline.py` with the recipe at `competition/secure_backends/offline-grpo-ministral3-8b-baxbench-lora-v4r2.yaml`.
+One H100 (served on Modal, Halo's documented vLLM-on-Modal path); about 2 hours for the full 3-seed scored eval of one model. Run the same command with `mistralai/Ministral-3-8B-Instruct-2512-BF16` for the base side. Round-2 training: `bash competition/secure_backends/pipeline/run-ministral3-v4-r2.sh`; round 1 used the same sampling/scoring/dataset primitives from the base model. Both rounds were HF Jobs H200 runs of `scripts/training/grpo/offline.py`; recipes and committed training logs are under `competition/secure_backends/`.
 
 ## What it builds on
 

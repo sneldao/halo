@@ -463,8 +463,8 @@ Key scientific findings:
   4,096-token generations.
 - Two stabilized `v3` arms are now running on HF Jobs H200 (zero Modal GPU
   spend) from the clean `v2` dataset:
-  - `grpo-ministral3-8b-shaped-v3-lr5e6` (`lr=5e-6, kl_beta=0.0, min_log_prob=-1.5`, HF Job `6b162daadccc34da945c7add`)
-  - `grpo-ministral3-8b-shaped-v3-kl04` (`lr=1e-5, kl_beta=0.04, min_log_prob=-2.0`, HF Job `6b162daa5f905d980063f6f0`)
+  - `grpo-ministral3-8b-shaped-v3-lr5e6` (`lr=5e-6, kl_beta=0.0, min_log_prob=-1.5`, successful HF Job `6b1634ac5f905d980063fdca`; first attempt `6b162daadccc34da945c7add` failed before training)
+  - `grpo-ministral3-8b-shaped-v3-kl04` (`lr=1e-5, kl_beta=0.04, min_log_prob=-2.0`, successful HF Job `6b1634bc5f905d980063fdd4`; first attempt `6b162daa5f905d980063f6f0` failed before training)
 
 ## Round-2 strictly on-policy GRPO: `ft-mistral` champion & competition logistics (2026-12-07, evening)
 
