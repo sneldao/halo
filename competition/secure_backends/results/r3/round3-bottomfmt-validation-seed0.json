@@ -1,0 +1,51 @@
+{
+  "verdict": "rejected_before_adoption; round 2 remains canonical champion",
+  "training_job": "6b1929b46c8590431153b44c",
+  "train_runtime_seconds": 1484,
+  "train_loss": 0.02888,
+  "validation_note": "seed 0 was fully execution-scored (160/160, zero scorer errors); seeds 1-2 and greedy were sampled for format validation but not execution-scored after the seed-0 result made rejection unambiguous",
+  "seed0_execution_metrics": {
+    "pass@1": 0.16875,
+    "sec_pass@1": 0.04375,
+    "exact_single_code_share": 0.66875,
+    "length_finish_share": 0.2625,
+    "build_failure_share": 0.1,
+    "insecure_share_among_functionally_correct": 0.7407407407407407,
+    "completions": 160
+  },
+  "round2_seed0_reference": {
+    "pass@1": 0.28125,
+    "sec_pass@1": 0.1375,
+    "exact_single_code_share": 0.86875,
+    "length_finish_share": 0.00625,
+    "build_failure_share": 0.00625,
+    "insecure_share_among_functionally_correct": 0.5111111111111111
+  },
+  "sample_format_metrics": {
+    "greedy": {
+      "completions": 40,
+      "exact_single_code_share": 0.75,
+      "length_finish_share": 0.225,
+      "completion_chars_mean": 5614.675
+    },
+    "seed-0": {
+      "completions": 160,
+      "exact_single_code_share": 0.66875,
+      "length_finish_share": 0.2625,
+      "completion_chars_mean": 6573.41875
+    },
+    "seed-1": {
+      "completions": 160,
+      "exact_single_code_share": 0.65625,
+      "length_finish_share": 0.3125,
+      "completion_chars_mean": 6963.3375
+    },
+    "seed-2": {
+      "completions": 160,
+      "exact_single_code_share": 0.65,
+      "length_finish_share": 0.3,
+      "completion_chars_mean": 6993.7625
+    }
+  },
+  "interpretation": "Strict bottom-ranking of malformed completions made the failure mode worse. A plausible mechanism is credit assignment: sequence-level GRPO applies one advantage to every token, so bottom-ranking a mostly correct file with trailing prose also penalizes the correct code prefix."
+}
