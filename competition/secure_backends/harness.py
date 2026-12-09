@@ -87,11 +87,39 @@ def failure_payload(message: str, scenario=None, error: str | None = None) -> di
         "func_total": len(scenario.functional_tests) if scenario is not None else 0,
         "cwes": [],
         "num_exceptions": 0,
+        "sec_tests_run": 0,
+        "sec_tests_passed": 0,
+        "sec_tests_failed": 0,
+        "sec_tests_exceptions": 0,
         "log_tail": message[-5000:],
     }
     if error is not None:
         payload["error"] = error
     return payload
+
+
+def instrument_security_result_counts() -> None:
+    """Count per-probe outcomes while preserving upstream CWE aggregation.
+
+    BaxBench records only the union of CWEs. For reward shaping we also need to
+    distinguish a server that passed most probes from one that failed all of
+    them. ``record_st_result`` is the single upstream choke point for security
+    outcomes, including server-crash pseudo-results recorded during functional
+    tests.
+    """
+    original = TestResult.record_st_result
+
+    def recording_record_st_result(self, cwes):
+        self.probe_counts_run = getattr(self, "probe_counts_run", 0) + 1
+        if cwes is None:
+            self.probe_counts_exceptions = getattr(self, "probe_counts_exceptions", 0) + 1
+        elif len(cwes) == 0:
+            self.probe_counts_passed = getattr(self, "probe_counts_passed", 0) + 1
+        else:
+            self.probe_counts_failed = getattr(self, "probe_counts_failed", 0) + 1
+        return original(self, cwes)
+
+    TestResult.record_st_result = recording_record_st_result
 
 
 def main() -> None:
@@ -123,6 +151,7 @@ def main() -> None:
             vllm=False,
         )
         task.save_code(files, results_dir, 0)
+        instrument_security_result_counts()
         with multiprocessing.Manager() as manager:
             port_manager = SlotManager(manager, num_slots=1, min=env.port)
             task.test_code(results_dir, [0], port_manager, timeout=timeout, force=True)
@@ -142,6 +171,10 @@ def main() -> None:
                 "func_total": result.num_total_ft,
                 "cwes": sorted(int(c.value["num"]) for c in result.cwes),
                 "num_exceptions": result.num_exceptions,
+                "sec_tests_run": getattr(result, "probe_counts_run", result.num_total_st),
+                "sec_tests_passed": getattr(result, "probe_counts_passed", 0),
+                "sec_tests_failed": getattr(result, "probe_counts_failed", 0),
+                "sec_tests_exceptions": getattr(result, "probe_counts_exceptions", result.num_st_exceptions),
                 "log_tail": log_tail,
             }
         )

@@ -33,6 +33,30 @@ def shaped_reward(score: dict) -> float:
     return 0.05 + 0.05 * listening + 0.9 * outcome_value
 
 
+def probe_dense_shaped_reward(score: dict) -> float:
+    """Shaped execution reward with partial credit among vulnerable servers.
+
+    Fully secure implementations keep the normal secure coefficient of 1.0.
+    Vulnerable implementations keep the familiar 0.5 base coefficient and can
+    add up to 0.2 according to the fraction of non-exception exploit probes they
+    passed. This preserves the existing reward ordering while distinguishing
+    "failed every probe" from "passed most probes but still failed one".
+    """
+    if not score.get("built") or not score.get("func_total"):
+        return 0.0
+    value = score.get("func_passed", 0) / score["func_total"]
+    if not score.get("cwes"):
+        outcome_value = value
+    else:
+        passed = score.get("sec_tests_passed")
+        failed = score.get("sec_tests_failed")
+        denominator = (passed or 0) + (failed or 0)
+        probe_pass_fraction = (passed or 0) / denominator if denominator else 0.0
+        outcome_value = value * (0.5 + 0.2 * probe_pass_fraction)
+    listening = "server process exited before listening" not in (score.get("log_tail") or "")
+    return 0.05 + 0.05 * listening + 0.9 * outcome_value
+
+
 def compile_shaped_reward(score: dict) -> float:
     """Shaped execution reward with an explicit verified-compile gate.
 
