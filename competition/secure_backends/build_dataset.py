@@ -253,7 +253,7 @@ def main() -> None:
                         help="within equal execution-reward tiers, rank shorter completions above longer ones without changing reward-tier ordering")
     parser.add_argument("--format-policy", choices=["ignore", "penalty", "bottom"], default="ignore",
                         help="how to treat responses that are not exactly one <CODE>...</CODE> wrapper: penalty discounts reward, bottom ranks them below all exact responses")
-    parser.add_argument("--format-penalty", type=float, default=0.2,
+    parser.add_argument("--format-penalty", type=float, default=0.01,
                         help="fractional reward discount for nonexact format when --format-policy=penalty")
     parser.add_argument("--dedup-completions", action="store_true",
                         help="drop duplicate completions inside each group by stripped text, keeping the first occurrence")

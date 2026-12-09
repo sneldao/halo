@@ -87,7 +87,7 @@ log "step3: building dataset"
   --reward-mode shaped \
   --length-policy drop \
   --format-policy penalty \
-  --format-penalty 0.2 \
+  --format-penalty 0.01 \
   --drop-incomplete \
   --model mistralai/Ministral-3-8B-Instruct-2512-BF16 \
   --revision none \
@@ -101,7 +101,7 @@ assert gk >= 80, f"gate fail: groups_kept={gk} < 80"
 assert st.get('length_tie_break') in (False, None), "gate fail: length_tie_break not disabled"
 assert st.get('length_policy') == 'drop', f"gate fail: length_policy={st.get('length_policy')}"
 assert st.get('format_policy') == 'penalty', f"gate fail: format_policy={st.get('format_policy')}"
-assert st.get('format_penalty') == 0.2, f"gate fail: format_penalty={st.get('format_penalty')}"
+assert st.get('format_penalty') == 0.01, f"gate fail: format_penalty={st.get('format_penalty')}"
 print(f"step3 gate OK: groups_kept={gk} completions_kept={st.get('completions_kept')} "
       f"format_exact={st.get('format_exact_completions')} format_nonexact={st.get('format_nonexact_completions')}")
 EOF

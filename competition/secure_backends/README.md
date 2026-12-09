@@ -536,11 +536,13 @@ usually missing code; it is trailing explanatory prose after an otherwise
 usable `<CODE>` block. Rust is the worst case: 30.1% exact/stop, 52.3%
 nonexact/stop and 17.6% nonexact/length in the round-3 training sample.
 `build_dataset.py` therefore now supports `--format-policy penalty` with
-`--format-penalty 0.2`: nonexact responses keep their execution-derived rank
-but receive a 20% reward discount, so an exact secure completion outranks a
+`--format-penalty 0.01`: nonexact responses keep their execution-derived rank
+but receive a 1% reward discount, so an exact secure completion outranks a
 nonexact secure completion while a nonexact secure completion still outranks a
-vulnerable completion. Samples are not rewritten or normalized, preserving the
-on-policy contract.
+vulnerable or partial implementation. The discount is deliberately small
+because Halo's `quantile_norm` advantage is rank-based: 1% is enough to break
+exactness ties without letting format override the execution-first ordering.
+Samples are not rewritten or normalized, preserving the on-policy contract.
 
 A dry run of the new builder on the round-2 scored data kept 154 groups and
 2,412 completions (2,105 exact, 397 nonexact), compared with 138 groups and
