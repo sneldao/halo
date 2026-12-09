@@ -110,6 +110,13 @@ function renderEvidence(){const e=D.evidence;if(!e)return;const h=$('#rewardhist
  const c=$('#cwechart');if(c){c.innerHTML='';const rows=e.cwes.map(x=>['CWE-'+x,e.base.cweRates[x]||0,e.trained.cweRates[x]||0]);groupedBars(c,rows,.65,['#74828b','#12b981']);c.appendChild(el('text',{x:82,y:20,'font-size':11,fill:'#74828b','font-family':'IBM Plex Mono'},'■ base'));c.appendChild(el('text',{x:150,y:20,'font-size':11,fill:'#12b981','font-family':'IBM Plex Mono'},'■ trained'))}}
 renderEvidence();
 
+// real GRPO sibling-group drilldown
+function renderGroup(){const g=window.HALO_GRPO_GROUP,host=$('#grpgroup');if(!g||!host)return;host.innerHTML=g.rows.map(r=>{
+ const rewardPct=Math.max(2,r.reward*100), advPct=Math.min(100,Math.abs(r.advantage)/1.6*100), advDir=r.advantage>=0?'right':'left';
+ return `<div class="grouprow ${r.tone}"><div class="goutcome"><b>${r.label}</b><small>${r.detail}</small></div><div class="gcount">${r.count}×</div><div class="gbar rewardbar"><i style="width:${rewardPct}%"></i><span>${r.reward.toFixed(3)}</span></div><div class="gbar advbar ${advDir}"><i style="width:${advPct}%"></i><span>${r.advantage>=0?'+':''}${r.advantage.toFixed(3)}</span></div></div>`
+}).join('')}
+renderGroup();
+
 // training-yield unit grids
 function units(id,on){const e=$(id);if(!e)return;e.innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}
 units('#units1',2);units('#units2',8);
@@ -119,7 +126,8 @@ units('#units1',2);units('#units2',8);
 const modalCopy={
  harness:['Why execution instead of inspection?',`<p>A generated backend can look secure while still failing in deployment. The harness therefore builds the server, exercises its functional API, and only then launches exploit probes. It is closer to a crash test than a code review.</p><p>Timeouts and scoring errors are not hidden: they count as failures in the conservative canonical metrics.</p>`],
  metrics:['How to read the evidence explorer',`<p><code>sec_pass@1</code> means the sampled completion both passed its functional battery and survived all applicable exploit probes. <code>pass@1</code> is functional correctness alone.</p><p>The task heatmap is paired by task: green means the trained model improved, red means it degraded, gray means no meaningful movement. Hover or tap cells for exact values.</p>`],
- negative:['Why report a negative result?',`<p>We integrated White Circle policy-based CWE scoring and audited it against dynamic exploit outcomes. The correlation did not validate (Spearman r ≈ -0.017), so using it as reward would have been convenient but dishonest.</p><p>The final model trains only on execution-derived evidence. Reporting the negative result is part of the scientific result.</p>`]
+ negative:['Why report a negative result?',`<p>We integrated White Circle policy-based CWE scoring and audited it against dynamic exploit outcomes. The correlation did not validate (Spearman r ≈ -0.017), so using it as reward would have been convenient but dishonest.</p><p>The final model trains only on execution-derived evidence. Reporting the negative result is part of the scientific result.</p>`],
+ grpo:['How GRPO reads this group',`<p>Offline GRPO compares sibling completions sampled for the same prompt. Halo’s <code>quantile_norm</code> first ranks their rewards, maps the ranks into uniform quantiles, then applies the inverse normal CDF.</p><p>That means reward shaping is <em>ordering</em> shaping. A tied median outcome receives zero advantage here; better-than-median evidence becomes positive and worse-than-median evidence becomes negative. Reward magnitude matters only when it changes the order.</p><p>This is why dropping truncated completions and avoiding length tie-breaks mattered: a superficially small ordering choice can completely change what the gradient amplifies.</p>`]
 };
 function openModal(k){const d=modalCopy[k];if(!d)return;$('#modaltitle').textContent=d[0];$('#modalbody').innerHTML=d[1];$('#modal').hidden=false}
 function closeModal(){$('#modal').hidden=true}
