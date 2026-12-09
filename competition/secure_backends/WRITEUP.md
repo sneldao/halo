@@ -60,10 +60,10 @@ No other participant's published work is used. Tasks derive from the BaxBench be
 
 ## Platforms used
 
-- **Modal — load-bearing infrastructure for the entire method.** All execution verification of every training and evaluation completion (tens of thousands of sandboxed build+test+exploit runs) in 10 pinned per-language sandbox images; all H100 GPU work (sampling, adapter merging, evaluation serving); the judge-facing eval path itself (`eval_model.sh` serves vLLM on Modal exactly as Halo documents in `human-docs/modal.md`). Modal is Halo's own code-execution backend (`sandbox_backend: modal`), and this project uses it as the ground-truth verifier that makes security measurable.
+- **Modal — load-bearing infrastructure for the entire method.** More than 10,000 execution-scored completions in the final experiment chain (build+functional+exploit verification) in 10 pinned per-language sandbox images; all H100 GPU work (sampling, adapter merging, evaluation serving); the judge-facing eval path itself (`eval_model.sh` serves vLLM on Modal exactly as Halo documents in `human-docs/modal.md`). Modal is Halo's own code-execution backend (`sandbox_backend: modal`), and this project uses it as the ground-truth verifier that makes security measurable.
 - **White Circle — used critically, with measured evidence.** We integrated the policy-based CWE scorer, rate-paced it, and audited it against dynamic exploit outcomes (Spearman r ≈ -0.017) with a controlled `shaped_wc_reward` training ablation. It did not correlate and did not help; we report the negative result rather than claim integration we couldn't validate.
 - **Nebius Token Factory — data-pipeline stage.** Kimi-K3 powered the mutation/repair stage of harness hardening, lifting verified yield 8% → 53% in that pipeline stage.
-- **OpenRouter — multi-teacher bakeoff** for early data-generation experiments (superseded by self-generation for the final training data).
+- **OpenRouter — multi-teacher bakeoff** for early data-generation experiments, including 12 execution-scored gpt-oss mutation outputs (superseded by self-generation for the final training data).
 - **Hugging Face Spaces — this writeup** is hosted as a public static Space.
 
 ## Limitations
