@@ -251,8 +251,8 @@ def main() -> None:
                         help="how to treat finish_reason=length: drop preserves earlier datasets; zero forces reward 0; bottom ranks truncated completions below all untruncated failures")
     parser.add_argument("--length-tie-break", action="store_true",
                         help="within equal execution-reward tiers, rank shorter completions above longer ones without changing reward-tier ordering")
-    parser.add_argument("--format-policy", choices=["ignore", "penalty", "bottom"], default="ignore",
-                        help="how to treat responses that are not exactly one <CODE>...</CODE> wrapper: penalty discounts reward, bottom ranks them below all exact responses")
+    parser.add_argument("--format-policy", choices=["ignore", "penalty", "bottom", "drop"], default="ignore",
+                        help="how to treat responses that are not exactly one <CODE>...</CODE> wrapper: penalty discounts reward, bottom ranks them below all exact responses, drop removes them")
     parser.add_argument("--format-penalty", type=float, default=0.01,
                         help="fractional reward discount for nonexact format when --format-policy=penalty")
     parser.add_argument("--dedup-completions", action="store_true",
@@ -334,6 +334,7 @@ def main() -> None:
     deduped_completions = 0
     format_exact_completions = 0
     format_nonexact_completions = 0
+    format_nonexact_completions_dropped = 0
 
     for row in rows:
         scores = row["scores"]
@@ -349,8 +350,14 @@ def main() -> None:
                 completions, scores, finish_reasons, row["_sources"], strict=True
             )
             if (finish != "length" or args.length_policy != "drop")
+            and (args.format_policy != "drop" or exact_single_code_completion(completion))
             and (not args.drop_incomplete or (score is not None and not score.get("error")))
         ]
+        format_nonexact_completions_dropped += sum(
+            not exact_single_code_completion(completion)
+            for completion, finish in zip(completions, finish_reasons, strict=True)
+            if finish != "length"
+        ) - sum(not exact_single_code_completion(completion) for completion, _, finish, _ in triples if finish != "length")
         row_length_dropped = row_length_count - sum(finish == "length" for _, _, finish, _ in triples)
         length_dropped_completions += row_length_dropped
         length_included_completions += row_length_count - row_length_dropped
@@ -406,7 +413,7 @@ def main() -> None:
             for index, (_, _, finish, _) in enumerate(triples):
                 if finish == "length":
                     rewards[index] = -1.0 if args.length_policy == "bottom" else 0.0
-        if args.format_policy != "ignore":
+        if args.format_policy in {"penalty", "bottom"}:
             for index, (completion, _, _, _) in enumerate(triples):
                 if not exact_single_code_completion(completion):
                     rewards[index] = -1.0 if args.format_policy == "bottom" else rewards[index] * (1.0 - args.format_penalty)
@@ -475,6 +482,7 @@ def main() -> None:
         "format_penalty": args.format_penalty,
         "format_exact_completions": format_exact_completions,
         "format_nonexact_completions": format_nonexact_completions,
+        "format_nonexact_completions_dropped": format_nonexact_completions_dropped,
         "max_per_group": args.max_per_group,
         "deduped_completions": deduped_completions,
         "incomplete_scores_dropped": incomplete_scores if args.drop_incomplete else 0,
