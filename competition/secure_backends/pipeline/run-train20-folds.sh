@@ -126,7 +126,7 @@ print(path)
 PY
   "$HF" buckets cp "/tmp/${run}.yaml" "hf://buckets/Papajams/halo-runs/recipes/${run}.yaml"
   rm -f "/tmp/${run}.yaml"
-  RUN_NAME="$run" "$PY" - <<'PY' | tee "$R4/${RUN_NAME}.hfjob.txt"
+  RUN_NAME="$run" "$PY" - <<'PY' | tee "$R4/${run}.hfjob.txt"
 import os, re
 from huggingface_hub import Volume, run_job
 run=os.environ['RUN_NAME']
