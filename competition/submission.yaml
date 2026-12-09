@@ -51,19 +51,19 @@ finetune:
   generated_with: ["huggingface: mistralai/Ministral-3-8B-Instruct-2512-BF16 (round 1, plus this project's round-1 LoRA policy for round 2 - self-generated, no external teacher)"]
   eval_command: "bash competition/secure_backends/eval_model.sh <model>"
   eval_data: "https://huggingface.co/datasets/Papajams/secure-backends-baxbench-grpo-data (eval-heldout80.jsonl)"
-  post: ""
+  post: "https://x.com/UNgethe/status/2130442240426180922"
 
 partner:
   used: "Modal: all execution verification of training and eval completions in pinned sandbox images, all H100 sampling/merge/eval serving, judge-facing eval path. White Circle: policy-based CWE scorer audited against dynamic exploit verification (controlled shaped_wc_reward ablation, Spearman r=-0.017). Nebius Token Factory: Kimi-K3 mutation/repair data pipeline stage. OpenRouter: multi-teacher bakeoff for the data pipeline."
-  url: ""
+  url: "https://huggingface.co/spaces/Papajams/halo-secure-backends-writeup"
   video: ""
 
-final_review: false
+final_review: true
 trajectories: ["competition/secure_backends/trajectories/devin-ft-mistral-trajectories.tar.gz"]
 builds_on: []
 writeup: "https://huggingface.co/spaces/Papajams/halo-secure-backends-writeup"
 artifacts: ["competition/secure_backends/results/"]
-agents: [{name: "Devin", model: "SWE-2.1 / Fusion"}]
+agents: [{name: "Devin", model: "SWE-2.1 / SWE-2.1 High"}]
 notes: "eval_model.sh serves the given model with vLLM on Modal (Halo's documented Modal serving path, human-docs/modal.md), samples the 80 held-out tasks, execution-scores every completion in pinned Modal sandboxes, and prints sec_pass@1/pass@1; run it for mistralai/Ministral-3-8B-Instruct-2512-BF16 (base) and Papajams/ministral-3-8b-secure-backends-grpo (trained). Modal is Halo's own code-execution backend (pyproject 'modal' extra), so the rerun needs the same Modal credentials a Halo sandbox_backend: modal run needs. Same-seed vLLM repeats are statistically stable but not bitwise identical (continuous-batching numerics). Training data overlap audit is committed at competition/secure_backends/results/split-overlap-audit.json: train/validation/held-out scenarios are disjoint by construction, with zero exact task-ID or prompt overlap; task-schema-only train/held-out 8-gram Jaccard mean/max is 0.0048/0.2810, while higher full-prompt similarity is shared instruction-template and dependency boilerplate, not task content."
 limitations: "Per-language lift is uneven: python and javascript improve strongly, go modestly, rust stays near zero (the 8B base rarely produces compiling rust servers). Same-seed vLLM outputs are not bitwise reproducible due to continuous batching. White-Circle policy scoring did not correlate with dynamic exploit outcomes in our audit (r=-0.017), so rewards use dynamic execution only. Eval covers single-file backend generation on BaxBench-style scenarios, not arbitrary coding tasks."
 extra: {model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"}

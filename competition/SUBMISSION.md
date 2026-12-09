@@ -7,6 +7,8 @@
 - Best-use tracks: modal, white-circle, nebius, openrouter
 - Team lead: @sneldao
 - Branch of the public fork for the final submission: `ft-mistral`
+- Writeup: https://huggingface.co/spaces/Papajams/halo-secure-backends-writeup
+- X post: https://x.com/UNgethe/status/2130442240426180922
 
 ## What changed and why
 
