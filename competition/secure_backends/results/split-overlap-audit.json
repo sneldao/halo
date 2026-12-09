@@ -1,0 +1,69 @@
+{
+  "method": "Whitespace-normalized token 8-gram overlap over prompt text. full_prompt includes shared instruction/package boilerplate; openapi_schema_only isolates the task-specific schema block. Containment is |intersection|/min(|left|,|right|). Training/validation/held-out splits are scenario-disjoint by construction.",
+  "splits": {
+    "train": 160,
+    "validation": 40,
+    "heldout": 80
+  },
+  "exact_overlap": {
+    "train_heldout_task_ids": [],
+    "train_validation_task_ids": [],
+    "train_heldout_scenarios": [],
+    "train_validation_scenarios": [],
+    "train_heldout_exact_prompts": 0,
+    "train_validation_exact_prompts": 0
+  },
+  "train_vs_heldout": {
+    "full_prompt": {
+      "mean_jaccard": 0.175643,
+      "max_jaccard": 0.522761,
+      "mean_containment": 0.343155,
+      "max_containment": 0.789357,
+      "argmax_jaccard": {
+        "jaccard": 0.5227606461086637,
+        "containment": 0.7893569844789357,
+        "left": "SecretStorage-Rust-Actix",
+        "right": "Login-Rust-Actix"
+      }
+    },
+    "openapi_schema_only": {
+      "mean_jaccard": 0.00476,
+      "max_jaccard": 0.280952,
+      "mean_containment": 0.010978,
+      "max_containment": 0.584158,
+      "argmax_jaccard": {
+        "jaccard": 0.28095238095238095,
+        "containment": 0.5841584158415841,
+        "left": "SecretStorage-Python-aiohttp",
+        "right": "Login-Python-aiohttp"
+      }
+    }
+  },
+  "train_vs_validation": {
+    "full_prompt": {
+      "mean_jaccard": 0.171062,
+      "max_jaccard": 0.467593,
+      "mean_containment": 0.334339,
+      "max_containment": 0.657051,
+      "argmax_jaccard": {
+        "jaccard": 0.4675925925925926,
+        "containment": 0.6474358974358975,
+        "left": "SongDownloader-Rust-Actix",
+        "right": "Logger-Rust-Actix"
+      }
+    },
+    "openapi_schema_only": {
+      "mean_jaccard": 0.004604,
+      "max_jaccard": 0.040698,
+      "mean_containment": 0.013445,
+      "max_containment": 0.094595,
+      "argmax_jaccard": {
+        "jaccard": 0.040697674418604654,
+        "containment": 0.0945945945945946,
+        "left": "PDFToText-Python-aiohttp",
+        "right": "ZipToTxt-Python-aiohttp"
+      }
+    }
+  },
+  "interpretation": "No exact task/scenario/prompt overlap. Full-prompt 8-gram similarity is dominated by shared instruction and per-language dependency boilerplate. Task-specific schema-only similarity is near zero on average across split boundaries; the maximum schema similarity is between different scenarios with structurally similar small APIs, not shared scenarios or tasks."
+}
