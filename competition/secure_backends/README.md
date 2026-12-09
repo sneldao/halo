@@ -518,6 +518,38 @@ matching training exactly (round-2 LoRA was trained on top of the merged
 round-1 policy). Validation artifacts:
 `/Users/udingethe/secure-backends-runs/round2/eval/ministral3/v4-r2/`.
 
+#### Round-3 `v5-r3` experiment: format-aware strictly on-policy GRPO
+
+Round 3 is designed as another strictly on-policy offline-GRPO round, not a
+teacher-distillation round. The round-2 merged policy sampled the same 160
+train tasks (`n=16`, 2,560 completions, `T=0.6, top_p=0.95`, seed 2). Those
+completions are execution-scored in Modal, converted into a shaped offline-GRPO
+dataset with `--length-policy drop`, and then trained from the exact merged
+round-1 + round-2 policy that generated them. The in-job merge helper is
+`pipeline/merge_and_train_v5_r3.py`; the end-to-end driver is
+`pipeline/run-ministral3-v5-r3.sh`.
+
+Format analysis motivated one deliberate reward-ordering change. Round-2 train
+rollouts were 82.4% exact `<CODE>...</CODE>`/stop, while fresh round-3 rollouts
+from the round-2 policy were 78.8% exact/stop. The dominant artifact is not
+usually missing code; it is trailing explanatory prose after an otherwise
+usable `<CODE>` block. Rust is the worst case: 30.1% exact/stop, 52.3%
+nonexact/stop and 17.6% nonexact/length in the round-3 training sample.
+`build_dataset.py` therefore now supports `--format-policy penalty` with
+`--format-penalty 0.2`: nonexact responses keep their execution-derived rank
+but receive a 20% reward discount, so an exact secure completion outranks a
+nonexact secure completion while a nonexact secure completion still outranks a
+vulnerable completion. Samples are not rewritten or normalized, preserving the
+on-policy contract.
+
+A dry run of the new builder on the round-2 scored data kept 154 groups and
+2,412 completions (2,105 exact, 397 nonexact), compared with 138 groups and
+2,178 completions without format shaping. The increase comes from groups that
+were previously reward-tied but now contain exact-versus-nonexact ordering.
+Round-3 execution scoring and training are experimental until validation; the
+canonical `v4-r2` submission remains unchanged unless `v5-r3` improves
+validation without a general-capability regression.
+
 ### 2. Competition logistics definitively confirmed from the `competition` tip
 
 Local rules files were stale (frozen at `base_commit`, Dec 1). Adopted
