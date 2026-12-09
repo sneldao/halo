@@ -63,6 +63,9 @@ def main() -> None:
     missing = 0
     for path in args.repair_scores:
         for scored in read_jsonl(path):
+            if not scored.get("scores") or scored["scores"][0] is None:
+                missing += 1
+                continue
             sample = sample_by_id.get(scored["task_id"])
             if sample is None:
                 missing += 1
