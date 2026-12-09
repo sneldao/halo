@@ -128,6 +128,28 @@ def test_parsing() -> None:
     sys.stdout.write("test_parsing ok\n")
 
 
+def test_sampling_decoding_command() -> None:
+    workdir = Path(tempfile.mkdtemp(prefix="sb-eval-jobs-"))
+    jobs = evaluate.sampling_jobs([0], workdir, temperature=0.6, top_p=0.95)
+    sampled = next(job for job in jobs if job["kind"] == "sampled")
+    greedy = next(job for job in jobs if job["kind"] == "greedy")
+    assert sampled["temperature"] == 0.6 and sampled["top_p"] == 0.95
+    assert greedy["temperature"] == 0.0 and greedy["top_p"] == 1.0
+    cmd = evaluate.sample_command(
+        sampled,
+        SECURE_BACKENDS / "prompts.jsonl",
+        None,
+        "H100",
+        None,
+        "/volume/models/example-merged",
+        "none",
+    )
+    assert "--top-p" in cmd and cmd[cmd.index("--top-p") + 1] == "0.95"
+    assert "--model" in cmd and cmd[cmd.index("--model") + 1] == "/volume/models/example-merged"
+    assert "--revision" in cmd and cmd[cmd.index("--revision") + 1] == "none"
+    sys.stdout.write("test_sampling_decoding_command ok\n")
+
+
 def test_aggregate_pure() -> None:
     # Hand-computed from the fixtures: file A has per-row pass@1 0.5/1.0/0.25,
     # file B has no correct completion at all (insecure_share None).
@@ -240,6 +262,7 @@ def test_metrics_end_to_end() -> None:
 
 def main() -> None:
     test_parsing()
+    test_sampling_decoding_command()
     test_aggregate_pure()
     test_metrics_end_to_end()
     sys.stdout.write("all tests passed\n")

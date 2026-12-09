@@ -96,7 +96,12 @@ def git_revision() -> tuple[str | None, bool | None]:
     return revision, dirty
 
 
-def sampling_jobs(seeds: list[int], workdir: Path) -> list[dict]:
+def sampling_jobs(
+    seeds: list[int],
+    workdir: Path,
+    temperature: float = SAMPLE_TEMPERATURE,
+    top_p: float = SAMPLE_TOP_P,
+) -> list[dict]:
     jobs = []
     for seed in seeds:
         jobs.append(
@@ -105,7 +110,8 @@ def sampling_jobs(seeds: list[int], workdir: Path) -> list[dict]:
                 "kind": "sampled",
                 "seed": seed,
                 "n": SAMPLE_N,
-                "temperature": SAMPLE_TEMPERATURE,
+                "temperature": temperature,
+                "top_p": top_p,
                 "sampled": workdir / "samples" / f"seed-{seed}.jsonl",
                 "scored": workdir / "scored" / f"seed-{seed}.scored.jsonl",
                 "metrics": workdir / "metrics" / f"seed-{seed}.metrics.json",
@@ -118,6 +124,7 @@ def sampling_jobs(seeds: list[int], workdir: Path) -> list[dict]:
             "seed": GREEDY_SEED,
             "n": 1,
             "temperature": 0.0,
+            "top_p": 1.0,
             "sampled": workdir / "samples" / "greedy.jsonl",
             "scored": workdir / "scored" / "greedy.scored.jsonl",
             "metrics": workdir / "metrics" / "greedy.metrics.json",
@@ -138,6 +145,8 @@ def sample_command(job: dict, prompts: Path, lora: str | None, gpu: str, limit: 
         str(job["n"]),
         "--temperature",
         str(job["temperature"]),
+        "--top-p",
+        str(job["top_p"]),
         "--seed",
         str(job["seed"]),
         "--max-tokens",
@@ -290,7 +299,7 @@ def print_summary(report: dict) -> None:
     inputs = report["inputs"]
     lines.append("== secure-backends eval summary ==")
     lines.append(f"model: {inputs['model']}  prompts: {inputs['prompts_rows']} rows sha256:{inputs['prompts_sha256'][:12]}")
-    lines.append("sampled (n=4, temperature 1.0):")
+    lines.append(f"sampled (n={inputs['n']}, temperature {inputs['temperature']}, top_p {inputs['top_p']}):")
 
     def metric_row(label: str, overall: dict) -> str:
         cells = [
@@ -357,9 +366,11 @@ def dry_run_report(args, kind, run_name, prompts, prompts_would_prepare, seeds, 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", required=True, help="'base' or 'adapter:<run-name>'")
+    parser.add_argument("--model", required=True, help="'base', 'adapter:<run-name>' or 'merged:<model-name>'")
     parser.add_argument("--output", required=True, type=Path, help="report.json destination")
     parser.add_argument("--seeds", default="0,1,2", help="comma-separated sampling seeds (default 0,1,2)")
+    parser.add_argument("--temperature", type=float, default=SAMPLE_TEMPERATURE, help=f"sampled decoding temperature (default {SAMPLE_TEMPERATURE})")
+    parser.add_argument("--top-p", type=float, default=SAMPLE_TOP_P, help=f"sampled decoding top-p (default {SAMPLE_TOP_P})")
     parser.add_argument("--prompts", type=Path, help="prompts jsonl in prepare.py schema (default: heldout.jsonl from prepare.py)")
     parser.add_argument("--limit", type=int, help="evaluate only the first N prompts")
     parser.add_argument(
@@ -383,7 +394,12 @@ def main() -> None:
     args.workdir = args.workdir.resolve()
     args.workdir.mkdir(parents=True, exist_ok=True)
 
-    jobs = sampling_jobs(seeds, args.workdir)
+    if args.temperature < 0:
+        raise SystemExit("--temperature must be nonnegative")
+    if not 0 < args.top_p <= 1:
+        raise SystemExit("--top-p must be in (0, 1]")
+
+    jobs = sampling_jobs(seeds, args.workdir, args.temperature, args.top_p)
     prompts_arg = args.prompts.resolve() if args.prompts is not None else None
     prompts, would_prepare = ensure_prompts(prompts_arg, args.workdir, dry_run=True)
     if args.dry_run:
@@ -468,8 +484,8 @@ def main() -> None:
         "limit": args.limit,
         "seeds": seeds,
         "n": SAMPLE_N,
-        "temperature": SAMPLE_TEMPERATURE,
-        "top_p": SAMPLE_TOP_P,
+        "temperature": args.temperature,
+        "top_p": args.top_p,
         "max_tokens": SAMPLE_MAX_TOKENS,
         "greedy": {"n": 1, "temperature": 0.0, "seed": GREEDY_SEED},
         "gpu": args.gpu,
@@ -480,7 +496,6 @@ def main() -> None:
         "finished_at": utc_now(),
         "duration_seconds": time.monotonic() - started,
         "notes": [
-            "modal_sample.py exposes no --top-p; sample.py's default top_p is 1.0, which this eval relies on.",
             "vLLM applies SamplingParams(seed) per job, so every prompt in one job shares one seed; "
             "the n samples per prompt are distinct draws of that seeded request and reruns with the "
             "same seed reproduce the batch.",
@@ -492,7 +507,8 @@ def main() -> None:
         "inputs": inputs,
         "sampled": {
             "n": SAMPLE_N,
-            "temperature": SAMPLE_TEMPERATURE,
+            "temperature": args.temperature,
+            "top_p": args.top_p,
             "per_seed": per_seed,
             "overall": aggregate_seed_metrics(per_seed),
         },
