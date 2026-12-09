@@ -64,7 +64,7 @@ val=json.load(open('/Users/udingethe/secure-backends-runs/round3/eval/validation
 probe=json.load(open('/Users/udingethe/secure-backends-runs/round3/eval/general-probe/report.json'))
 print('validation sampled overall:', val['sampled']['overall'])
 print('validation greedy overall:', val['greedy']['metrics']['overall'])
-print('general probe:', probe.get('summary', probe))
+print('general probe:', {k: probe.get(k) for k in ['passed','total','accuracy','code_tag_leaks','by_category']})
 EOF
 
 echo "[postprocess] complete; canonical model was not modified"
