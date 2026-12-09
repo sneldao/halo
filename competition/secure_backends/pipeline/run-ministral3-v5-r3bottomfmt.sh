@@ -5,6 +5,7 @@ set -euo pipefail
 REPO=/Users/udingethe/Dev/halo-private
 R3=/Users/udingethe/secure-backends-runs/round3
 HF=/Users/udingethe/.local/bin/hf
+PY=/Users/udingethe/.local/venvs/modal/bin/python
 RUN=grpo-ministral3-8b-shaped-v5-r3-bottomfmt
 cd "$REPO"
 DATASET="$R3/${RUN}.dataset.jsonl"
@@ -39,7 +40,7 @@ PY
 "$HF" buckets cp "/tmp/${RUN}.yaml" "hf://buckets/Papajams/halo-runs/recipes/${RUN}.yaml"
 rm -f "/tmp/${RUN}.yaml"
 "$HF" buckets cp competition/secure_backends/pipeline/merge_and_train_v5_r3bottomfmt.py hf://buckets/Papajams/halo-runs/scripts/merge_and_train_v5_r3bottomfmt.py
-python3 - <<'PY' | tee "$R3/grpo-ministral3-8b-shaped-v5-r3-bottomfmt.hfjob.txt"
+"$PY" - <<'PY' | tee "$R3/grpo-ministral3-8b-shaped-v5-r3-bottomfmt.hfjob.txt"
 import re
 from huggingface_hub import Volume, run_job
 hf_token = re.search(r'^HF_TOKEN=([^\s"\']+)', open('/Users/udingethe/Dev/lemma/.env').read(), re.M).group(1)
