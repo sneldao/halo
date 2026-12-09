@@ -143,8 +143,12 @@ def test_sampling_decoding_command() -> None:
         None,
         "/volume/models/example-merged",
         "none",
+        True,
+        0,
     )
     assert "--top-p" in cmd and cmd[cmd.index("--top-p") + 1] == "0.95"
+    assert "--enforce-eager" in cmd
+    assert "--limit-mm-images" in cmd and cmd[cmd.index("--limit-mm-images") + 1] == "0"
     assert "--model" in cmd and cmd[cmd.index("--model") + 1] == "/volume/models/example-merged"
     assert "--revision" in cmd and cmd[cmd.index("--revision") + 1] == "none"
     sys.stdout.write("test_sampling_decoding_command ok\n")

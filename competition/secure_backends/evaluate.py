@@ -133,7 +133,17 @@ def sampling_jobs(
     return jobs
 
 
-def sample_command(job: dict, prompts: Path, lora: str | None, gpu: str, limit: int | None, model: str | None = None, revision: str | None = None) -> list[str]:
+def sample_command(
+    job: dict,
+    prompts: Path,
+    lora: str | None,
+    gpu: str,
+    limit: int | None,
+    model: str | None = None,
+    revision: str | None = None,
+    enforce_eager: bool = False,
+    limit_mm_images: int | None = None,
+) -> list[str]:
     cmd = [
         sys.executable,
         str(SECURE_BACKENDS / "modal_sample.py"),
@@ -158,6 +168,10 @@ def sample_command(job: dict, prompts: Path, lora: str | None, gpu: str, limit: 
         cmd += ["--limit", str(limit)]
     if lora is not None:
         cmd += ["--lora", lora]
+    if enforce_eager:
+        cmd += ["--enforce-eager"]
+    if limit_mm_images is not None:
+        cmd += ["--limit-mm-images", str(limit_mm_images)]
     if model is not None:
         cmd += ["--model", model]
     if revision is not None:
@@ -349,7 +363,7 @@ def dry_run_report(args, kind, run_name, prompts, prompts_would_prepare, seeds, 
     index = 0
     for job in jobs:
         index += 1
-        cmd = sample_command(job, prompts, run_name if kind == "adapter" else None, args.gpu, args.limit, f"/volume/models/{run_name}" if kind == "merged" else None, "none" if kind == "merged" else None)
+        cmd = sample_command(job, prompts, run_name if kind == "adapter" else None, args.gpu, args.limit, f"/volume/models/{run_name}" if kind == "merged" else None, "none" if kind == "merged" else None, args.enforce_eager, args.limit_mm_images)
         note = "exists — would reuse" if job["sampled"].exists() else "would run (reuse if the output file exists)"
         lines.append(f"  {index}. sample '{job['name']}': {' '.join(cmd[1:])}\n       -> {job['sampled']} [{note}]")
     for job in jobs:
@@ -379,6 +393,8 @@ def main() -> None:
         help="intermediate artifacts; reuse the same workdir to resume a finished or interrupted eval",
     )
     parser.add_argument("--gpu", default="H100")
+    parser.add_argument("--enforce-eager", action="store_true", help="forward --enforce-eager to modal_sample.py (needed for Mistral/Pixtral on vLLM 0.32)")
+    parser.add_argument("--limit-mm-images", type=int, help="forward --limit-mm-images to modal_sample.py; use 0 for text-only evals of multimodal checkpoints")
     parser.add_argument("--skip-adapter-check", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="print the planned jobs and exit without touching Modal")
     args = parser.parse_args()
@@ -423,7 +439,7 @@ def main() -> None:
         if job["sampled"].exists() and job["sampled"].stat().st_size > 0:
             sys.stderr.write(f"sample '{job['name']}': reusing {job['sampled']}\n")
             continue
-        cmd = sample_command(job, prompts, lora, args.gpu, args.limit, model_path, revision)
+        cmd = sample_command(job, prompts, lora, args.gpu, args.limit, model_path, revision, args.enforce_eager, args.limit_mm_images)
         sys.stderr.write(f"sample '{job['name']}': starting\n")
         rc = run_logged(cmd, args.workdir / "logs" / f"sample-{job['name']}.log")
         if rc != 0:
