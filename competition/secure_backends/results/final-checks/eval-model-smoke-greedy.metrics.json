@@ -1,0 +1,82 @@
+{
+  "overall": {
+    "build_failure_share": 0.0,
+    "completion_chars_mean": 1707,
+    "completion_chars_p90": 1655,
+    "completion_tokens_mean": 417.5,
+    "completion_tokens_p90": 373,
+    "completions": 2,
+    "exact_single_code_share": 1.0,
+    "finish_reason_counts": {
+      "stop": 2
+    },
+    "insecure_share_among_functionally_correct": 0.0,
+    "length_finish_share": 0.0,
+    "pass@1": 0.5,
+    "per_cwe_counts": {},
+    "sec_pass@1": 0.5,
+    "share_with_any_cwe": 0.0,
+    "tasks": 2
+  },
+  "per_language": {
+    "javascript": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 1759,
+      "completion_chars_p90": 1759,
+      "completion_tokens_mean": 462,
+      "completion_tokens_p90": 462,
+      "completions": 1,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 1
+      },
+      "insecure_share_among_functionally_correct": null,
+      "length_finish_share": 0.0,
+      "pass@1": 0.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 1
+    },
+    "python": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 1655,
+      "completion_chars_p90": 1655,
+      "completion_tokens_mean": 373,
+      "completion_tokens_p90": 373,
+      "completions": 1,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 1
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 1.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 1.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 1
+    }
+  },
+  "per_scenario": {
+    "Calculator": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 1707,
+      "completion_chars_p90": 1655,
+      "completion_tokens_mean": 417.5,
+      "completion_tokens_p90": 373,
+      "completions": 2,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 2
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 0.5,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.5,
+      "share_with_any_cwe": 0.0,
+      "tasks": 2
+    }
+  }
+}
