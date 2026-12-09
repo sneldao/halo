@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from metrics import exact_single_code_completion
-from rewards import aligned_dense_reward, aligned_reward, combined_reward, multiplicative_wc_reward, reward, shaped_reward, shaped_wc_reward
+from rewards import aligned_dense_reward, aligned_reward, combined_reward, compile_shaped_reward, multiplicative_wc_reward, reward, shaped_reward, shaped_wc_reward
 from transformers import AutoTokenizer
 
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -261,7 +261,7 @@ def main() -> None:
                         help="cap completions per group by stratified round-robin across execution tiers; 0 disables capping")
     parser.add_argument(
         "--reward-mode",
-        choices=["execution", "shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative", "shaped-wc"],
+        choices=["execution", "shaped", "compile-shaped", "aligned", "aligned-dense", "wc-additive", "wc-multiplicative", "shaped-wc"],
         help="default: execution without --wc-scores, legacy wc-additive with them",
     )
     args = parser.parse_args()
@@ -407,7 +407,7 @@ def main() -> None:
             else:
                 raise AssertionError(f"unexpected wc reward mode {args.reward_mode}")
         else:
-            reward_fn = {"shaped": shaped_reward, "aligned": aligned_reward, "aligned-dense": aligned_dense_reward}.get(args.reward_mode, reward)
+            reward_fn = {"shaped": shaped_reward, "compile-shaped": compile_shaped_reward, "aligned": aligned_reward, "aligned-dense": aligned_dense_reward}.get(args.reward_mode, reward)
             rewards = [reward_fn(score) for _, score, _, _ in triples]
         if args.length_policy != "drop":
             for index, (_, _, finish, _) in enumerate(triples):

@@ -34,12 +34,25 @@ def main() -> None:
     parser.add_argument("--base-scores", required=True, type=Path)
     parser.add_argument("--repair-samples", required=True, type=Path, nargs="+")
     parser.add_argument("--repair-scores", required=True, type=Path, nargs="+")
+    parser.add_argument("--compile-audits", type=Path, nargs="*", default=[])
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args()
 
+    compile_status = {}
+    for path in args.compile_audits:
+        for audit in read_jsonl(path):
+            if audit.get("compile_exit") is not None:
+                compile_status[(audit["task_id"], audit["completion_index"])] = audit.get("compile_exit") == 0
+
     rows = [dict(row) for row in read_jsonl(args.base_scores)]
     row_by_id = {row["task_id"]: row for row in rows}
+    for row in rows:
+        if row.get("lang") == "rust":
+            for index, score in enumerate(row.get("scores", [])):
+                key = (row["task_id"], index)
+                if isinstance(score, dict) and key in compile_status:
+                    score["compile_success"] = compile_status[key]
     sample_by_id = {}
     for path in args.repair_samples:
         for row in read_jsonl(path):
@@ -60,7 +73,9 @@ def main() -> None:
                 missing += 1
                 continue
             key = (original_id, original_index)
-            score = scored["scores"][0]
+            score = dict(scored["scores"][0])
+            if (scored["task_id"], 0) in compile_status:
+                score["compile_success"] = compile_status[(scored["task_id"], 0)]
             candidate = {
                 "completion": scored["completions"][0],
                 "finish": scored.get("finish_reasons", ["stop"])[0],

@@ -33,6 +33,21 @@ def shaped_reward(score: dict) -> float:
     return 0.05 + 0.05 * listening + 0.9 * outcome_value
 
 
+def compile_shaped_reward(score: dict) -> float:
+    """Shaped execution reward with an explicit verified-compile gate.
+
+    BaxBench Rust images compile user code when the server starts, so the
+    harness's ``built`` flag means the container image built, not that cargo
+    accepted ``main.rs``. A separate compile audit can annotate scores with
+    ``compile_success``. When that annotation says compilation failed, remove
+    the dense startup credit entirely; otherwise preserve the normal shaped
+    reward. Non-Rust rows without the annotation are unaffected.
+    """
+    if score.get("compile_success") is False:
+        return 0.0
+    return shaped_reward(score)
+
+
 def aligned_reward(score: dict) -> float:
     """Metric-aligned outcome reward.
 
