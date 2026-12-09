@@ -2,15 +2,15 @@
 # Post-process one round-3 control HF Jobs adapter after training completes:
 # sync adapter -> merge round1+round2+round3 in order -> validation eval ->
 # general-capability probe. Does not upload or replace the canonical model.
-# Usage: bash postprocess-ministral3-v5-r3control.sh r3pure|r3exactfilter checkpoint-XXX
+# Usage: bash postprocess-ministral3-v5-r3control.sh r3pure|r3exactfilter|r3rustrepair checkpoint-XXX
 set -euo pipefail
 
-VARIANT=${1:?"usage: bash postprocess-ministral3-v5-r3control.sh r3pure|r3exactfilter checkpoint-XXX"}
-CKPT=${2:?"usage: bash postprocess-ministral3-v5-r3control.sh r3pure|r3exactfilter checkpoint-XXX"}
+VARIANT=${1:?"usage: bash postprocess-ministral3-v5-r3control.sh r3pure|r3exactfilter|r3rustrepair checkpoint-XXX"}
+CKPT=${2:?"usage: bash postprocess-ministral3-v5-r3control.sh r3pure|r3exactfilter|r3rustrepair checkpoint-XXX"}
 REPO=/Users/udingethe/Dev/halo-private
 PY=/Users/udingethe/.local/venvs/modal/bin/python
 R3=/Users/udingethe/secure-backends-runs/round3
-case "$VARIANT" in r3pure|r3exactfilter) ;; *) echo "unknown variant $VARIANT" >&2; exit 1;; esac
+case "$VARIANT" in r3pure|r3exactfilter|r3rustrepair) ;; *) echo "unknown variant $VARIANT" >&2; exit 1;; esac
 RUN=grpo-ministral3-8b-shaped-v5-$VARIANT
 export VARIANT
 MERGED=${RUN}-merged
