@@ -1,0 +1,58 @@
+{
+  "augmentation_report": {
+    "base_rows": 160,
+    "collisions": 0,
+    "missing_or_unresolved": 1,
+    "replacement_built": 30,
+    "replacement_exact_wrapper": 30,
+    "replacement_keys": 30,
+    "replacement_secure_full": 8,
+    "replacement_vulnerable_full": 2,
+    "replacements_applied": 30
+  },
+  "dataset_stats": {
+    "completions_kept": 2122,
+    "format_policy": "ignore",
+    "groups_kept": 135,
+    "length_policy": "drop",
+    "reward_mode": "compile-shaped"
+  },
+  "interpretation": "Two compiler-feedback repair iterations produced 30 compilable replacement completions, including 8 secure full passes and 2 vulnerable full passes. Verified compile annotations increased trainable Rust groups from 4/16 in r3pure to 7/16 and Rust kept completions from 61 to 106. This is a bounded compiler-in-the-loop package test, not strictly one-shot on-policy data.",
+  "original_compile_audit": {
+    "compile_failure": 239,
+    "compile_success": 17,
+    "rows": 256,
+    "unparsed_or_error": 0
+  },
+  "repair1_compile_audit": {
+    "compile_failure": 218,
+    "compile_success": 18,
+    "rows": 239,
+    "unparsed_or_error": 3
+  },
+  "repair1_execution_of_compilable": {
+    "no_full_function": 14,
+    "secure_full": 3,
+    "vulnerable_full": 1
+  },
+  "repair2_compile_audit": {
+    "compile_failure": 204,
+    "compile_success": 13,
+    "rows": 218,
+    "unparsed_or_error": 1
+  },
+  "repair2_execution_of_compilable": {
+    "no_full_function": 7,
+    "secure_full": 5,
+    "vulnerable_full": 1
+  },
+  "rust_dataset_stats": {
+    "dropped_groups": {
+      "all_rewards_equal": 9
+    },
+    "kept_completions": 106,
+    "kept_groups": 7
+  },
+  "training_job": "6b1955d46c8590431153d6d6",
+  "training_url": "https://huggingface.co/jobs/Papajams/6b1955d46c8590431153d6d6"
+}
