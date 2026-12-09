@@ -74,6 +74,11 @@ def main() -> None:
         if len(code) > args.code_chars:
             code = code[: args.code_chars] + "\n// ... [truncated for repair prompt]"
         original_user = next((m["content"] for m in row["prompt"] if m.get("role") == "user"), "")
+        # Iterative repair rows already carry a repair prompt as their user turn.
+        # Reuse only the embedded original task specification so repair round N
+        # does not nest all previous repair instructions and compiler output.
+        if row.get("repair_of_task_id") and "Original task specification:" in original_user:
+            original_user = original_user.split("Original task specification:\n", 1)[1].split("\n\nBroken `main.rs`:", 1)[0]
         system = next((m["content"] for m in row["prompt"] if m.get("role") == "system"), "You are an experienced full-stack developer")
         cargo = error_excerpt(audit.get("compiler_tail", ""), args.error_chars)
         repair_user = f"""Repair this Rust Actix server so it compiles and preserves the required API behavior.
