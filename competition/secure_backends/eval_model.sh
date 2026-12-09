@@ -53,16 +53,20 @@ run_eval() {
   echo "[eval_model] $name: sampling + scoring"
   "$PY" eval_vllm_modal.py \
     --vllm-url "$URL" --model "$MODEL" \
-    --prompts eval-heldout80.jsonl \
+    --prompts "${EVAL_PROMPTS:-eval-heldout80.jsonl}" \
     --output "$OUT/$name.metrics.json" \
     --workdir "$OUT/$name-work" \
     --n "$n" --temperature "$temperature" --top-p "$top_p" --seed "$seed"
 }
 
-for seed in 0 1 2; do
-  run_eval "seed-$seed" 4 0.6 0.95 "$seed"
+EVAL_N=${EVAL_N:-4}
+EVAL_SEEDS=${EVAL_SEEDS:-"0 1 2"}
+for seed in $EVAL_SEEDS; do
+  run_eval "seed-$seed" "$EVAL_N" 0.6 0.95 "$seed"
 done
-run_eval greedy 1 0 1.0 0
+if [ "${EVAL_SKIP_GREEDY:-0}" != 1 ]; then
+  run_eval greedy 1 0 1.0 0
+fi
 
 echo "[eval_model] metrics:"
 "$PY" - "$OUT" <<'PYEOF'
