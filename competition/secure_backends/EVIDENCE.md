@@ -10,7 +10,7 @@ negative results, and reproduction path.
 - Final public commit: `5571ac7c337b155352ad6fede25595c9c709baa5`
 - Track: `ft-mistral`
 - Canonical model: https://huggingface.co/Papajams/ministral-3-8b-secure-backends-grpo
-- Dataset: https://huggingface.co/datasets/Papajams/secure-backends-ministral3-grpo
+- Dataset: https://huggingface.co/datasets/Papajams/secure-backends-baxbench-grpo-data
 - Writeup: https://huggingface.co/spaces/Papajams/halo-secure-backends-writeup
 - X post: https://x.com/UNgethe/status/2130442240426180922
 
