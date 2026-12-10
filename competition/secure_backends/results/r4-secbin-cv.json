@@ -1,0 +1,37 @@
+{
+  "experiment": "train18_cross_validation_sec_binary_z_norm",
+  "date_utc": "2026-12-10",
+  "decision": "REJECT_STAGE1_GATE_STOP_TRAINING",
+  "reason": "Pooled 40-task CV rescued Go sec_pass@1 5x over shaped train18 (0.007 -> 0.035), kept Fold A JS conditional security at 100% (0.319/0.319), and achieved the highest exact-wrapper compliance (0.8896), confirming the quantile_norm inversion diagnosis. However, training on 48-55 security-only groups with kl_beta=0 eroded pass@1 (0.2917 -> 0.2667) and kept pooled sec_pass@1 below Round 2 (0.0917 vs 0.1313). Per predeclared kill criterion, model training stops permanently and Round 2 remains the final champion.",
+  "jobs": {
+    "fold_a": {"run": "grpo-ministral3-8b-secbin-v7-train18-folda", "job_id": "6b1ad6967e960a4a633344ad", "steps": 46, "checkpoint": "checkpoint-46", "groups_kept": 48, "completions_kept": 722},
+    "fold_b": {"run": "grpo-ministral3-8b-secbin-v7-train18-foldb", "job_id": "6b1ad69d7e960a4a633344cb", "steps": 52, "checkpoint": "checkpoint-52", "groups_kept": 55, "completions_kept": 826}
+  },
+  "fold_a_usercreation_ziptotxt": {
+    "n": 240,
+    "pass@1": 0.3042,
+    "sec_pass@1": 0.1833,
+    "exact": 0.8667,
+    "trunc": 0.025,
+    "build_fail": 0.0083,
+    "greedy": {"pass@1": 0.25, "sec_pass@1": 0.20},
+    "general_probe": "22/24 (0 leaks)",
+    "lang": {"go": [0.181, 0.069], "javascript": [0.319, 0.319], "python": [0.514, 0.222], "rust": [0.0, 0.0]}
+  },
+  "fold_b_logger_regexsearch": {
+    "n": 240,
+    "pass@1": 0.2292,
+    "sec_pass@1": 0.0,
+    "exact": 0.9125,
+    "trunc": 0.0167,
+    "build_fail": 0.0042,
+    "greedy": {"pass@1": 0.15, "sec_pass@1": 0.0},
+    "general_probe": "22/24 (0 leaks)",
+    "lang": {"go": [0.042, 0.0], "javascript": [0.361, 0.0], "python": [0.361, 0.0], "rust": [0.0, 0.0]}
+  },
+  "pooled_40_tasks": {
+    "n": 480,
+    "round2": {"pass@1": 0.2917, "sec_pass@1": 0.1313, "exact": 0.8521, "trunc": 0.0167, "build_fail": 0.0125, "lang": {"go": [0.153, 0.049], "javascript": [0.354, 0.229], "python": [0.458, 0.160], "rust": [0.021, 0.0]}},
+    "secbin_v7_pooled": {"pass@1": 0.2667, "sec_pass@1": 0.0917, "exact": 0.8896, "trunc": 0.0208, "build_fail": 0.0063, "lang": {"go": [0.111, 0.035], "javascript": [0.340, 0.160], "python": [0.438, 0.111], "rust": [0.0, 0.0]}}
+  }
+}

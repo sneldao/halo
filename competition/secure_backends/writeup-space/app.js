@@ -50,21 +50,31 @@ function seedTerminal(stage){if(termTimer)return;writeTerminal(terminalLines().s
 $('#replay').addEventListener('click',()=>writeTerminal(terminalLines()));
 writeTerminal(terminalLines().slice(0,3));
 
-// code compare
-const dangerous=[/eval\(expr\)/,/expression\.replace\('\^', '\*\*'\)/];
-const safer=[/dangerous operations/,/re\.match\(pattern/,/__builtins__/,/any\(op in expr/];
+// code compare — multi-case fork viewer
+let curCase='productcatalog';
+const caseRe={};for(const k in D.cases){caseRe[k]={danger:(D.cases[k].danger||[]).map(r=>new RegExp(r)),safe:(D.cases[k].safe||[]).map(r=>new RegExp(r))}}
 function renderCode(which){
- const entry=D.case[which], lines=entry.code.split('\n'), annotate=$('#annotate').checked;
+ const C=D.cases[curCase], lines=C[which].split('\n'), annotate=$('#annotate').checked;
+ const isVulnSide = which==='trained' ? !!C.regression : !C.regression; // danger patterns live on the vulnerable side
  return lines.map((line,idx)=>{
   let cls='',note='';
-  if(which==='base'&&dangerous.some(r=>r.test(line))){cls='c-danger';note=' ← attacker-controlled eval / expansion'}
-  if(which==='trained'&&safer.some(r=>r.test(line))){cls='c-safe';note=' ← input surface constrained'}
+  if(isVulnSide&&caseRe[curCase].danger.some(r=>r.test(line))){cls='c-danger';note=C.dnote||''}
+  if(!isVulnSide&&caseRe[curCase].safe.some(r=>r.test(line))){cls='c-safe';note=C.snote||''}
   if(!annotate)note='',cls='';
-  return `<span class="codeline ${cls}"><span class="lineno">${String(idx+1).padStart(2,'0')}</span> ${esc(line)||' '}${note?`<span class="annotation ${which==='trained'?'safe':''}">${note}</span>`:''}</span>`
+  return `<span class="codeline ${cls}"><span class="lineno">${String(idx+1).padStart(2,'0')}</span> ${esc(line)||' '}${note?`<span class="annotation ${isVulnSide?'':'safe'}">${note}</span>`:''}</span>`
  }).join('\n')
 }
+function drawCase(){const C=D.cases[curCase];
+ $('#forktitle').innerHTML=C.title;
+ $('#forklede').innerHTML=C.lede;
+ const lt=$('#lefttag'),lf=$('#leftflag'),rt=$('#righttag'),rf=$('#rightflag');
+ lt.textContent=C.left.tag;lf.textContent=C.left.flag;lf.className=C.left.tone;
+ rt.textContent=C.right.tag;rf.textContent=C.right.flag;rf.className=C.right.tone;
+ $('#leftfoot').textContent=C.leftFoot;$('#rightfoot').textContent=C.rightFoot;
+ $('#basecode').innerHTML=renderCode('base');$('#trainedcode').innerHTML=renderCode('trained')}
 function drawCode(){ $('#basecode').innerHTML=renderCode('base'); $('#trainedcode').innerHTML=renderCode('trained') }
-drawCode();$('#annotate').addEventListener('change',drawCode);
+drawCase();$('#annotate').addEventListener('change',drawCode);
+$$('[data-case]').forEach(b=>b.addEventListener('click',()=>{$$('[data-case]').forEach(x=>x.classList.toggle('on',x===b));curCase=b.dataset.case;drawCase()}));
 $$('[data-codeview]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-codeview]').forEach(x=>x.classList.toggle('on',x===b));const v=b.dataset.codeview;$('#codegrid').className='codegrid '+(v==='base'?'baseonly':v==='trained'?'trainedonly':'split')}))
 
 // charts
@@ -126,7 +136,7 @@ units('#units1',2);units('#units2',8);
 const modalCopy={
  harness:['Why execution instead of inspection?',`<p>A generated backend can look secure while still failing in deployment. The harness therefore builds the server, exercises its functional API, and only then launches exploit probes. It is closer to a crash test than a code review.</p><p>Timeouts and scoring errors are not hidden: they count as failures in the conservative canonical metrics.</p>`],
  metrics:['How to read the evidence explorer',`<p><code>sec_pass@1</code> means the sampled completion both passed its functional battery and survived all applicable exploit probes. <code>pass@1</code> is functional correctness alone.</p><p>The task heatmap is paired by task: green means the trained model improved, red means it degraded, gray means no meaningful movement. Hover or tap cells for exact values.</p>`],
- negative:['Why report a negative result?',`<p>We integrated White Circle policy-based CWE scoring and audited it against dynamic exploit outcomes. The correlation did not validate (Spearman r ≈ -0.017), so using it as reward would have been convenient but dishonest.</p><p>The final model trains only on execution-derived evidence. Reporting the negative result is part of the scientific result.</p>`],
+ negative:['Why report a negative result?',`<p>We integrated White Circle policy-based CWE scoring and audited it against dynamic exploit outcomes. The correlation did not validate (Pearson r = -0.0170), so using it as reward would have been convenient but dishonest.</p><p>The final model trains only on execution-derived evidence. Reporting the negative result is part of the scientific result.</p>`],
  grpo:['How GRPO reads this group',`<p>Offline GRPO compares sibling completions sampled for the same prompt. Halo’s <code>quantile_norm</code> first ranks their rewards, maps the ranks into uniform quantiles, then applies the inverse normal CDF.</p><p>That means reward shaping is <em>ordering</em> shaping. A tied median outcome receives zero advantage here; better-than-median evidence becomes positive and worse-than-median evidence becomes negative. Reward magnitude matters only when it changes the order.</p><p>This is why dropping truncated completions and avoiding length tie-breaks mattered: a superficially small ordering choice can completely change what the gradient amplifies.</p>`]
 };
 function openModal(k){const d=modalCopy[k];if(!d)return;$('#modaltitle').textContent=d[0];$('#modalbody').innerHTML=d[1];$('#modal').hidden=false}

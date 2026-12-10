@@ -101,12 +101,23 @@ Rejected round-3 candidates, same validation protocol:
 | r3pure | 0.2792 | 0.1000 | rejected |
 | r3exactfilter | 0.2833 | 0.0979 | rejected |
 | r3rustrepair | 0.2667 | 0.1083 | rejected |
+| train18-v6 (18-sc. CV, shaped + quantile_norm) | 0.3125 | 0.1042 | rejected (`pass` up, `sec` & Go down; `quantile_norm` vulnerable-majority inversion) |
+| secbin-v7 (18-sc. CV, sec-binary + z_norm) | 0.2667 | 0.0917 | rejected (rescued Go `sec` 5x, but `pass` eroded; training stopped per kill gate) |
 
 Artifacts:
 
 - `competition/secure_backends/results/r3/validation-round2-vs-round3.json`
 - `competition/secure_backends/results/r3/round3-bottomfmt-validation-seed0.json`
 - `competition/secure_backends/results/r3/rust-repair-pilot.json`
+- `competition/secure_backends/results/r4-train18-cv.json`
+- `competition/secure_backends/results/r4-secbin-cv.json`
+- `competition/secure_backends/results/r4-sec-binary-predeclaration.md`
+
+Halo version decision (2026-12-10): per official Halo 1.3.1 release guidance for
+close-to-finish submissions, this submission deliberately remains on Halo 1.3.0
+(`base_commit: 37fee13fca39a47b7ee4d3b357ec468f66b514ff`, container image
+`public.ecr.aws/whitecircle/halo:hopper-1.3.0`). No upstream merge or base_commit
+change was performed.
 
 The adoption gates are written in `competition/secure_backends/ENDGAME.md`.
 No candidate was adopted on training loss, validation noise, or a favorable
