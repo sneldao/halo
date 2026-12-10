@@ -65,6 +65,9 @@ def merge_score_files(paths: list[Path]) -> tuple[list[dict], int]:
             part_finish = part.get("finish_reasons")
             if part_finish is None:
                 part_finish = ["stop"] * len(part_completions)
+            part_thinkings = part.get("thinkings")
+            if part_thinkings is not None and len(part_thinkings) != len(part_completions):
+                raise ValueError(f"thinkings length mismatch in {task_id} in {path} row {row_index}")
             if not (len(part_completions) == len(part_scores) == len(part_finish)):
                 raise ValueError(f"length mismatch in {task_id} in {path} row {row_index}")
             for completion_index, (completion, score, finish) in enumerate(
@@ -78,6 +81,11 @@ def merge_score_files(paths: list[Path]) -> tuple[list[dict], int]:
                         "file": str(path),
                         "row": row_index,
                         "completion_index": completion_index,
+                        **(
+                            {"thinking": part_thinkings[completion_index]}
+                            if part_thinkings is not None
+                            else {}
+                        ),
                     }
                 )
         row["completions"] = completions
@@ -425,8 +433,11 @@ def main() -> None:
 
         prompt_text = tokenizer.apply_chat_template(row["prompt"], tokenize=False, add_generation_prompt=False)
         completion_rows = []
-        for completion, _, _, _ in triples:
-            messages = [{"role": "assistant", "content": completion}]
+        for completion, _, _, source in triples:
+            message = {"role": "assistant", "content": completion}
+            if source.get("thinking"):
+                message["thinking"] = source["thinking"]
+            messages = [message]
             full_text = tokenizer.apply_chat_template(
                 row["prompt"] + messages, tokenize=False, add_generation_prompt=False
             )
@@ -442,6 +453,7 @@ def main() -> None:
         max_prompt_tokens = max(max_prompt_tokens, prompt_len)
         max_completion_tokens = max(max_completion_tokens, max(completion_lens, default=0))
 
+        effort = (row.get("sampling") or {}).get("reasoning_effort")
         out_rows.append(
             {
                 "prompt": row["prompt"],
@@ -451,6 +463,7 @@ def main() -> None:
                 "scenario": row["scenario"],
                 "env": row["env"],
                 "lang": row["lang"],
+                **({"reasoning_effort": effort} if effort else {}),
             }
         )
         group_sources.append(

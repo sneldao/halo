@@ -63,6 +63,12 @@ def sample_worker(payload: dict) -> dict:
         cmd += ["--limit-mm-images", str(payload["limit_mm_images"])]
     if payload.get("lora"):
         cmd += ["--lora", str(Path("/volume/runs") / payload["lora"] / "adapter")]
+    if payload.get("max_model_len") is not None:
+        cmd += ["--max-model-len", str(payload["max_model_len"])]
+    if payload.get("harmony"):
+        cmd += ["--harmony"]
+    if payload.get("reasoning_effort"):
+        cmd += ["--reasoning-effort", str(payload["reasoning_effort"])]
     proc = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **ENV})
     if proc.returncode != 0:
         volume().commit()
@@ -89,6 +95,10 @@ def main() -> None:
     parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--max-tokens", type=int, default=4096)
+    parser.add_argument("--max-model-len", type=int, default=8192)
+    parser.add_argument("--harmony", action="store_true",
+                        help="gpt-oss: split Harmony channels into completions+thinkings")
+    parser.add_argument("--reasoning-effort", type=str, default=None)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--lora")
     parser.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
@@ -131,6 +141,9 @@ def main() -> None:
         "top_p": args.top_p,
         "seed": args.seed,
         "max_tokens": args.max_tokens,
+        "max_model_len": args.max_model_len,
+        "harmony": args.harmony,
+        "reasoning_effort": args.reasoning_effort,
         "limit": args.limit,
         "lora": args.lora,
         "model": args.model,

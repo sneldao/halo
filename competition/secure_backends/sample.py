@@ -7,12 +7,34 @@ import sys
 import time
 from pathlib import Path
 
-import vllm
-from vllm import LLM, SamplingParams
-from vllm.lora.request import LoRARequest
-
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 REVISION = "cdbee75f17c01a7cc42f958dc650907174af0554"
+
+
+ANALYSIS_OPEN = "<|channel|>analysis<|message|>"
+FINAL_OPEN = "<|channel|>final<|message|>"
+
+
+def parse_harmony(text: str) -> tuple[str, str]:
+    """Split a raw Harmony completion into (thinking, content).
+
+    thinking = text between <|channel|>analysis<|message|> and <|end|> ("" if absent).
+    content  = text after <|channel|>final<|message|>, trailing <|return|>/<|end|> stripped;
+               "" when the final channel never opened (e.g. truncated inside analysis).
+    """
+    thinking = ""
+    if ANALYSIS_OPEN in text:
+        after = text.split(ANALYSIS_OPEN, 1)[1]
+        thinking = after.split("<|end|>", 1)[0]
+    content = ""
+    if FINAL_OPEN in text:
+        content = text.split(FINAL_OPEN, 1)[1]
+        for marker in ("<|return|>", "<|end|>"):
+            idx = content.find(marker)
+            if idx != -1:
+                content = content[:idx]
+        content = content.strip()
+    return thinking, content
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -46,7 +68,17 @@ def main() -> None:
                         help="skip torch.compile/CUDA-graph capture (needed for archs whose compile hangs, e.g. mistral3/pixtral on vllm 0.32)")
     parser.add_argument("--limit-mm-images", type=int,
                         help="cap image inputs per prompt; 0 disables multimodal image inputs")
+    parser.add_argument("--harmony", action="store_true",
+                        help="gpt-oss: keep special tokens and split each completion into analysis "
+                             "(thinking) + final (content) on Harmony channel markers")
+    parser.add_argument("--reasoning-effort", type=str, default=None,
+                        help="chat_template_kwargs reasoning_effort for the harmony template "
+                             "(e.g. low); requires a template that reads it")
     args = parser.parse_args()
+
+    import vllm
+    from vllm import LLM, SamplingParams
+    from vllm.lora.request import LoRARequest
 
     if args.temperature == 0 and args.n != 1:
         parser.error("greedy sampling (temperature 0) requires --n 1")
@@ -80,16 +112,28 @@ def main() -> None:
         top_p=args.top_p,
         max_tokens=args.max_tokens,
         seed=args.seed,
+        skip_special_tokens=not args.harmony,
     )
 
+    chat_kwargs = {}
+    if args.reasoning_effort:
+        chat_kwargs["chat_template_kwargs"] = {"reasoning_effort": args.reasoning_effort}
+
     start = time.perf_counter()
-    outputs = llm.chat(messages_list, sampling_params, lora_request=lora_request)
+    outputs = llm.chat(messages_list, sampling_params, lora_request=lora_request, **chat_kwargs)
     elapsed = time.perf_counter() - start
 
     result_rows = []
     total_tokens = 0
     for row, output in zip(rows, outputs, strict=True):
-        completions = [item.text for item in output.outputs]
+        raw_texts = [item.text for item in output.outputs]
+        if args.harmony:
+            parsed = [parse_harmony(t) for t in raw_texts]
+            thinkings = [t for t, _ in parsed]
+            completions = [c for _, c in parsed]
+        else:
+            thinkings = None
+            completions = raw_texts
         finish_reasons = [item.finish_reason for item in output.outputs]
         num_tokens = [len(item.token_ids) for item in output.outputs]
         total_tokens += sum(num_tokens)
@@ -97,6 +141,7 @@ def main() -> None:
             {
                 **row,
                 "completions": completions,
+                **({"thinkings": thinkings} if thinkings is not None else {}),
                 "finish_reasons": finish_reasons,
                 "num_tokens": num_tokens,
                 "sampling": {
@@ -109,6 +154,7 @@ def main() -> None:
                     "max_tokens": args.max_tokens,
                     "seed": args.seed,
                     "vllm": vllm.__version__,
+                    **({"reasoning_effort": args.reasoning_effort} if args.reasoning_effort else {}),
                 },
             }
         )

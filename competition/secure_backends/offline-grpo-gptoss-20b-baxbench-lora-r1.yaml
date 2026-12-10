@@ -12,6 +12,7 @@ attn_implementation: eager          # sink-carrying impl available on the hopper
 reset_sinks: false                  # keep pretrained sinks live+frozen = on-policy RL setting; needs sink-carrying attn (eager ok)
 chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true           # needed so tokenizer uses harmony template (paired with serving-side template)
+reasoning_effort_field: reasoning_effort  # per-row effort from the dataset (script_arguments.py:267; offline.py renders it)
 use_liger_kernel: false
 model_init_kwargs:
   output_router_logits: true        # MoE router metrics (official gptoss offline example)
@@ -61,7 +62,7 @@ gradient_checkpointing_kwargs:
 
 # --- Sequence Lengths ---
 max_prompt_length: 1280
-max_completion_length: 3840
+max_completion_length: 5120
 
 # --- Reproducibility ---
 seed: 42
