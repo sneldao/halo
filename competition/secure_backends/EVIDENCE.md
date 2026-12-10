@@ -125,7 +125,7 @@ single greedy draw.
 
 ## Negative results that are part of the evidence
 
-1. White Circle static/policy CWE scoring did not correlate with dynamic exploit outcomes on audited completions (Spearman r ≈ `-0.017`) and did not help a controlled reward ablation.
+1. White Circle static/policy CWE scoring did not correlate with dynamic exploit outcomes on audited completions (Pearson r = `-0.0170`) and did not help a controlled reward ablation.
 2. Weak format penalty training regressed validation and increased truncations.
 3. Strict format-bottom ordering regressed further, exposing sequence-level credit-assignment risk.
 4. Pure round-3 iterative offline GRPO regressed.

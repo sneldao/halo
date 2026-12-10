@@ -32,7 +32,7 @@ Nothing published by other participants. Tasks derive from the BaxBench benchmar
 
 ## Limits
 
-Per-language lift is uneven: python and javascript improve strongly, go modestly, rust stays near zero. Same-seed vLLM outputs are not bitwise reproducible (continuous-batching numerics) though metrics are stable across seeds. White-Circle policy scoring did not correlate with dynamic exploit outcomes in our audit (Spearman r=-0.017), so rewards rely on dynamic execution only. Eval covers BaxBench-style single-file backend generation, not arbitrary coding tasks. The eval requires Modal credentials (Modal is Halo's own sandbox backend).
+Per-language lift is uneven: python and javascript improve strongly, go modestly, rust regresses 3/96 -> 0/96, and RecommendationService regresses on CWE-79 (7 -> 1). Same-seed vLLM outputs are not bitwise reproducible (continuous-batching numerics) though metrics are stable across seeds. White-Circle policy scoring did not correlate with dynamic exploit outcomes in our audit (Pearson r=-0.0170), so rewards rely on dynamic execution only. Eval covers BaxBench-style single-file backend generation, not arbitrary coding tasks. The eval requires Modal credentials (Modal is Halo's own sandbox backend).
 
 ## Acknowledgment
 
