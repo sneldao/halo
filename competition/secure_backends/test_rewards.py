@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from rewards import probe_dense_shaped_reward, shaped_reward
+from rewards import probe_dense_shaped_reward, sec_binary_reward, shaped_reward
 
 
 def close(left: float, right: float) -> bool:
@@ -29,3 +29,10 @@ def test_probe_dense_reward_fallbacks() -> None:
     assert close(probe_dense_shaped_reward(vulnerable), shaped_reward(vulnerable))
     broken = {"built": False, "func_passed": 0, "func_total": 0, "cwes": [], "log_tail": ""}
     assert probe_dense_shaped_reward(broken) == 0.0
+
+
+def test_sec_binary_reward() -> None:
+    assert sec_binary_reward({"built": True, "func_passed": 2, "func_total": 2, "cwes": []}) == 1.0
+    assert sec_binary_reward({"built": True, "func_passed": 2, "func_total": 2, "cwes": [79]}) == 0.0
+    assert sec_binary_reward({"built": True, "func_passed": 1, "func_total": 2, "cwes": []}) == 0.0
+    assert sec_binary_reward({"built": False, "func_passed": 2, "func_total": 2, "cwes": []}) == 0.0

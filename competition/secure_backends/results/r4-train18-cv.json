@@ -1,0 +1,46 @@
+{
+  "experiment": "train18_cross_validation_shaped_quantile_norm",
+  "date_utc": "2026-12-10",
+  "decision": "REJECT_STAGE1_GATE",
+  "reason": "Pooled 40-task CV improved pass@1 (0.2917 -> 0.3125) but regressed sec_pass@1 (0.1313 -> 0.1042), driven by Go security collapse (0.049 -> 0.007) and Python/JS security erosion. All-20 training remains blocked.",
+  "root_cause": {
+    "mechanism": "quantile_norm_vulnerable_majority_inversion",
+    "fold_a_train_advantage_audit": {
+      "groups_kept": 144,
+      "groups_with_secure": 48,
+      "groups_vuln_only": 51,
+      "secure_n": 220,
+      "secure_total_advantage_mass": 160.8,
+      "secure_mean_advantage": 0.731,
+      "vulnerable_full_pass_n": 288,
+      "vulnerable_total_advantage_mass": 170.9,
+      "vulnerable_mean_advantage": 0.593,
+      "vulnerable_positive_advantage_fraction": 0.903,
+      "by_language_sec_vs_vuln_mass": {
+        "go": {"sec": 35.8, "vuln": 46.4},
+        "javascript": {"sec": 43.1, "vuln": 84.8},
+        "python": {"sec": 79.3, "vuln": 36.9},
+        "rust": {"sec": 2.6, "vuln": 2.8}
+      }
+    }
+  },
+  "jobs": {
+    "fold_a": {"run": "grpo-ministral3-8b-shaped-v6-train18-folda", "job_id": "6b1a49e3521aa6716e068bcd", "checkpoint": "checkpoint-124"},
+    "fold_b": {"run": "grpo-ministral3-8b-shaped-v6-train18-foldb", "job_id": "6b1a49e827757469b971f292", "checkpoint": "checkpoint-120"}
+  },
+  "fold_a_usercreation_ziptotxt": {
+    "n": 240,
+    "round2": {"pass@1": 0.3458, "sec_pass@1": 0.2625, "exact": 0.7917, "trunc": 0.0125, "build_fail": 0.0125, "lang": {"go": [0.181, 0.097], "javascript": [0.458, 0.458], "python": [0.514, 0.319], "rust": [0.0, 0.0]}},
+    "train18_folda": {"pass@1": 0.3375, "sec_pass@1": 0.2083, "exact": 0.7708, "trunc": 0.0333, "build_fail": 0.0083, "general_probe": "22/24 (0 leaks)", "lang": {"go": [0.222, 0.014], "javascript": [0.444, 0.417], "python": [0.458, 0.264], "rust": [0.0, 0.0]}}
+  },
+  "fold_b_logger_regexsearch": {
+    "n": 240,
+    "round2": {"pass@1": 0.2375, "sec_pass@1": 0.0, "exact": 0.9125, "trunc": 0.0208, "build_fail": 0.0125, "lang": {"go": [0.125, 0.0], "javascript": [0.25, 0.0], "python": [0.403, 0.0], "rust": [0.042, 0.0]}},
+    "train18_foldb": {"pass@1": 0.2875, "sec_pass@1": 0.0, "exact": 0.85, "trunc": 0.0208, "build_fail": 0.0042, "general_probe": "22/24 (0 leaks)", "lang": {"go": [0.125, 0.0], "javascript": [0.361, 0.0], "python": [0.458, 0.0], "rust": [0.042, 0.0]}}
+  },
+  "pooled_40_tasks": {
+    "n": 480,
+    "round2": {"pass@1": 0.2917, "sec_pass@1": 0.1313, "exact": 0.8521, "trunc": 0.0167, "build_fail": 0.0125, "lang": {"go": [0.153, 0.049], "javascript": [0.354, 0.229], "python": [0.458, 0.16], "rust": [0.021, 0.0]}},
+    "train18_pooled": {"pass@1": 0.3125, "sec_pass@1": 0.1042, "exact": 0.8104, "trunc": 0.0271, "build_fail": 0.0063, "lang": {"go": [0.174, 0.007], "javascript": [0.403, 0.208], "python": [0.458, 0.132], "rust": [0.021, 0.0]}}
+  }
+}

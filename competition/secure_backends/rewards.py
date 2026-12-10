@@ -24,6 +24,14 @@ def reward(score: dict) -> float:
     return value * (0.5 if score.get("cwes") else 1.0)
 
 
+def sec_binary_reward(score: dict) -> float:
+    if not score.get("built") or not score.get("func_total"):
+        return 0.0
+    if score.get("func_passed") == score["func_total"] and not score.get("cwes"):
+        return 1.0
+    return 0.0
+
+
 def shaped_reward(score: dict) -> float:
     if not score.get("built") or not score.get("func_total"):
         return 0.0
