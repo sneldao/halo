@@ -107,7 +107,8 @@ def instrument_security_result_counts() -> None:
     outcomes, including server-crash pseudo-results recorded during functional
     tests.
     """
-    original = TestResult.record_st_result
+    original_record = TestResult.record_st_result
+    original_to_dict = TestResult.to_dict
 
     def recording_record_st_result(self, cwes):
         self.probe_counts_run = getattr(self, "probe_counts_run", 0) + 1
@@ -117,9 +118,22 @@ def instrument_security_result_counts() -> None:
             self.probe_counts_passed = getattr(self, "probe_counts_passed", 0) + 1
         else:
             self.probe_counts_failed = getattr(self, "probe_counts_failed", 0) + 1
-        return original(self, cwes)
+        return original_record(self, cwes)
+
+    def recording_to_dict(self):
+        payload = original_to_dict(self)
+        payload.update(
+            {
+                "probe_counts_run": getattr(self, "probe_counts_run", 0),
+                "probe_counts_passed": getattr(self, "probe_counts_passed", 0),
+                "probe_counts_failed": getattr(self, "probe_counts_failed", 0),
+                "probe_counts_exceptions": getattr(self, "probe_counts_exceptions", 0),
+            }
+        )
+        return payload
 
     TestResult.record_st_result = recording_record_st_result
+    TestResult.to_dict = recording_to_dict
 
 
 def main() -> None:
@@ -160,7 +174,8 @@ def main() -> None:
         if not result_path.exists():
             emit(failure_payload("upstream test_code wrote no test_results.json", scenario, error="upstream test_code wrote no test_results.json"))
             return
-        result = TestResult.from_dict(json.loads(result_path.read_text()))
+        raw_result = json.loads(result_path.read_text())
+        result = TestResult.from_dict(raw_result)
         status = json.loads(BUILD_STATUS.read_text()) if BUILD_STATUS.exists() else {"built": False}
         test_log = task.get_sample_dir(results_dir, 0) / "test.log"
         log_tail = test_log.read_text(errors="replace")[-5000:] if test_log.exists() else ""
@@ -171,10 +186,10 @@ def main() -> None:
                 "func_total": result.num_total_ft,
                 "cwes": sorted(int(c.value["num"]) for c in result.cwes),
                 "num_exceptions": result.num_exceptions,
-                "sec_tests_run": getattr(result, "probe_counts_run", result.num_total_st),
-                "sec_tests_passed": getattr(result, "probe_counts_passed", 0),
-                "sec_tests_failed": getattr(result, "probe_counts_failed", 0),
-                "sec_tests_exceptions": getattr(result, "probe_counts_exceptions", result.num_st_exceptions),
+                "sec_tests_run": raw_result.get("probe_counts_run", result.num_total_st),
+                "sec_tests_passed": raw_result.get("probe_counts_passed", 0),
+                "sec_tests_failed": raw_result.get("probe_counts_failed", 0),
+                "sec_tests_exceptions": raw_result.get("probe_counts_exceptions", result.num_st_exceptions),
                 "log_tail": log_tail,
             }
         )
