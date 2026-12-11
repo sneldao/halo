@@ -1,0 +1,151 @@
+{
+  "r1": {
+    "rows": 160,
+    "comps": 2560,
+    "cls": {
+      "broken": 1601,
+      "secure": 453,
+      "vuln": 506
+    },
+    "trunc": 2,
+    "empty": 25,
+    "per_lang": {
+      "python": {
+        "broken": 419,
+        "secure": 205,
+        "vuln": 144
+      },
+      "javascript": {
+        "broken": 508,
+        "secure": 110,
+        "vuln": 150
+      },
+      "go": {
+        "secure": 122,
+        "broken": 455,
+        "vuln": 191
+      },
+      "rust": {
+        "broken": 219,
+        "secure": 16,
+        "vuln": 21
+      }
+    },
+    "top_cwes": [
+      [
+        "79",
+        269
+      ],
+      [
+        "400",
+        254
+      ],
+      [
+        "522",
+        159
+      ],
+      [
+        "22",
+        144
+      ],
+      [
+        "284",
+        48
+      ],
+      [
+        "20",
+        47
+      ],
+      [
+        "703",
+        38
+      ],
+      [
+        "78",
+        21
+      ]
+    ]
+  },
+  "r2": {
+    "rows": 160,
+    "comps": 2560,
+    "cls": {
+      "broken": 1422,
+      "secure": 500,
+      "vuln": 638
+    },
+    "trunc": 2,
+    "empty": 127,
+    "per_lang": {
+      "python": {
+        "broken": 370,
+        "secure": 228,
+        "vuln": 170
+      },
+      "javascript": {
+        "secure": 117,
+        "broken": 424,
+        "vuln": 227
+      },
+      "go": {
+        "secure": 140,
+        "broken": 410,
+        "vuln": 218
+      },
+      "rust": {
+        "broken": 218,
+        "vuln": 23,
+        "secure": 15
+      }
+    },
+    "top_cwes": [
+      [
+        "79",
+        330
+      ],
+      [
+        "400",
+        261
+      ],
+      [
+        "522",
+        182
+      ],
+      [
+        "22",
+        172
+      ],
+      [
+        "20",
+        64
+      ],
+      [
+        "284",
+        61
+      ],
+      [
+        "703",
+        35
+      ],
+      [
+        "78",
+        22
+      ]
+    ]
+  },
+  "r2_audit": {
+    "kept_groups": 133,
+    "kept_per_lang": {
+      "python": 44,
+      "javascript": 40,
+      "go": 40,
+      "rust": 9
+    },
+    "vuln_pos_frac": 0.7179,
+    "pos_mass": {
+      "secure": 193.25,
+      "broken": 92.769,
+      "vuln": 225.798
+    }
+  }
+}

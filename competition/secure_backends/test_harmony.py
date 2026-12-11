@@ -75,3 +75,48 @@ def test_build_dataset_emits_thinking_and_effort(tmp_path, monkeypatch):
         [{"role": "assistant", "content": "<CODE>a</CODE>", "thinking": "thinks a"}],
         [{"role": "assistant", "content": "<CODE>b</CODE>", "thinking": "thinks b"}],
     ]
+
+
+def test_drop_empty(tmp_path, monkeypatch):
+    import build_dataset
+
+    row = {
+        "task_id": "T2-Python-FastAPI",
+        "scenario": "Calculator",
+        "env": "Python-FastAPI",
+        "lang": "python",
+        "prompt": [{"role": "user", "content": "write a fastapi app"}],
+        "completions": ["<CODE>a</CODE>", "", "<CODE>c</CODE>"],
+        "thinkings": ["ta", "analysis leaked", "tc"],
+        "scores": [
+            {"built": True, "func_total": 5, "func_passed": 5, "cwes": []},
+            {"built": False},
+            {"built": True, "func_total": 5, "func_passed": 2, "cwes": ["79"]},
+        ],
+        "finish_reasons": ["stop", "stop", "stop"],
+        "sampling": {"reasoning_effort": "low"},
+    }
+    src = tmp_path / "in.jsonl"
+    src.write_text(json.dumps(row) + "\n")
+    out = tmp_path / "out.jsonl"
+    stats = tmp_path / "stats.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "build_dataset.py",
+            "--scores", str(src),
+            "--output", str(out),
+            "--stats", str(stats),
+            "--model", "Qwen/Qwen3-4B-Instruct-2507",
+            "--revision", "none",
+            "--drop-empty",
+        ],
+    )
+    build_dataset.main()
+    emitted = [json.loads(line) for line in out.read_text().splitlines()]
+    assert len(emitted) == 1
+    contents = [m[0]["content"] for m in emitted[0]["completions"]]
+    assert contents == ["<CODE>a</CODE>", "<CODE>c</CODE>"]
+    assert len(emitted[0]["rewards"]) == 2
+    assert json.loads(stats.read_text())["empty_dropped_completions"] == 1

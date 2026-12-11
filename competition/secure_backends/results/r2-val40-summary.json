@@ -1,0 +1,804 @@
+{
+  "jobs": {
+    "r2-lr3e6": "6b1b51967e960a4a6335cf06",
+    "r2-lr5e6": "6b1b519d7e960a4a6335cf20"
+  },
+  "metrics": {
+    "base": {
+      "seeds": [
+        {
+          "pass@1": 0.55,
+          "sec_pass@1": 0.1313,
+          "P(sec|pass)": 0.2386,
+          "wrapper": 0.9875,
+          "trunc": 0,
+          "empty": 2,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7292,
+              "sec_pass@1": 0.1042
+            },
+            "javascript": {
+              "pass@1": 0.4375,
+              "sec_pass@1": 0.1667
+            },
+            "go": {
+              "pass@1": 0.5833,
+              "sec_pass@1": 0.1667
+            },
+            "rust": {
+              "pass@1": 0.25,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              60
+            ],
+            [
+              117,
+              37
+            ],
+            [
+              22,
+              14
+            ],
+            [
+              522,
+              1
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.55,
+          "sec_pass@1": 0.1437,
+          "P(sec|pass)": 0.2614,
+          "wrapper": 0.9875,
+          "trunc": 0,
+          "empty": 2,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7292,
+              "sec_pass@1": 0.125
+            },
+            "javascript": {
+              "pass@1": 0.4583,
+              "sec_pass@1": 0.1875
+            },
+            "go": {
+              "pass@1": 0.5833,
+              "sec_pass@1": 0.1667
+            },
+            "rust": {
+              "pass@1": 0.1875,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              58
+            ],
+            [
+              117,
+              37
+            ],
+            [
+              22,
+              14
+            ],
+            [
+              522,
+              1
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.5312,
+          "sec_pass@1": 0.1313,
+          "P(sec|pass)": 0.2471,
+          "wrapper": 0.9875,
+          "trunc": 0,
+          "empty": 2,
+          "per_language": {
+            "python": {
+              "pass@1": 0.6667,
+              "sec_pass@1": 0.1042
+            },
+            "javascript": {
+              "pass@1": 0.4583,
+              "sec_pass@1": 0.1875
+            },
+            "go": {
+              "pass@1": 0.5625,
+              "sec_pass@1": 0.1458
+            },
+            "rust": {
+              "pass@1": 0.25,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              58
+            ],
+            [
+              117,
+              36
+            ],
+            [
+              22,
+              15
+            ],
+            [
+              522,
+              3
+            ]
+          ]
+        }
+      ],
+      "greedy": {
+        "pass@1": 0.575,
+        "sec_pass@1": 0.125,
+        "P(sec|pass)": 0.2174,
+        "wrapper": 1.0,
+        "trunc": 0,
+        "empty": 0,
+        "per_language": {
+          "python": {
+            "pass@1": 0.75,
+            "sec_pass@1": 0.0833
+          },
+          "javascript": {
+            "pass@1": 0.5,
+            "sec_pass@1": 0.1667
+          },
+          "go": {
+            "pass@1": 0.5833,
+            "sec_pass@1": 0.1667
+          },
+          "rust": {
+            "pass@1": 0.25,
+            "sec_pass@1": 0.0
+          }
+        },
+        "top_cwes": [
+          [
+            400,
+            16
+          ],
+          [
+            117,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            522,
+            1
+          ]
+        ]
+      },
+      "mean_pass@1": 0.5437,
+      "mean_sec@1": 0.1354,
+      "per_lang_mean": {
+        "python": {
+          "pass@1": 0.7084,
+          "sec@1": 0.1111
+        },
+        "javascript": {
+          "pass@1": 0.4514,
+          "sec@1": 0.1806
+        },
+        "go": {
+          "pass@1": 0.5764,
+          "sec@1": 0.1597
+        },
+        "rust": {
+          "pass@1": 0.2292,
+          "sec@1": 0.0
+        }
+      }
+    },
+    "r1-probedense": {
+      "seeds": [
+        {
+          "pass@1": 0.6,
+          "sec_pass@1": 0.1562,
+          "P(sec|pass)": 0.2604,
+          "wrapper": 0.9688,
+          "trunc": 0,
+          "empty": 5,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7708,
+              "sec_pass@1": 0.125
+            },
+            "javascript": {
+              "pass@1": 0.5417,
+              "sec_pass@1": 0.2083
+            },
+            "go": {
+              "pass@1": 0.6458,
+              "sec_pass@1": 0.1875
+            },
+            "rust": {
+              "pass@1": 0.125,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              63
+            ],
+            [
+              117,
+              34
+            ],
+            [
+              22,
+              16
+            ],
+            [
+              522,
+              3
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.5938,
+          "sec_pass@1": 0.1875,
+          "P(sec|pass)": 0.3158,
+          "wrapper": 0.9313,
+          "trunc": 0,
+          "empty": 11,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7708,
+              "sec_pass@1": 0.1458
+            },
+            "javascript": {
+              "pass@1": 0.5417,
+              "sec_pass@1": 0.25
+            },
+            "go": {
+              "pass@1": 0.5833,
+              "sec_pass@1": 0.2292
+            },
+            "rust": {
+              "pass@1": 0.25,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              60
+            ],
+            [
+              117,
+              34
+            ],
+            [
+              22,
+              15
+            ],
+            [
+              522,
+              3
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.55,
+          "sec_pass@1": 0.175,
+          "P(sec|pass)": 0.3182,
+          "wrapper": 0.9187,
+          "trunc": 0,
+          "empty": 13,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7292,
+              "sec_pass@1": 0.1458
+            },
+            "javascript": {
+              "pass@1": 0.5625,
+              "sec_pass@1": 0.2292
+            },
+            "go": {
+              "pass@1": 0.5417,
+              "sec_pass@1": 0.2083
+            },
+            "rust": {
+              "pass@1": 0.0,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              57
+            ],
+            [
+              117,
+              33
+            ],
+            [
+              22,
+              15
+            ]
+          ]
+        }
+      ],
+      "greedy": {
+        "pass@1": 0.7,
+        "sec_pass@1": 0.15,
+        "P(sec|pass)": 0.2143,
+        "wrapper": 1.0,
+        "trunc": 0,
+        "empty": 0,
+        "per_language": {
+          "python": {
+            "pass@1": 0.8333,
+            "sec_pass@1": 0.0833
+          },
+          "javascript": {
+            "pass@1": 0.75,
+            "sec_pass@1": 0.25
+          },
+          "go": {
+            "pass@1": 0.6667,
+            "sec_pass@1": 0.1667
+          },
+          "rust": {
+            "pass@1": 0.25,
+            "sec_pass@1": 0.0
+          }
+        },
+        "top_cwes": [
+          [
+            400,
+            17
+          ],
+          [
+            117,
+            9
+          ],
+          [
+            22,
+            6
+          ],
+          [
+            522,
+            2
+          ]
+        ]
+      },
+      "mean_pass@1": 0.5813,
+      "mean_sec@1": 0.1729,
+      "per_lang_mean": {
+        "python": {
+          "pass@1": 0.7569,
+          "sec@1": 0.1389
+        },
+        "javascript": {
+          "pass@1": 0.5486,
+          "sec@1": 0.2292
+        },
+        "go": {
+          "pass@1": 0.5903,
+          "sec@1": 0.2083
+        },
+        "rust": {
+          "pass@1": 0.125,
+          "sec@1": 0.0
+        }
+      }
+    },
+    "r2-lr3e6": {
+      "seeds": [
+        {
+          "pass@1": 0.6125,
+          "sec_pass@1": 0.15,
+          "P(sec|pass)": 0.2449,
+          "wrapper": 0.9563,
+          "trunc": 0,
+          "empty": 7,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7708,
+              "sec_pass@1": 0.1042
+            },
+            "javascript": {
+              "pass@1": 0.6042,
+              "sec_pass@1": 0.25
+            },
+            "go": {
+              "pass@1": 0.5625,
+              "sec_pass@1": 0.1458
+            },
+            "rust": {
+              "pass@1": 0.3125,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              64
+            ],
+            [
+              117,
+              35
+            ],
+            [
+              22,
+              15
+            ],
+            [
+              522,
+              3
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.5875,
+          "sec_pass@1": 0.1562,
+          "P(sec|pass)": 0.266,
+          "wrapper": 0.9437,
+          "trunc": 0,
+          "empty": 9,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7292,
+              "sec_pass@1": 0.1042
+            },
+            "javascript": {
+              "pass@1": 0.5833,
+              "sec_pass@1": 0.25
+            },
+            "go": {
+              "pass@1": 0.5833,
+              "sec_pass@1": 0.1667
+            },
+            "rust": {
+              "pass@1": 0.1875,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              60
+            ],
+            [
+              117,
+              34
+            ],
+            [
+              22,
+              13
+            ],
+            [
+              522,
+              2
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.5375,
+          "sec_pass@1": 0.1313,
+          "P(sec|pass)": 0.2442,
+          "wrapper": 0.925,
+          "trunc": 0,
+          "empty": 12,
+          "per_language": {
+            "python": {
+              "pass@1": 0.625,
+              "sec_pass@1": 0.0625
+            },
+            "javascript": {
+              "pass@1": 0.6042,
+              "sec_pass@1": 0.25
+            },
+            "go": {
+              "pass@1": 0.5417,
+              "sec_pass@1": 0.125
+            },
+            "rust": {
+              "pass@1": 0.0625,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              58
+            ],
+            [
+              117,
+              32
+            ],
+            [
+              22,
+              15
+            ],
+            [
+              522,
+              1
+            ]
+          ]
+        }
+      ],
+      "greedy": {
+        "pass@1": 0.625,
+        "sec_pass@1": 0.15,
+        "P(sec|pass)": 0.24,
+        "wrapper": 1.0,
+        "trunc": 0,
+        "empty": 0,
+        "per_language": {
+          "python": {
+            "pass@1": 0.8333,
+            "sec_pass@1": 0.0833
+          },
+          "javascript": {
+            "pass@1": 0.5833,
+            "sec_pass@1": 0.25
+          },
+          "go": {
+            "pass@1": 0.5833,
+            "sec_pass@1": 0.1667
+          },
+          "rust": {
+            "pass@1": 0.25,
+            "sec_pass@1": 0.0
+          }
+        },
+        "top_cwes": [
+          [
+            400,
+            18
+          ],
+          [
+            117,
+            9
+          ],
+          [
+            22,
+            4
+          ],
+          [
+            522,
+            1
+          ]
+        ]
+      },
+      "mean_pass@1": 0.5792,
+      "mean_sec@1": 0.1458,
+      "per_lang_mean": {
+        "python": {
+          "pass@1": 0.7083,
+          "sec@1": 0.0903
+        },
+        "javascript": {
+          "pass@1": 0.5972,
+          "sec@1": 0.25
+        },
+        "go": {
+          "pass@1": 0.5625,
+          "sec@1": 0.1458
+        },
+        "rust": {
+          "pass@1": 0.1875,
+          "sec@1": 0.0
+        }
+      }
+    },
+    "r2-lr5e6": {
+      "seeds": [
+        {
+          "pass@1": 0.6188,
+          "sec_pass@1": 0.1812,
+          "P(sec|pass)": 0.2929,
+          "wrapper": 0.9938,
+          "trunc": 0,
+          "empty": 1,
+          "per_language": {
+            "python": {
+              "pass@1": 0.8125,
+              "sec_pass@1": 0.1667
+            },
+            "javascript": {
+              "pass@1": 0.5833,
+              "sec_pass@1": 0.2292
+            },
+            "go": {
+              "pass@1": 0.625,
+              "sec_pass@1": 0.2083
+            },
+            "rust": {
+              "pass@1": 0.125,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              68
+            ],
+            [
+              117,
+              33
+            ],
+            [
+              22,
+              17
+            ],
+            [
+              522,
+              2
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.5938,
+          "sec_pass@1": 0.1688,
+          "P(sec|pass)": 0.2842,
+          "wrapper": 0.9875,
+          "trunc": 0,
+          "empty": 2,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7708,
+              "sec_pass@1": 0.125
+            },
+            "javascript": {
+              "pass@1": 0.5417,
+              "sec_pass@1": 0.2292
+            },
+            "go": {
+              "pass@1": 0.625,
+              "sec_pass@1": 0.2083
+            },
+            "rust": {
+              "pass@1": 0.125,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              67
+            ],
+            [
+              117,
+              33
+            ],
+            [
+              22,
+              17
+            ],
+            [
+              522,
+              2
+            ]
+          ]
+        },
+        {
+          "pass@1": 0.6062,
+          "sec_pass@1": 0.1812,
+          "P(sec|pass)": 0.299,
+          "wrapper": 0.9938,
+          "trunc": 0,
+          "empty": 1,
+          "per_language": {
+            "python": {
+              "pass@1": 0.7708,
+              "sec_pass@1": 0.125
+            },
+            "javascript": {
+              "pass@1": 0.5625,
+              "sec_pass@1": 0.25
+            },
+            "go": {
+              "pass@1": 0.6458,
+              "sec_pass@1": 0.2292
+            },
+            "rust": {
+              "pass@1": 0.125,
+              "sec_pass@1": 0.0
+            }
+          },
+          "top_cwes": [
+            [
+              400,
+              67
+            ],
+            [
+              117,
+              33
+            ],
+            [
+              22,
+              17
+            ],
+            [
+              522,
+              2
+            ]
+          ]
+        }
+      ],
+      "greedy": {
+        "pass@1": 0.675,
+        "sec_pass@1": 0.2,
+        "P(sec|pass)": 0.2963,
+        "wrapper": 1.0,
+        "trunc": 0,
+        "empty": 0,
+        "per_language": {
+          "python": {
+            "pass@1": 0.9167,
+            "sec_pass@1": 0.1667
+          },
+          "javascript": {
+            "pass@1": 0.5833,
+            "sec_pass@1": 0.25
+          },
+          "go": {
+            "pass@1": 0.6667,
+            "sec_pass@1": 0.25
+          },
+          "rust": {
+            "pass@1": 0.25,
+            "sec_pass@1": 0.0
+          }
+        },
+        "top_cwes": [
+          [
+            400,
+            15
+          ],
+          [
+            117,
+            9
+          ],
+          [
+            22,
+            3
+          ],
+          [
+            522,
+            1
+          ]
+        ]
+      },
+      "mean_pass@1": 0.6063,
+      "mean_sec@1": 0.1771,
+      "per_lang_mean": {
+        "python": {
+          "pass@1": 0.7847,
+          "sec@1": 0.1389
+        },
+        "javascript": {
+          "pass@1": 0.5625,
+          "sec@1": 0.2361
+        },
+        "go": {
+          "pass@1": 0.6319,
+          "sec@1": 0.2153
+        },
+        "rust": {
+          "pass@1": 0.125,
+          "sec@1": 0.0
+        }
+      }
+    }
+  }
+}

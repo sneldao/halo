@@ -263,6 +263,8 @@ def main() -> None:
                         help="how to treat responses that are not exactly one <CODE>...</CODE> wrapper: penalty discounts reward, bottom ranks them below all exact responses, drop removes them")
     parser.add_argument("--format-penalty", type=float, default=0.01,
                         help="fractional reward discount for nonexact format when --format-policy=penalty")
+    parser.add_argument("--drop-empty", action="store_true",
+                        help="drop completions whose content is empty (Harmony outputs truncated before the final channel opened)")
     parser.add_argument("--dedup-completions", action="store_true",
                         help="drop duplicate completions inside each group by stripped text, keeping the first occurrence")
     parser.add_argument("--max-per-group", type=int, default=0,
@@ -340,6 +342,7 @@ def main() -> None:
     length_included_completions = 0
     length_finish_completions = 0
     deduped_completions = 0
+    empty_dropped_completions = 0
     format_exact_completions = 0
     format_nonexact_completions = 0
     format_nonexact_completions_dropped = 0
@@ -360,7 +363,11 @@ def main() -> None:
             if (finish != "length" or args.length_policy != "drop")
             and (args.format_policy != "drop" or exact_single_code_completion(completion))
             and (not args.drop_incomplete or (score is not None and not score.get("error")))
+            and (not args.drop_empty or completion.strip())
         ]
+        empty_dropped_completions += sum(
+            not completion.strip() for completion, finish in zip(completions, finish_reasons, strict=True)
+        ) - sum(not completion.strip() for completion, _, _, _ in triples) if args.drop_empty else 0
         format_nonexact_completions_dropped += sum(
             not exact_single_code_completion(completion)
             for completion, finish in zip(completions, finish_reasons, strict=True)
@@ -499,6 +506,7 @@ def main() -> None:
         "max_per_group": args.max_per_group,
         "deduped_completions": deduped_completions,
         "incomplete_scores_dropped": incomplete_scores if args.drop_incomplete else 0,
+        "empty_dropped_completions": empty_dropped_completions,
         "per_language": finish_dimension(by_lang),
         "per_scenario": finish_dimension(by_scenario),
         "reward_histogram": histogram(kept_rewards),
