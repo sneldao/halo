@@ -69,7 +69,10 @@ def sample_worker(payload: dict) -> dict:
         cmd += ["--harmony"]
     if payload.get("reasoning_effort"):
         cmd += ["--reasoning-effort", str(payload["reasoning_effort"])]
-    proc = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **ENV})
+    worker_env = dict(ENV)
+    if os.environ.get("HF_TOKEN"):
+        worker_env.pop("HF_HUB_DISABLE_IMPLICIT_TOKEN", None)
+    proc = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **worker_env})
     if proc.returncode != 0:
         volume().commit()
         raise RuntimeError(f"sample.py exited {proc.returncode}\nSTDOUT:\n{proc.stdout[-4000:]}\nSTDERR:\n{proc.stderr[-8000:]}")
@@ -122,6 +125,11 @@ def main() -> None:
         .pip_install("vllm==0.32.0")
         .add_local_file(str(sample_py), "/opt/secure_backends/sample.py", copy=True)
     )
+    secrets = []
+    env = dict(ENV)
+    if os.environ.get("HF_TOKEN"):
+        secrets.append(modal.Secret.from_dict({"HF_TOKEN": os.environ["HF_TOKEN"]}))
+        env.pop("HF_HUB_DISABLE_IMPLICIT_TOKEN", None)
     function = app.function(
         image=image,
         gpu=args.gpu,
@@ -129,7 +137,8 @@ def main() -> None:
         cpu=4,
         memory=32768,
         volumes={"/volume": volume()},
-        env=ENV,
+        env=env,
+        secrets=secrets,
         name="sample-vllm",
     )(sample_worker)
     output_name = f"{int(time.time())}-{uuid.uuid4().hex[:8]}.jsonl"

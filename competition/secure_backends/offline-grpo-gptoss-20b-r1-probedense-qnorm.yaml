@@ -1,0 +1,89 @@
+# Offline GRPO - gpt-oss-20b LoRA on execution-verified secure-backends data (round 1).
+# gpt-oss keys verified against Halo 1.3.1: scripts/training/grpo/offline.py,
+# halo/configs/grpo_offline.py, halo/configs/script_arguments.py,
+# halo/configs/parallelism_arguments.py, and the shipped recipes
+# examples/grpo/offline/gptoss/offline-grpo-gptoss-20b-gsm8k.yaml and
+# examples/grpo/environmental/gptoss/vllm/gptoss-20b-code-contests-lora-ep1.yaml.
+# Hopper (H200): the 1.3.1 hopper image carries no FA4, so eager attention.
+
+# --- Model ---
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: eager          # sink-carrying impl available on the hopper image (FA4 is Blackwell-only)
+reset_sinks: false                  # keep pretrained sinks live+frozen = on-policy RL setting; needs sink-carrying attn (eager ok)
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true           # needed so tokenizer uses harmony template (paired with serving-side template)
+reasoning_effort_field: reasoning_effort  # per-row effort from the dataset (script_arguments.py:267; offline.py renders it)
+use_liger_kernel: false
+model_init_kwargs:
+  output_router_logits: true        # MoE router metrics (official gptoss offline example)
+moe_balancing: none                 # GRPO rejects aux_loss; bias_update would diverge trainer<->vLLM routing
+fp32_router: true                   # official gptoss offline example
+
+# --- Parallelism (1x H200: pure data parallel, no EP) ---
+expert_parallel_size: 1
+
+# --- LoRA (r=64 all linears: attention + MoE experts; expert projs peel to grouped-LoRA) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_up_proj
+- down_proj
+merge_expert_lora_on_save: true     # fold expert LoRA into every save -> servable with no merge step (official ep1 recipe)
+
+# --- Dataset ---
+dataset: /outputs/gptoss-r1/r1-probedense.dataset.jsonl
+
+# --- Offline GRPO objective ---
+advantage_method: quantile_norm
+loss_type: dapo
+kl_beta: 0.0
+initial_min_log_prob: -0.5          # schedules to min_log_prob over training
+min_log_prob: -1.5                  # negative-advantage clip floor (proven stable in this pipeline)
+use_chunked_grpo_logprobs: true     # required for gpt-oss (~201k vocab) per official recipe
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 32
+num_train_epochs: 2
+learning_rate: 3.0e-6
+lr_scheduler_type: cosine
+warmup_steps: 5
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch_fused
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true               # a MoE runs reentrant GC (trainer force-promotes false) - official recipe
+
+# --- Sequence Lengths ---
+max_prompt_length: 1280
+max_completion_length: 5120
+
+# --- Reproducibility ---
+seed: 42
+data_seed: 42
+
+# --- Output ---
+output_dir: /tmp/ckpt
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+remove_unused_columns: false
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+enable_efficiency_metrics: true
+
+# --- Data loading ---
+train_sampling_strategy: random
+average_tokens_across_devices: true
+dataloader_num_workers: 0
+dataset_num_proc: 1

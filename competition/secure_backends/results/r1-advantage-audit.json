@@ -1,0 +1,370 @@
+{
+  "val40_base_3seed": {
+    "seeds": [
+      {
+        "seed": 0,
+        "rows": 40,
+        "completions": 160,
+        "pass@1": 0.55,
+        "sec_pass@1": 0.1313,
+        "P(sec|pass)": 0.2386,
+        "truncated": 0,
+        "empty": 2,
+        "per_language": {
+          "python": {
+            "n": 48,
+            "pass@1": 0.7292,
+            "sec_pass@1": 0.1042
+          },
+          "javascript": {
+            "n": 48,
+            "pass@1": 0.4375,
+            "sec_pass@1": 0.1667
+          },
+          "go": {
+            "n": 48,
+            "pass@1": 0.5833,
+            "sec_pass@1": 0.1667
+          },
+          "rust": {
+            "n": 16,
+            "pass@1": 0.25,
+            "sec_pass@1": 0.0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "rows": 40,
+        "completions": 160,
+        "pass@1": 0.55,
+        "sec_pass@1": 0.1437,
+        "P(sec|pass)": 0.2614,
+        "truncated": 0,
+        "empty": 2,
+        "per_language": {
+          "python": {
+            "n": 48,
+            "pass@1": 0.7292,
+            "sec_pass@1": 0.125
+          },
+          "javascript": {
+            "n": 48,
+            "pass@1": 0.4583,
+            "sec_pass@1": 0.1875
+          },
+          "go": {
+            "n": 48,
+            "pass@1": 0.5833,
+            "sec_pass@1": 0.1667
+          },
+          "rust": {
+            "n": 16,
+            "pass@1": 0.1875,
+            "sec_pass@1": 0.0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "rows": 40,
+        "completions": 160,
+        "pass@1": 0.5312,
+        "sec_pass@1": 0.1313,
+        "P(sec|pass)": 0.2471,
+        "truncated": 0,
+        "empty": 2,
+        "per_language": {
+          "python": {
+            "n": 48,
+            "pass@1": 0.6667,
+            "sec_pass@1": 0.1042
+          },
+          "javascript": {
+            "n": 48,
+            "pass@1": 0.4583,
+            "sec_pass@1": 0.1875
+          },
+          "go": {
+            "n": 48,
+            "pass@1": 0.5625,
+            "sec_pass@1": 0.1458
+          },
+          "rust": {
+            "n": 16,
+            "pass@1": 0.25,
+            "sec_pass@1": 0.0
+          }
+        }
+      }
+    ],
+    "mean_pass@1": 0.5437,
+    "mean_sec_pass@1": 0.1354
+  },
+  "train16_summary": {
+    "rows": 160,
+    "completions": 2560,
+    "score_missing": 0,
+    "score_errors": 0,
+    "secure_full_pass": 453,
+    "vulnerable_full_pass": 506,
+    "broken": 1601,
+    "truncated_length": 2,
+    "empty_content": 25,
+    "per_language": {
+      "python": {
+        "broken": 419,
+        "total": 768,
+        "secure_full": 205,
+        "vulnerable_full": 144
+      },
+      "javascript": {
+        "broken": 508,
+        "total": 768,
+        "secure_full": 110,
+        "vulnerable_full": 150
+      },
+      "go": {
+        "secure_full": 122,
+        "total": 768,
+        "broken": 455,
+        "vulnerable_full": 191
+      },
+      "rust": {
+        "broken": 219,
+        "total": 256,
+        "secure_full": 16,
+        "vulnerable_full": 21
+      }
+    },
+    "top_cwes": [
+      [
+        "79",
+        269
+      ],
+      [
+        "400",
+        254
+      ],
+      [
+        "522",
+        159
+      ],
+      [
+        "22",
+        144
+      ],
+      [
+        "284",
+        48
+      ],
+      [
+        "20",
+        47
+      ],
+      [
+        "703",
+        38
+      ],
+      [
+        "78",
+        21
+      ],
+      [
+        "863",
+        1
+      ]
+    ]
+  },
+  "advantage_mass_audit": {
+    "notes": "length-policy=drop; drops finish=length + missing/error scores; groups need >=2 triples and non-identical rewards; advantages replicate halo advantages.py (z_norm ddof=1 eps=1e-4, quantile_norm=(rank-0.5)/n -> norm.ppf), clip [-10,10], no best_completion_emphasis",
+    "combos": {
+      "shaped+quantile_norm": {
+        "kept_groups": 140,
+        "kept_completions": 2238,
+        "dropped_groups": {
+          "all_rewards_equal": 20
+        },
+        "kept_groups_per_language": {
+          "python": 47,
+          "javascript": 43,
+          "go": 40,
+          "rust": 10
+        },
+        "vulnerable_full_pass_total": 490,
+        "vulnerable_full_pass_A>0": 364,
+        "vulnerable_full_pass_frac_A>0": 0.7429,
+        "vulnerable_full_pass_frac_A>0_per_language": {
+          "python": 0.7014,
+          "javascript": 0.8507,
+          "go": 0.6963,
+          "rust": 0.7619
+        },
+        "positive_advantage_mass": {
+          "secure_full": 212.7551,
+          "broken": 147.5141,
+          "vulnerable_full": 224.5718
+        },
+        "positive_advantage_mass_per_language": {
+          "python": {
+            "secure_full": 93.8896,
+            "broken": 42.5263,
+            "vulnerable_full": 61.2855
+          },
+          "javascript": {
+            "secure_full": 47.8695,
+            "broken": 58.5245,
+            "vulnerable_full": 75.9992
+          },
+          "go": {
+            "secure_full": 53.4021,
+            "broken": 30.239,
+            "vulnerable_full": 75.4895
+          },
+          "rust": {
+            "secure_full": 17.5939,
+            "broken": 16.2244,
+            "vulnerable_full": 11.7976
+          }
+        }
+      },
+      "probe_dense+quantile_norm": {
+        "kept_groups": 140,
+        "kept_completions": 2238,
+        "dropped_groups": {
+          "all_rewards_equal": 20
+        },
+        "kept_groups_per_language": {
+          "python": 47,
+          "javascript": 43,
+          "go": 40,
+          "rust": 10
+        },
+        "vulnerable_full_pass_total": 490,
+        "vulnerable_full_pass_A>0": 344,
+        "vulnerable_full_pass_frac_A>0": 0.702,
+        "vulnerable_full_pass_frac_A>0_per_language": {
+          "python": 0.6319,
+          "javascript": 0.8358,
+          "go": 0.6649,
+          "rust": 0.6667
+        },
+        "positive_advantage_mass": {
+          "secure_full": 212.7551,
+          "broken": 147.5141,
+          "vulnerable_full": 236.5288
+        },
+        "positive_advantage_mass_per_language": {
+          "python": {
+            "secure_full": 93.8896,
+            "broken": 42.5263,
+            "vulnerable_full": 64.8155
+          },
+          "javascript": {
+            "secure_full": 47.8695,
+            "broken": 58.5245,
+            "vulnerable_full": 78.1666
+          },
+          "go": {
+            "secure_full": 53.4021,
+            "broken": 30.239,
+            "vulnerable_full": 80.9616
+          },
+          "rust": {
+            "secure_full": 17.5939,
+            "broken": 16.2244,
+            "vulnerable_full": 12.585
+          }
+        }
+      },
+      "probe_dense+z_norm": {
+        "kept_groups": 140,
+        "kept_completions": 2238,
+        "dropped_groups": {
+          "all_rewards_equal": 20
+        },
+        "kept_groups_per_language": {
+          "python": 47,
+          "javascript": 43,
+          "go": 40,
+          "rust": 10
+        },
+        "vulnerable_full_pass_total": 490,
+        "vulnerable_full_pass_A>0": 389,
+        "vulnerable_full_pass_frac_A>0": 0.7939,
+        "vulnerable_full_pass_frac_A>0_per_language": {
+          "python": 0.7153,
+          "javascript": 0.8806,
+          "go": 0.7696,
+          "rust": 1.0
+        },
+        "positive_advantage_mass": {
+          "secure_full": 312.2705,
+          "broken": 168.091,
+          "vulnerable_full": 357.9223
+        },
+        "positive_advantage_mass_per_language": {
+          "python": {
+            "secure_full": 139.2445,
+            "broken": 40.9481,
+            "vulnerable_full": 102.3474
+          },
+          "javascript": {
+            "secure_full": 66.3534,
+            "vulnerable_full": 118.5641,
+            "broken": 73.62
+          },
+          "go": {
+            "secure_full": 82.5001,
+            "broken": 40.0674,
+            "vulnerable_full": 116.0208
+          },
+          "rust": {
+            "secure_full": 24.1725,
+            "broken": 13.4555,
+            "vulnerable_full": 20.99
+          }
+        }
+      },
+      "sec_binary+z_norm": {
+        "kept_groups": 56,
+        "kept_completions": 896,
+        "dropped_groups": {
+          "all_rewards_equal": 104
+        },
+        "kept_groups_per_language": {
+          "python": 24,
+          "javascript": 12,
+          "go": 16,
+          "rust": 4
+        },
+        "vulnerable_full_pass_total": 129,
+        "vulnerable_full_pass_A>0": 0,
+        "vulnerable_full_pass_frac_A>0": 0.0,
+        "vulnerable_full_pass_frac_A>0_per_language": {
+          "python": 0.0,
+          "javascript": 0.0,
+          "go": 0.0,
+          "rust": 0.0
+        },
+        "positive_advantage_mass": {
+          "secure_full": 343.1569
+        },
+        "positive_advantage_mass_per_language": {
+          "python": {
+            "secure_full": 151.7091
+          },
+          "javascript": {
+            "secure_full": 74.4846
+          },
+          "go": {
+            "secure_full": 90.9293
+          },
+          "rust": {
+            "secure_full": 26.0339
+          }
+        }
+      }
+    }
+  }
+}
