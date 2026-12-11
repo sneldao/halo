@@ -8,6 +8,7 @@
 - Team lead: @sneldao
 - Branch of the public fork for the final submission: `ft-gpt-oss`
 - Writeup: https://huggingface.co/spaces/Papajams/halo-gpt-oss-secure-backends-writeup
+- X post: https://x.com/papajimjams/status/2131359887955222821
 
 ## What changed and why
 
