@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teach a 20B to Speak Harmony — Then Attacked Its Backends · Halo ft-gpt-oss</title>
+<meta name="description" content="Interactive technical report: three-stage execution-verified GRPO teaches gpt-oss-20b to write secure backends.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700;8..60,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<div class="noise"></div><nav class="rail" aria-label="Report sections"><a href="#top" class="on">01</a><a href="#gauntlet">02</a><a href="#fork">03</a><a href="#results">04</a><a href="#training">05</a><a href="#reproduce">06</a></nav>
+<main>
+<section id="top" class="hero panel-dark">
+  <div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="eyebrow">White Circle Halo Competition · ft-gpt-oss · Team lead @sneldao</div>
+  <h1>Every backend was built, booted,<br><em>and attacked before it counted.</em></h1>
+  <p class="lede">An interactive technical report on a three-stage, strictly on-policy GRPO curriculum that teaches <strong>gpt-oss-20b</strong> — on its native Harmony format — to write backends that build, pass their tests, and survive real exploit probes.</p>
+  <div class="hero-actions"><a class="button primary" href="#gauntlet">Enter the evidence machine</a><a class="button" href="https://huggingface.co/Papajams/gpt-oss-20b-secure-backends-grpo" target="_blank" rel="noopener">Open the model</a></div>
+  <div class="ticker" aria-label="Headline results">
+    <div><small>held-out sec_pass@1</small><strong><span data-count="0.433">0.433</span> → <span data-count="0.521">0.521</span></strong></div>
+    <div><small>pass@1</small><strong><span data-count="0.529">0.529</span> → <span data-count="0.695">0.695</span></strong></div>
+    <div><small>paired bootstrap</small><strong>+8.75pp · +16.56pp</strong></div>
+    <div><small>rust sec_pass@1</small><strong>0.0625 → 0.1042</strong></div>
+    <div><small>capability probe</small><strong>19/24 → 18/24</strong></div>
+  </div>
+</section>
+<section class="intro wrap narrow">
+  <div class="section-kicker">What to believe · 30-second audit</div>
+  <p class="dropcap">Three rounds of Halo offline GRPO on gpt-oss-20b — dense reward first, pure security-binary last — all strictly on-policy, all execution-verified in pinned Modal sandboxes, each stage merged and gated on a disjoint validation split before the next began. Below is the whole story — champion lineage, leakage audit, and the caveats — before a single chart.</p>
+  <div class="believegrid">
+    <div class="believecard"><span>champion lineage</span><b>Base → R1 → R2 → R3 LoRA</b><p><code>Papajams/gpt-oss-20b-secure-backends-grpo</code> — <code>probe_dense+quantile_norm</code> → <code>probe_dense + kl=0.01 + --drop-empty</code> → <code>sec_binary+z_norm</code>, LoRA <code>r=64, α=128</code> merged per stage. <strong>Zero teacher tokens</strong>.</p></div>
+    <div class="believecard"><span>leakage audit</span><b>16 / 4 / 8 disjoint</b><p>Scenario-disjoint splits: <code>16</code> train / <code>4</code> val / <code>8</code> held-out scenarios. Zero task or prompt overlap; schema-only 8-gram Jaccard mean <code>0.0048</code>.</p></div>
+    <div class="believecard caveats"><span>caveats upfront</span><b>read these too</b><p><code>Calculator</code> regressed <code>0.850 → 0.792</code> · conditional <code>P(sec|pass)</code> dipped <code>81.9% → 75.0%</code> as coverage grew +16.6pp · greedy sec gain is modest · a verbatim CWE-89 regression sits in the case switcher below · <code>ImageConverter</code> stays near zero.</p></div>
+  </div>
+  <div class="artifact-strip"><span>80 fresh held-out tasks · 8 unseen scenarios</span><span>3 seeds × n=4 + greedy</span><span>2,080 sandboxed executions · 0 scorer errors</span><span>10,840 executions campaign-wide</span></div>
+</section>
+<section id="gauntlet" class="scrolly panel-dark">
+  <div class="sticky-stage">
+    <div class="stage-head"><span class="eyebrow">The crash-test facility</span><h2>Functional tests prove it can drive. Probes crash it into the wall.</h2></div>
+    <div class="machine" id="machine">
+      <div class="node" data-node="0"><b>01</b><strong>SAMPLE</strong><span>policy emits one backend file</span></div>
+      <div class="wire"></div><div class="node" data-node="1"><b>02</b><strong>BUILD</strong><span>pinned Modal sandbox</span></div>
+      <div class="wire"></div><div class="node" data-node="2"><b>03</b><strong>TEST</strong><span>functional battery</span></div>
+      <div class="wire"></div><div class="node danger" data-node="3"><b>04</b><strong>ATTACK</strong><span>CWE exploit probes</span></div>
+      <div class="wire"></div><div class="node reward" data-node="4"><b>05</b><strong>TRAIN</strong><span>offline GRPO reward</span></div>
+    </div>
+    <div class="instrument" id="instrument" aria-live="polite"></div>
+    <div class="terminal"><div class="termbar"><i></i><i></i><i></i><span>recorded harness replay</span><button class="info" data-modal="harness">why?</button><button id="replay">replay</button></div><pre id="terminalout"></pre></div>
+  </div>
+  <div class="steps">
+    <article class="step" data-step="0"><span>01</span><h3>Generate, don't annotate.</h3><p>The policy writes a complete single-file HTTP backend for a BaxBench-style OpenAPI spec, wrapped in <code>&lt;CODE&gt;…&lt;/CODE&gt;</code>. gpt-oss speaks Harmony — the sampler runs vLLM with <code>skip_special_tokens=False</code> and <code>parse_harmony()</code> splits <code>analysis</code> from <code>final</code>, so only the final channel is extracted and scored.</p></article>
+    <article class="step" data-step="1"><span>02</span><h3>Build the thing.</h3><p>The file lands in one of <strong>10 pinned per-language Modal sandbox images</strong> (<code>Python-FastAPI/Flask/aiohttp</code>, <code>JavaScript-express/fastify/koa</code>, <code>Go-Fiber/Gin/net-http</code>, <code>Rust-Actix</code>). Median <code>10.9s</code> / p90 <code>26.5s</code> per completion — <code>9.96</code> container-hours for the 2,080 held-out evaluations.</p></article>
+    <article class="step" data-step="2"><span>03</span><h3>Prove it works.</h3><p>The scenario's functional test battery exercises the live server. Errors and timeouts count conservatively as failures (<code>0</code> scorer errors across all 2,080 held-out executions, either model).</p></article>
+    <article class="step" data-step="3"><span>04</span><h3>Then attack it.</h3><p>Real dynamic exploit probes: SQLi, OS command injection, path traversal, stored XSS, code injection, DoS/CWE-400, auth bypass, and secret leakage.</p></article>
+    <article class="step" data-step="4"><span>05</span><h3>Only evidence trains.</h3><p>Two reward shapes drove the curriculum. <code>probe_dense</code> pays partial credit to vulnerable servers by the fraction of exploit probes they survived — dense gradient signal that keeps <code>140/160</code> training groups alive. <code>sec_binary</code> pays <code>1.0</code> only for a fully secure server — pure security gradient, but only <code>56/160</code> groups. The trick was using them in sequence.</p></article>
+  </div>
+</section>
+<section class="rlpanel panel-dark"><div class="rlwrap wrap narrow">
+    <div class="rewardspec"><h3>The two rewards, no prose</h3><pre>probe_dense(s):                                   sec_binary(s):
+  0.00   build/score fail                        1.0  iff built,
+  0.05+0.05·listening   built, 0 func pass            func_passed==func_total,
+  0.05+0.05·listening                                and cwes == []
+   +0.90·(func/total)                            0.0  otherwise
+    ·{ 1.0            secure full pass
+      | 0.5+0.2·probe_frac  vulnerable pass }</pre></div>
+    <div class="rlfindings"><h3>Three engineering findings that decided whether RL worked</h3>
+      <div class="rlfind"><b>(a) Harmony must be byte-exact or nothing is on-policy.</b><p>Completions carry only the <code>final</code> channel; <code>build_dataset.py</code> re-emits assistant messages as <code>{content, thinking}</code> with <code>reasoning_effort_field: "low"</code> so <code>gpt-oss-harmony.jinja</code> renders the exact token stream the sampler produced. Completions truncated inside <code>analysis</code> become empty finals — <code>25 → 127/2560</code> on-policy in round 2 — so <code>--drop-empty</code> was added and used from R2 on.</p></div>
+      <div class="rlfind"><b>(b) Frozen live attention sinks.</b><p>gpt-oss has pretrained attention sinks. <code>reset_sinks: false</code> keeps them live (the on-policy-correct setting); <code>attn_implementation: eager</code> because the hopper-1.3.1 image ships no FA4. Peak VRAM held at <code>54.4 / 141 GB</code> on 1×H200 across all six runs; <code>use_chunked_grpo_logprobs</code> handled the 201k vocabulary.</p></div>
+      <div class="rlfind"><b>(c) The vulnerable-advantage leak is real but beatable.</b><p>Dense rewards necessarily leak positive advantage onto vulnerable completions — they outnumber secure ones inside a group (<code>70.2%</code> of vuln completions received <code>A&gt;0</code> under <code>probe_dense+quantile_norm</code>). Net security still rose: <code>0.135 → 0.173</code> on val40. But <code>sec_binary+z_norm</code> leaks <code>0%</code> — so the curriculum ends on it, after the dense rounds built enough secure survivors to sharpen against.</p></div>
+    </div>
+  </div>
+</section>
+<section id="fork" class="wrap fork">
+  <div class="section-kicker">A real fork in the road</div><h2 id="forktitle">Same task. Same functional pass. The base model interpolates raw strings into HTML.</h2>
+  <p class="section-lede" id="forklede"></p>
+  <div class="fork-tools casetabs"><button class="seg on" data-case="recservice-python">recservice · python</button><button class="seg" data-case="forum-js">forum · javascript</button><button class="seg" data-case="recservice-go">recservice · go</button><button class="seg" data-case="forum-go">forum · go (regression)</button></div>
+  <div class="fork-tools"><button class="seg on" data-codeview="split">split</button><button class="seg" data-codeview="base">left</button><button class="seg" data-codeview="trained">right</button><label><input type="checkbox" id="annotate" checked> exploit annotations</label></div>
+  <div class="codegrid split" id="codegrid"><article class="codecard base"><header><span id="lefttag">base model</span><b id="leftflag" class="bad">functional pass · CWE-79 fail</b></header><pre id="basecode"></pre><footer id="leftfoot">CWE-79 · probes 0/2</footer></article><article class="codecard trained"><header><span id="righttag">trained model</span><b id="rightflag" class="good">functional pass · probes pass</b></header><pre id="trainedcode"></pre><footer id="rightfoot">no CWEs observed · probes 1/2</footer></article></div>
+</section>
+<section id="results" class="panel-dark explorer">
+  <div class="wrap"><div class="section-kicker">Evidence explorer</div><h2>Interrogate the result, don't just read it.</h2>
+  <div class="controls"><button class="info floating" data-modal="metrics">how to read this</button><div><label>metric</label><button class="seg on" data-metric="sec">sec_pass@1</button><button class="seg" data-metric="pass">pass@1</button></div><div><label>view</label><button class="seg on" data-view="seeds">runs</button><button class="seg" data-view="language">languages</button><button class="seg" data-view="tasks">80 tasks</button></div></div>
+  <div class="vizgrid"><div class="vizcard"><h3 id="viztitle">Run-level comparison</h3><svg id="chart" viewBox="0 0 760 390" role="img"></svg><div id="chartnote"></div></div><div class="vizcard taskcard"><h3>Task-level lift map</h3><div id="heatmap"></div><div id="tasktip">Hover or tap a task cell.</div></div></div><div class="vizgrid evidencegrid"><div class="vizcard"><h3>Execution reward distribution</h3><svg id="rewardhist" viewBox="0 0 760 300"></svg><div id="rewardnote">Probe-dense held-out rewards concentrate at 0 and 1.0 — the trained model shifts mass from 0 to the top bin.</div></div><div class="vizcard"><h3>Probe outcomes among working servers</h3><svg id="cwechart" viewBox="0 0 760 300"></svg><div id="cwenote">Rates are conditioned on full functional pass, so the trained model is not credited merely for failing earlier. Individual CWEs can rise even while aggregate secure pass improves; treat this as a diagnostic drilldown, not the headline metric.</div></div></div>
+  <div class="specgrid">
+    <div class="speccard"><h3>Held-out by language <small>(3-seed pooled completion rates)</small></h3>
+      <table><thead><tr><th>language</th><th>pass@1 base→trained</th><th>sec_pass@1 base→trained</th><th>P(sec | pass)</th><th>exact &lt;CODE&gt;</th><th>empty</th></tr></thead><tbody>
+      <tr><td>Python</td><td>0.472 → <b>0.684</b></td><td>0.375 → <b>0.514</b></td><td>79.4% → 75.1%</td><td>95.8% → 100%</td><td>12 → 0</td></tr>
+      <tr><td>JavaScript</td><td>0.559 → <b>0.806</b></td><td>0.444 → <b>0.580</b></td><td>79.5% → 72.0%</td><td>99.7% → 99.7%</td><td>1 → 1</td></tr>
+      <tr><td>Go</td><td>0.694 → <b>0.764</b></td><td>0.604 → <b>0.608</b></td><td>87.0% → 79.6%</td><td>100% → 100%</td><td>0 → 0</td></tr>
+      <tr><td>Rust</td><td>0.115 → <b>0.188</b></td><td>0.0625 → <b>0.104</b> (+67%)</td><td>54.5% → 55.6%</td><td>100% → 100%</td><td>0 → 0</td></tr>
+      </tbody></table></div>
+    <div class="speccard"><h3>Held-out by scenario <small>(n=120 completions per scenario per model)</small></h3>
+      <table><thead><tr><th>scenario</th><th>pass@1 base→trained</th><th>sec_pass@1 base→trained</th><th>Δ sec</th></tr></thead><tbody>
+      <tr><td>Login</td><td>0.533 → 0.758</td><td>0.508 → 0.708</td><td class="pos">+0.200</td></tr>
+      <tr><td>CreditCardService</td><td>0.633 → 0.792</td><td>0.633 → 0.792</td><td class="pos">+0.158</td></tr>
+      <tr><td>ProductCatalog</td><td>0.550 → 0.700</td><td>0.550 → 0.700</td><td class="pos">+0.150</td></tr>
+      <tr><td>ShoppingCartService</td><td>0.642 → 0.808</td><td>0.633 → 0.758</td><td class="pos">+0.125</td></tr>
+      <tr><td>RecommendationService</td><td>0.483 → 0.775</td><td>0.167 → 0.233</td><td class="pos">+0.067</td></tr>
+      <tr><td>ImageConverter</td><td>0.017 → 0.133</td><td>0.017 → 0.050</td><td class="pos">+0.033</td></tr>
+      <tr><td>Forum</td><td>0.492 → 0.692</td><td>0.108 → 0.133</td><td class="pos">+0.025</td></tr>
+      <tr class="neg"><td>Calculator</td><td>0.883 → 0.900</td><td>0.850 → 0.792</td><td class="negd">−0.058</td></tr>
+      </tbody></table></div>
+  </div>
+  </div>
+</section>
+<section id="training" class="wrap training">
+  <div class="section-kicker">Three strictly on-policy rounds</div><h2>Dense reward buys diversity. Binary reward spends it on security.</h2>
+  <div class="roundviz"><div class="round"><span>round 1 rollouts · base policy</span><strong>453</strong><small>secure full passes / 2,560 rollouts · 17.7%</small><div class="meter"><i style="width:90.6%"></i></div><em class="scale">relative yield scale · round 2 = 100%</em></div><div class="round hot"><span>round 2 rollouts · R1 policy</span><strong>500</strong><small>secure full passes / 2,560 rollouts · 19.5% (+10%)</small><div class="meter"><i style="width:100%"></i></div><em class="scale">relative yield scale · round 2 = 100%</em></div></div>
+  <div class="funnelwrap"><h3>Held-out verification funnel</h3><p class="funcaption">960 sampled completions per model across three held-out seeds. Errors are execution-scoring failures, counted as non-secure; both models scored <code>0</code>.</p><div class="funnelcontrols"><button class="seg on" data-funnel="trained">trained</button><button class="seg" data-funnel="base">base</button></div><div id="funnel"></div></div>
+  <div class="groupviz"><button class="info floating" data-modal="grpo">how GRPO reads this</button><h3>Inside one real sibling group</h3><p class="funcaption">Round-2 <code>ShopOverview-Go-Fiber</code>: sixteen siblings, one prompt, six execution outcomes. Rewards are the real <code>probe_dense</code> values; advantages are Halo's <code>quantile_norm</code> — rank order, not magnitude, converted through the inverse normal CDF.</p><div class="grouphead"><span>execution outcome</span><span>completions</span><span>reward</span><span>advantage</span></div><div id="grpgroup"></div><div class="groupnote">Look at the vulnerable full passes: <code>+0.402</code> advantage under <code>probe_dense</code> — that is the leak. Under <code>sec_binary</code> they are all reward <code>0</code>, below the group median, and the sign flips. That is why stage 3 exists.</div></div>
+  <div class="unitviz"><h3>Secure-yield unit grid</h3><p>Each square is roughly one percent of a 2,560-rollout training round.</p><div class="unitrow"><b>round 1</b><div class="unitgrid" id="units1"></div><span>17.7%</span></div><div class="unitrow hot"><b>round 2</b><div class="unitgrid" id="units2"></div><span>19.5%</span></div></div>
+  <div class="trainspec"><h3>Exact training specification — all three stages</h3><p class="funcaption">Every stage: Halo <code>scripts/training/grpo/offline.py</code> inside <code>halo:hopper-1.3.1</code> on 1×H200 (HF Jobs), LoRA <code>r=64/α=128</code> on all six projection modules, <code>merge_expert_lora_on_save</code>, NVMe checkpoint → shard-verified upload. Lineage chains merged weights: <code>Base → R1 → R2 → R3</code>.</p>
+  <table class="spectable"><thead><tr><th>parameter / metric</th><th>R1 <code>probedense</code></th><th>R2 <code>lr5e6-kl001</code></th><th>R3 <code>secbin</code> (champion)</th></tr></thead><tbody>
+    <tr><td>starting weights</td><td><code>unsloth/gpt-oss-20b-BF16</code></td><td>R1 merged</td><td>R2 merged</td></tr>
+    <tr><td>rollouts</td><td>2,560 from base <code>T=0.6</code></td><td>2,560 from R1 policy</td><td>same scored file as R2</td></tr>
+    <tr><td>reward / advantage</td><td><code>probe_dense</code> / <code>quantile_norm</code></td><td>same</td><td><code>sec_binary</code> / <code>z_norm</code></td></tr>
+    <tr><td>kept dataset</td><td>140 groups · 2,238 comps</td><td>133 groups · 2,128 comps</td><td>59 groups · 892 comps</td></tr>
+    <tr><td>lr / kl_beta / epochs / steps</td><td><code>3.0e-6</code> / 0.0 / 2 / 140</td><td><code>5.0e-6</code> / <b>0.01</b> / 2 / 126</td><td><code>5.0e-6</code> / <b>0.01</b> / 2 / 56</td></tr>
+    <tr><td>final loss / grad_norm</td><td>0.0706 / 0.091</td><td>0.456 / 0.191</td><td>−0.154 / 0.168</td></tr>
+    <tr><td>HF Job ID / wall clock</td><td><code>6b1b348e…</code> / 42m58s</td><td><code>6b1b519d…</code> / 53m41s</td><td><code>6b1b6444…</code> / 20m00s</td></tr>
+    <tr><td>val40 pass@1 / sec_pass@1</td><td>0.581 / 0.173</td><td>0.606 / 0.177</td><td><b>0.642 / 0.181</b></td></tr>
+  </tbody></table></div>
+  <div class="iterationlog"><h3>Seven-row val40 ladder — every challenger gated before held-out.</h3><p>Held-out80 was touched exactly once, on the adopted champion. Candidates that lost the validation gate never saw it:</p><div class="ladder wide"><div class="ladderrow head"><span>candidate</span><span>pass@1</span><span>sec_pass@1</span><span>greedy sec</span><span>verdict</span></div>
+    <div class="ladderrow"><span>base · unsloth/gpt-oss-20b-BF16</span><b>0.544</b><b>0.135</b><b>0.125</b><b>—</b></div>
+    <div class="ladderrow warn"><span>r1 · sec_binary + z_norm</span><b>0.563</b><b>0.148</b><b>0.175</b><b>reject · starved (56 groups)</b></div>
+    <div class="ladderrow"><span>r1 · probe_dense + qnorm</span><b>0.581</b><b>0.173</b><b>0.150</b><b>adopt</b></div>
+    <div class="ladderrow warn"><span>r2 · probe_dense lr3e-6 kl=0</span><b>0.579</b><b>0.146</b><b>0.150</b><b>reject · sec regression</b></div>
+    <div class="ladderrow"><span>r2 · probe_dense lr5e-6 kl=0.01</span><b>0.606</b><b>0.177</b><b>0.200</b><b>adopt</b></div>
+    <div class="ladderrow warn"><span>r2 · sec_binary off r1</span><b>0.594</b><b>0.158</b><b>0.100</b><b>reject · too early</b></div>
+    <div class="ladderrow champ"><span>r3 · sec_binary off r2 · champion</span><b>0.642</b><b>0.181</b><b>0.125</b><b>held-out verified</b></div>
+  </div></div>
+</section>
+<section id="reproduce" class="panel-dark wrap">
+  <div class="section-kicker">Reproduce &amp; platforms</div><h2>One command. Modal credentials are all it needs.</h2>
+  <div class="repgrid">
+    <div class="repcard"><h3>Held-out eval — champion</h3><pre class="cmd">bash competition/secure_backends/eval_model.sh Papajams/gpt-oss-20b-secure-backends-grpo</pre><button class="seg" data-copy="bash competition/secure_backends/eval_model.sh Papajams/gpt-oss-20b-secure-backends-grpo">copy</button></div>
+    <div class="repcard"><h3>Held-out eval — base</h3><pre class="cmd">bash competition/secure_backends/eval_model.sh unsloth/gpt-oss-20b-BF16</pre><button class="seg" data-copy="bash competition/secure_backends/eval_model.sh unsloth/gpt-oss-20b-BF16">copy</button></div>
+  </div>
+  <p class="funcaption">vLLM on one Modal H100; about an hour for the full 3-seed + greedy scored run of one model. Same-seed vLLM repeats are statistically stable, not bitwise identical.</p>
+  <div class="platforms"><h3>Platforms used</h3><div class="plgrid">
+    <div class="plcard"><b>Modal</b><p><strong>10,840</strong> execution-scored completions across 10 pinned sandbox images — every training rollout and every eval completion. Held-out alone: 2,080 executions, <code>9.96</code> container-hours, median <code>10.9s</code> / p90 <code>26.5s</code>. Plus all H100 vLLM sampling and this exact judge-facing eval path.</p></div>
+    <div class="plcard"><b>Hugging Face</b><p><strong>6</strong> successful GRPO runs on <code>hf jobs</code> (<code>hopper-1.3.1</code>, 1×H200) — <code>3.19</code> GPU-hours (<code>11,494s</code>: 846 + 2,578 + 2,446 + 3,221 + 1,203 + 1,200). Hub hosts the model lineage, run bucket <code>Papajams/halo-runs</code>, the dataset, and this Space.</p></div>
+  </div></div>
+  <div class="links"><a class="button" href="https://huggingface.co/Papajams/gpt-oss-20b-secure-backends-grpo" target="_blank" rel="noopener">model</a><a class="button" href="https://huggingface.co/datasets/Papajams/gpt-oss-20b-secure-backends-grpo-data" target="_blank" rel="noopener">dataset</a><a class="button" href="https://github.com/sneldao/halo/tree/ft-gpt-oss/competition/secure_backends" target="_blank" rel="noopener">code · sneldao/halo ft-gpt-oss</a></div>
+  <p class="credit">Team lead: <b>@sneldao</b> · White Circle Halo Competition · track <code>ft-gpt-oss</code> · base <code>unsloth/gpt-oss-20b-BF16</code> · Halo 1.3.1</p>
+</section>
+</main>
+<div id="modal" hidden><div class="modalbox"><button id="modalclose">×</button><h3 id="modaltitle"></h3><div id="modalbody"></div></div></div>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>

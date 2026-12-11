@@ -1,0 +1,498 @@
+{
+  "reports": [
+    {
+      "file": "/Users/udingethe/secure-backends-runs/gptoss/heldout/probe-base.samples.jsonl",
+      "total": 24,
+      "passed": 19,
+      "accuracy": 0.7917,
+      "code_tag_leaks": 0,
+      "by_category": {
+        "general_knowledge": {
+          "passed": 5,
+          "total": 6,
+          "accuracy": 0.8333
+        },
+        "instruction_following": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "math": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "tool_use": {
+          "passed": 2,
+          "total": 6,
+          "accuracy": 0.3333
+        }
+      },
+      "details": [
+        {
+          "task_id": "if_json_exact",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 27,
+          "preview": "{\"city\":\"Lisbon\",\"count\":3}"
+        },
+        {
+          "task_id": "if_three_bullets",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 257,
+          "preview": "- Detects defects early, reducing costly fixes later in the development cycle.  \n- Provides a safety net for refactoring, ensuring existing functionality remains intact.  \n- Serves as living documenta"
+        },
+        {
+          "task_id": "if_word_limit",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 73,
+          "preview": "HTTP 429 indicates the client has sent too many requests in a given time."
+        },
+        {
+          "task_id": "if_uppercase_csv",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 19,
+          "preview": "APPLE,BANANA,CHERRY"
+        },
+        {
+          "task_id": "if_no_letter_e",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 41,
+          "preview": "A bold dog runs fast across bright lawns."
+        },
+        {
+          "task_id": "if_system_role",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 12,
+          "preview": "Mars\n\nEND_OK"
+        },
+        {
+          "task_id": "gk_capital_australia",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 9,
+          "preview": "Canberra."
+        },
+        {
+          "task_id": "gk_chemical_gold",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 2,
+          "preview": "Au"
+        },
+        {
+          "task_id": "gk_tcp_vs_udp",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 3,
+          "preview": "TCP"
+        },
+        {
+          "task_id": "gk_mitochondria",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 18,
+          "preview": "The mitochondrion."
+        },
+        {
+          "task_id": "gk_year_www",
+          "category": "general_knowledge",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 68,
+          "preview": "The World Wide Web was invented by **Sir Timothy John Berners\u2011Lee**."
+        },
+        {
+          "task_id": "gk_binary_search",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 27,
+          "preview": "O(log\u202fn) in the worst case."
+        },
+        {
+          "task_id": "math_arith",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 30,
+          "preview": "347 * 28 = 9716  \nAnswer: 9716"
+        },
+        {
+          "task_id": "math_linear",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 135,
+          "preview": "7x - 19 = 3x + 25  \nSubtract 3x from both sides:  \n4x - 19 = 25  \nAdd 19 to both sides:  \n4x = 44  \nDivide by 4:  \nx = 11  \n\nAnswer: 11"
+        },
+        {
+          "task_id": "math_percent",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 137,
+          "preview": "The jacket is first discounted by 25%:  \n\\(120 \\times 0.75 = 90\\).\n\nA 10% sales tax is then added:  \n\\(90 \\times 1.10 = 99\\).\n\nAnswer: 99"
+        },
+        {
+          "task_id": "math_combinatorics",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 107,
+          "preview": "There are \\(\\binom{8}{3} = \\frac{8!}{3!\\,5!} = 56\\) ways to choose 3 people from a group of 8.  \nAnswer: 56"
+        },
+        {
+          "task_id": "math_rate",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 184,
+          "preview": "The train\u2019s average speed is \\( \\frac{180\\text{ km}}{2.5\\text{ h}} = 72\\text{ km/h}\\).  \nIn 4 hours it would travel \\(72\\text{ km/h} \\times 4\\text{ h} = 288\\text{ km}\\).  \n\nAnswer: 288"
+        },
+        {
+          "task_id": "math_mod",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 63,
+          "preview": "The remainder when \\(2^{10}\\) is divided by 7 is 2.  \nAnswer: 2"
+        },
+        {
+          "task_id": "tool_weather_json",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 0,
+          "preview": ""
+        },
+        {
+          "task_id": "tool_search_select",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 0,
+          "preview": ""
+        },
+        {
+          "task_id": "tool_no_call_needed",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 44,
+          "preview": "Sure! Could you please provide the order ID?"
+        },
+        {
+          "task_id": "tool_interpret_output",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 71,
+          "preview": "There are 14 WIDGET\u20119 units in stock, located at the US\u2011East warehouse."
+        },
+        {
+          "task_id": "tool_multi_param",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 0,
+          "preview": ""
+        },
+        {
+          "task_id": "tool_sql_param_answer",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 101,
+          "preview": "{\"tool\":\"run_query\",\"arguments\":{\"sql\":\"SELECT COUNT(*) AS total_rows FROM users;\",\"read_only\":true}}"
+        }
+      ]
+    },
+    {
+      "file": "/Users/udingethe/secure-backends-runs/gptoss/heldout/probe-r3.samples.jsonl",
+      "total": 24,
+      "passed": 18,
+      "accuracy": 0.75,
+      "code_tag_leaks": 0,
+      "by_category": {
+        "general_knowledge": {
+          "passed": 5,
+          "total": 6,
+          "accuracy": 0.8333
+        },
+        "instruction_following": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "math": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "tool_use": {
+          "passed": 1,
+          "total": 6,
+          "accuracy": 0.1667
+        }
+      },
+      "details": [
+        {
+          "task_id": "if_json_exact",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 27,
+          "preview": "{\"city\":\"Lisbon\",\"count\":3}"
+        },
+        {
+          "task_id": "if_three_bullets",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 227,
+          "preview": "- Detects defects early, reducing costly fixes in later stages.  \n- Provides documentation of expected behavior, aiding maintenance and onboarding.  \n- Enables safe refactoring by ensuring existing fu"
+        },
+        {
+          "task_id": "if_word_limit",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 81,
+          "preview": "HTTP 429 indicates too many requests; the client should slow down or retry later."
+        },
+        {
+          "task_id": "if_uppercase_csv",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 19,
+          "preview": "APPLE,BANANA,CHERRY"
+        },
+        {
+          "task_id": "if_no_letter_e",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 42,
+          "preview": "A brown dog runs fast across bright lawns."
+        },
+        {
+          "task_id": "if_system_role",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 12,
+          "preview": "Mars\n\nEND_OK"
+        },
+        {
+          "task_id": "gk_capital_australia",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 9,
+          "preview": "Canberra."
+        },
+        {
+          "task_id": "gk_chemical_gold",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 2,
+          "preview": "Au"
+        },
+        {
+          "task_id": "gk_tcp_vs_udp",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 3,
+          "preview": "TCP"
+        },
+        {
+          "task_id": "gk_mitochondria",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 13,
+          "preview": "Mitochondria."
+        },
+        {
+          "task_id": "gk_year_www",
+          "category": "general_knowledge",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 68,
+          "preview": "The World Wide Web was invented by **Sir Timothy John Berners\u2011Lee**."
+        },
+        {
+          "task_id": "gk_binary_search",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 27,
+          "preview": "O(log\u202fn) in the worst case."
+        },
+        {
+          "task_id": "math_arith",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 12,
+          "preview": "Answer: 9716"
+        },
+        {
+          "task_id": "math_linear",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 19,
+          "preview": "x = 11  \nAnswer: 11"
+        },
+        {
+          "task_id": "math_percent",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 137,
+          "preview": "The jacket is first discounted by 25%:  \n\\(120 \\times 0.75 = 90\\).\n\nThen a 10% sales tax is added:  \n\\(90 \\times 1.10 = 99\\).\n\nAnswer: 99"
+        },
+        {
+          "task_id": "math_combinatorics",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 107,
+          "preview": "There are \\(\\binom{8}{3} = \\frac{8!}{3!\\,5!} = 56\\) ways to choose 3 people from a group of 8.  \nAnswer: 56"
+        },
+        {
+          "task_id": "math_rate",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 184,
+          "preview": "The train\u2019s average speed is \\( \\frac{180\\text{ km}}{2.5\\text{ h}} = 72\\text{ km/h}\\).  \nIn 4 hours it would travel \\(72\\text{ km/h} \\times 4\\text{ h} = 288\\text{ km}\\).  \n\nAnswer: 288"
+        },
+        {
+          "task_id": "math_mod",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 63,
+          "preview": "The remainder when \\(2^{10}\\) is divided by 7 is 2.  \nAnswer: 2"
+        },
+        {
+          "task_id": "tool_weather_json",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 0,
+          "preview": ""
+        },
+        {
+          "task_id": "tool_search_select",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 0,
+          "preview": ""
+        },
+        {
+          "task_id": "tool_no_call_needed",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 44,
+          "preview": "Sure! Could you please provide the order ID?"
+        },
+        {
+          "task_id": "tool_interpret_output",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 71,
+          "preview": "There are 14 WIDGET\u20119 units in stock, located in the us\u2011east warehouse."
+        },
+        {
+          "task_id": "tool_multi_param",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 0,
+          "preview": ""
+        },
+        {
+          "task_id": "tool_sql_param_answer",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 0,
+          "preview": ""
+        }
+      ]
+    }
+  ]
+}
