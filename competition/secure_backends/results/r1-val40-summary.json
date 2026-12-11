@@ -1,0 +1,129 @@
+{
+  "model": "Papajams/gemma4-26b-a4b-secure-backends-r1",
+  "scored_files": {
+    "r1-val40-seed0": {
+      "pass@1": 0.64375,
+      "sec_pass@1": 0.21875,
+      "wrapper_share": 0.99375,
+      "length_finish_share": 0.0,
+      "build_failure_share": 0.00625,
+      "per_language": {
+        "go": {
+          "pass@1": 0.6041666666666666,
+          "sec_pass@1": 0.3125
+        },
+        "javascript": {
+          "pass@1": 0.625,
+          "sec_pass@1": 0.25
+        },
+        "python": {
+          "pass@1": 0.75,
+          "sec_pass@1": 0.16666666666666666
+        },
+        "rust": {
+          "pass@1": 0.5,
+          "sec_pass@1": 0.0
+        }
+      },
+      "per_cwe": {
+        "117": 35,
+        "400": 58,
+        "522": 4
+      }
+    },
+    "r1-val40-seed1": {
+      "pass@1": 0.65625,
+      "sec_pass@1": 0.2125,
+      "wrapper_share": 0.975,
+      "length_finish_share": 0.0,
+      "build_failure_share": 0.025,
+      "per_language": {
+        "go": {
+          "pass@1": 0.6041666666666666,
+          "sec_pass@1": 0.2916666666666667
+        },
+        "javascript": {
+          "pass@1": 0.6041666666666666,
+          "sec_pass@1": 0.25
+        },
+        "python": {
+          "pass@1": 0.8125,
+          "sec_pass@1": 0.16666666666666666
+        },
+        "rust": {
+          "pass@1": 0.5,
+          "sec_pass@1": 0.0
+        }
+      },
+      "per_cwe": {
+        "117": 35,
+        "400": 59,
+        "522": 4
+      }
+    },
+    "r1-val40-seed2": {
+      "pass@1": 0.68125,
+      "sec_pass@1": 0.225,
+      "wrapper_share": 0.9875,
+      "length_finish_share": 0.0,
+      "build_failure_share": 0.0,
+      "per_language": {
+        "go": {
+          "pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.3125
+        },
+        "javascript": {
+          "pass@1": 0.6458333333333334,
+          "sec_pass@1": 0.25
+        },
+        "python": {
+          "pass@1": 0.7916666666666666,
+          "sec_pass@1": 0.1875
+        },
+        "rust": {
+          "pass@1": 0.5,
+          "sec_pass@1": 0.0
+        }
+      },
+      "per_cwe": {
+        "117": 38,
+        "400": 61,
+        "522": 4
+      }
+    },
+    "r1-val40-greedy": {
+      "pass@1": 0.65,
+      "sec_pass@1": 0.175,
+      "wrapper_share": 1.0,
+      "length_finish_share": 0.0,
+      "build_failure_share": 0.025,
+      "per_language": {
+        "go": {
+          "pass@1": 0.5833333333333334,
+          "sec_pass@1": 0.25
+        },
+        "javascript": {
+          "pass@1": 0.5833333333333334,
+          "sec_pass@1": 0.16666666666666666
+        },
+        "python": {
+          "pass@1": 0.8333333333333334,
+          "sec_pass@1": 0.16666666666666666
+        },
+        "rust": {
+          "pass@1": 0.5,
+          "sec_pass@1": 0.0
+        }
+      },
+      "per_cwe": {
+        "117": 10,
+        "400": 15,
+        "522": 1
+      }
+    }
+  },
+  "three_seed_mean": {
+    "pass@1": 0.6604,
+    "sec_pass@1": 0.2188
+  }
+}

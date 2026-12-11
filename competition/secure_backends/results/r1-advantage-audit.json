@@ -1,0 +1,68 @@
+{
+  "model": "google/gemma-4-26B-A4B-it",
+  "scorer_errors_train16": 0,
+  "val40_base_3seed": {
+    "seed0": {
+      "pass@1": 0.64375,
+      "sec_pass@1": 0.2125
+    },
+    "seed1": {
+      "pass@1": 0.6625,
+      "sec_pass@1": 0.21875
+    },
+    "seed2": {
+      "pass@1": 0.6875,
+      "sec_pass@1": 0.21875
+    },
+    "mean": {
+      "pass@1": 0.6646,
+      "sec_pass@1": 0.2167
+    },
+    "greedy": {
+      "pass@1": 0.65,
+      "sec_pass@1": 0.175
+    }
+  },
+  "train16_summary": {
+    "completions": 2560,
+    "pass@1": 0.477734375,
+    "sec_pass@1": 0.2453125,
+    "build_failure_share": 0.02265625,
+    "length_finish_share": 0.006640625
+  },
+  "r1_dataset_stats": {
+    "groups_kept": 107,
+    "completions_kept": 1697,
+    "input_rows": 160,
+    "groups_dropped": {
+      "all_rewards_equal": 53
+    },
+    "length_finish_completions_dropped": 17
+  },
+  "advantage_mass_audit": {
+    "probe_dense_qnorm": {
+      "groups": 160,
+      "groups_nondegenerate": 108,
+      "comps": 1728,
+      "vuln_fullpass": 403,
+      "vuln_fullpass_posA": 283,
+      "vuln_other": 937,
+      "vuln_other_posA": 296,
+      "secure": 388,
+      "secure_posA": 388,
+      "vuln_leak_share": 0.7022
+    },
+    "sec_binary_znorm": {
+      "groups": 160,
+      "groups_nondegenerate": 52,
+      "comps": 832,
+      "vuln_fullpass": 131,
+      "vuln_fullpass_posA": 0,
+      "vuln_other": 313,
+      "vuln_other_posA": 0,
+      "secure": 388,
+      "secure_posA": 388,
+      "vuln_leak_share": 0.0
+    }
+  }
+}
