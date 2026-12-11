@@ -1,45 +1,46 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: `ft-gemma`
+- Model: `google/gemma-4-26B-A4B-it`
+- Best-use tracks: modal
+- Team lead: @sneldao
+- Branch of the public fork for the final submission: `ft-gemma`
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Work in progress. We are porting an execution-verified secure-backends
+post-training pipeline to gemma-4-26b-a4b with Halo's offline GRPO:
+BaxBench-style backend-generation tasks, every training and eval completion
+built and functional-tested plus CWE-exploit-probed inside pinned Modal
+sandboxes, dense shaped rewards with truncated completions dropped. Results
+are being measured.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+In progress — no numbers measured yet. Planned headline: sec_pass@1 on the
+80-task held-out split (8 scenarios disjoint from all training scenarios),
+paired against the base model on identical tasks and seeds.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/secure_backends/eval_model.sh <model>
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU (H100, served on Modal, Halo's documented vLLM-on-Modal path).
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing published by other participants. Tasks derive from the BaxBench
+benchmark family; the harness images, scoring, rewards and training are this
+project's.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+In progress.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @sneldao, 2026-12-01
