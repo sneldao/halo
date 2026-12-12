@@ -87,6 +87,14 @@ reported for full prompts and schema-only text. Base-model held-out security
 (0.5531) far exceeds validation security (0.2167) because the scenario mixes
 differ in difficulty — not because of leakage; the same audit applies to both.
 
+## General-capability regression probe
+
+`results/general-probe-report.json`: deterministic 24-prompt non-backend
+battery (instruction following, knowledge, math, tool use), base vs champion —
+**22/24 → 22/24** with an identical per-category breakdown and **0 `<CODE>`
+format leaks** on either side. The security sharpening did not cost general
+capability.
+
 ## Reproduction path
 
 ```bash
