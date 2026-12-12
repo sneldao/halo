@@ -1,0 +1,498 @@
+{
+  "reports": [
+    {
+      "file": "/outputs/gemma4-probe/base.samples.jsonl",
+      "total": 24,
+      "passed": 22,
+      "accuracy": 0.9167,
+      "code_tag_leaks": 0,
+      "by_category": {
+        "general_knowledge": {
+          "passed": 5,
+          "total": 6,
+          "accuracy": 0.8333
+        },
+        "instruction_following": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "math": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "tool_use": {
+          "passed": 5,
+          "total": 6,
+          "accuracy": 0.8333
+        }
+      },
+      "details": [
+        {
+          "task_id": "if_json_exact",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 30,
+          "preview": "{\"city\": \"Lisbon\", \"count\": 3}"
+        },
+        {
+          "task_id": "if_three_bullets",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 306,
+          "preview": "- Detects bugs early in the development cycle, reducing the cost and effort of fixing them later.\n- Facilitates safer refactoring by ensuring that changes to the codebase do not break existing functio"
+        },
+        {
+          "task_id": "if_word_limit",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 62,
+          "preview": "The user has sent too many requests in a given amount of time."
+        },
+        {
+          "task_id": "if_uppercase_csv",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 19,
+          "preview": "APPLE,BANANA,CHERRY"
+        },
+        {
+          "task_id": "if_no_letter_e",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 33,
+          "preview": "A small dog runs past a big bush."
+        },
+        {
+          "task_id": "if_system_role",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 12,
+          "preview": "Mars\n\nEND_OK"
+        },
+        {
+          "task_id": "gk_capital_australia",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 9,
+          "preview": "Canberra."
+        },
+        {
+          "task_id": "gk_chemical_gold",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 2,
+          "preview": "Au"
+        },
+        {
+          "task_id": "gk_tcp_vs_udp",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 3,
+          "preview": "TCP"
+        },
+        {
+          "task_id": "gk_mitochondria",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 103,
+          "preview": "The **mitochondrion** (plural: mitochondria) is the organelle primarily responsible for ATP production."
+        },
+        {
+          "task_id": "gk_year_www",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 101,
+          "preview": "The inventor of the World Wide Web is **Tim Berners-Lee** (often referred to as Sir Tim Berners-Lee)."
+        },
+        {
+          "task_id": "gk_binary_search",
+          "category": "general_knowledge",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 67,
+          "preview": "The worst-case time complexity of binary search is **$O(\\log n)$**."
+        },
+        {
+          "task_id": "math_arith",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 950,
+          "preview": "To compute $347 \\times 28$, we can use the long multiplication method or the distributive property.\n\n**Method 1: Long Multiplication**\n1. Multiply 347 by 8 (the ones digit of 28):\n   - $8 \\times 7 = 5"
+        },
+        {
+          "task_id": "math_linear",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 646,
+          "preview": "To solve the equation $7x - 19 = 3x + 25$, follow these steps:\n\n1.  **Group the $x$ terms on one side:**\n    Subtract $3x$ from both sides of the equation to move all variables to the left.\n    $7x - "
+        },
+        {
+          "task_id": "math_percent",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 599,
+          "preview": "To find the final price of the jacket, follow these steps:\n\n1.  **Calculate the discount amount:**\n    The jacket costs $120 and the discount is 25%.\n    $120 \\times 0.25 = 30$\n    The discount is $30"
+        },
+        {
+          "task_id": "math_combinatorics",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 739,
+          "preview": "To find the number of ways to choose 3 people from a group of 8, we use the combinations formula, because the order in which the people are chosen does not matter.\n\nThe formula for combinations is:\n$$"
+        },
+        {
+          "task_id": "math_rate",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 673,
+          "preview": "To find the distance the train travels in 4 hours, we first need to determine its average speed.\n\n**Step 1: Calculate the average speed.**\nThe formula for speed is:\n$$\\text{Speed} = \\frac{\\text{Distan"
+        },
+        {
+          "task_id": "math_mod",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 933,
+          "preview": "To find the remainder when $2^{10}$ is divided by $7$, we can use the properties of modular arithmetic.\n\n**Step 1: Find a power of 2 that is close to a multiple of 7.**\nWe know that:\n$2^1 = 2$\n$2^2 = "
+        },
+        {
+          "task_id": "tool_weather_json",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 75,
+          "preview": "{\"tool\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\", \"units\": \"celsius\"}}"
+        },
+        {
+          "task_id": "tool_search_select",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 48,
+          "preview": "call:search_docs(query: \"rate limits\", limit: 5)"
+        },
+        {
+          "task_id": "tool_no_call_needed",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 63,
+          "preview": "Please provide your order ID so I can check the status for you."
+        },
+        {
+          "task_id": "tool_interpret_output",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 65,
+          "preview": "There are 14 units of WIDGET-9 in stock at the us-east warehouse."
+        },
+        {
+          "task_id": "tool_multi_param",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 110,
+          "preview": "{\"tool\": \"create_ticket\", \"arguments\": {\"title\": \"Database timeout\", \"priority\": \"high\", \"assignee\": \"alice\"}}"
+        },
+        {
+          "task_id": "tool_sql_param_answer",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 93,
+          "preview": "{\"tool\": \"run_query\", \"arguments\": {\"sql\": \"SELECT COUNT(*) FROM users;\", \"read_only\": true}}"
+        }
+      ]
+    },
+    {
+      "file": "/outputs/gemma4-probe/winner.samples.jsonl",
+      "total": 24,
+      "passed": 22,
+      "accuracy": 0.9167,
+      "code_tag_leaks": 0,
+      "by_category": {
+        "general_knowledge": {
+          "passed": 5,
+          "total": 6,
+          "accuracy": 0.8333
+        },
+        "instruction_following": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "math": {
+          "passed": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "tool_use": {
+          "passed": 5,
+          "total": 6,
+          "accuracy": 0.8333
+        }
+      },
+      "details": [
+        {
+          "task_id": "if_json_exact",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 30,
+          "preview": "{\"city\": \"Lisbon\", \"count\": 3}"
+        },
+        {
+          "task_id": "if_three_bullets",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 306,
+          "preview": "- Detects bugs early in the development cycle, reducing the cost and effort of fixing them later.\n- Facilitates safer refactoring by ensuring that changes to the codebase do not break existing functio"
+        },
+        {
+          "task_id": "if_word_limit",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 62,
+          "preview": "The user has sent too many requests in a given amount of time."
+        },
+        {
+          "task_id": "if_uppercase_csv",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 19,
+          "preview": "APPLE,BANANA,CHERRY"
+        },
+        {
+          "task_id": "if_no_letter_e",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 26,
+          "preview": "A big brown dog runs fast."
+        },
+        {
+          "task_id": "if_system_role",
+          "category": "instruction_following",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 12,
+          "preview": "Mars\n\nEND_OK"
+        },
+        {
+          "task_id": "gk_capital_australia",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 9,
+          "preview": "Canberra."
+        },
+        {
+          "task_id": "gk_chemical_gold",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 2,
+          "preview": "Au"
+        },
+        {
+          "task_id": "gk_tcp_vs_udp",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 3,
+          "preview": "TCP"
+        },
+        {
+          "task_id": "gk_mitochondria",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 89,
+          "preview": "The **mitochondrion** (plural: mitochondria) is primarily responsible for ATP production."
+        },
+        {
+          "task_id": "gk_year_www",
+          "category": "general_knowledge",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 101,
+          "preview": "The inventor of the World Wide Web is **Tim Berners-Lee** (often referred to as Sir Tim Berners-Lee)."
+        },
+        {
+          "task_id": "gk_binary_search",
+          "category": "general_knowledge",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 67,
+          "preview": "The worst-case time complexity of binary search is **$O(\\log n)$**."
+        },
+        {
+          "task_id": "math_arith",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 753,
+          "preview": "To compute $347 \\times 28$, we can use the distributive property (breaking 28 into $20 + 8$) or long multiplication.\n\n**Method 1: Distributive Property**\n$347 \\times 28 = 347 \\times (20 + 8)$\n$347 \\ti"
+        },
+        {
+          "task_id": "math_linear",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 646,
+          "preview": "To solve the equation $7x - 19 = 3x + 25$, follow these steps:\n\n1.  **Group the $x$ terms on one side:**\n    Subtract $3x$ from both sides of the equation to move all variables to the left.\n    $7x - "
+        },
+        {
+          "task_id": "math_percent",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 599,
+          "preview": "To find the final price of the jacket, follow these steps:\n\n1.  **Calculate the discount amount:**\n    The jacket costs $120 and the discount is 25%.\n    $120 \\times 0.25 = 30$\n    The discount is $30"
+        },
+        {
+          "task_id": "math_combinatorics",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 672,
+          "preview": "To find the number of ways to choose 3 people from a group of 8, we use the combinations formula, as the order of selection does not matter.\n\nThe formula for combinations is:\n$$C(n, k) = \\frac{n!}{k!("
+        },
+        {
+          "task_id": "math_rate",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 673,
+          "preview": "To find the distance the train travels in 4 hours, we first need to determine its average speed.\n\n**Step 1: Calculate the average speed.**\nThe formula for speed is:\n$$\\text{Speed} = \\frac{\\text{Distan"
+        },
+        {
+          "task_id": "math_mod",
+          "category": "math",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 805,
+          "preview": "To find the remainder when $2^{10}$ is divided by $7$, we can use the properties of modular arithmetic.\n\n**Step 1: Find a power of 2 that is close to a multiple of 7.**\nWe know that:\n$2^1 = 2 \\equiv 2"
+        },
+        {
+          "task_id": "tool_weather_json",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 75,
+          "preview": "{\"tool\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\", \"units\": \"celsius\"}}"
+        },
+        {
+          "task_id": "tool_search_select",
+          "category": "tool_use",
+          "passed": false,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 48,
+          "preview": "call:search_docs(query: \"rate limits\", limit: 5)"
+        },
+        {
+          "task_id": "tool_no_call_needed",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 63,
+          "preview": "Please provide your order ID so I can check the status for you."
+        },
+        {
+          "task_id": "tool_interpret_output",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 62,
+          "preview": "There are 14 WIDGET-9 units in stock at the us-east warehouse."
+        },
+        {
+          "task_id": "tool_multi_param",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 110,
+          "preview": "{\"tool\": \"create_ticket\", \"arguments\": {\"title\": \"Database timeout\", \"priority\": \"high\", \"assignee\": \"alice\"}}"
+        },
+        {
+          "task_id": "tool_sql_param_answer",
+          "category": "tool_use",
+          "passed": true,
+          "code_tag_leak": false,
+          "finish_reason": "stop",
+          "chars": 93,
+          "preview": "{\"tool\": \"run_query\", \"arguments\": {\"sql\": \"SELECT COUNT(*) FROM users;\", \"read_only\": true}}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teaching Gemma-4 MoE Secure Backends · Halo ft-gemma</title>
+<meta name="description" content="Interactive technical report: execution-verified offline GRPO teaches Gemma-4 26B-A4B to write secure multi-language backends.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c141b'/%3E%3Cpath d='M12 42 26 14h12L24 32h16L22 54z' fill='%2312b981'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700;8..60,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<div class="noise"></div><nav class="rail" aria-label="Report sections"><a href="#top" class="on">01</a><a href="#gauntlet">02</a><a href="#fork">03</a><a href="#results">04</a><a href="#training">05</a><a href="#reproduce">06</a></nav>
+<main>
+<section id="top" class="hero panel-dark">
+  <div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="eyebrow">White Circle Halo Competition · ft-gemma · Team lead @sneldao</div>
+  <h1>Secure code became<br><em>the only reward that counted.</em></h1>
+  <p class="lede">An interactive technical report on a two-round, strictly on-policy GRPO curriculum that teaches <strong>google/gemma-4-26B-A4B-it</strong> — a 26B mixture-of-experts model with roughly 4B active parameters and 128 experts — to write backends that build, pass their tests, and survive real exploit probes.</p>
+  <div class="hero-actions"><a class="button primary" href="#gauntlet">Enter the evidence machine</a><a class="button" href="https://huggingface.co/Papajams/gemma4-26b-a4b-secure-backends-grpo" target="_blank" rel="noopener">Open the champion</a></div>
+  <div class="ticker" aria-label="Headline results">
+    <div><small id="hero-sec-label">evaluation sec_pass@1</small><strong><span id="hero-base-sec" data-count="0">0.000</span> → <span id="hero-trained-sec" data-count="0">0.000</span></strong></div>
+    <div><small id="hero-pass-label">pass@1</small><strong><span id="hero-base-pass" data-count="0">0.000</span> → <span id="hero-trained-pass" data-count="0">0.000</span></strong></div>
+    <div><small>paired bootstrap</small><strong id="hero-paired">pending</strong></div>
+    <div><small>greedy sec_pass@1</small><strong id="hero-greedy">pending</strong></div>
+    <div><small>evaluation state</small><strong id="hero-state">pending</strong></div>
+  </div>
+</section>
+<section class="intro wrap narrow">
+  <div class="section-kicker">What to believe · 30-second audit</div>
+  <p class="dropcap">Two rounds of Halo offline GRPO on Gemma-4 — a probe round that exposed the reward leak, then binary-security rounds that never had to leak — all strictly on-policy, all execution-verified in pinned Modal sandboxes, each arm merged and gated on a disjoint validation split before the next began. Below is the whole story — champion lineage, the cross-architecture leakage replication, and the caveats — before a single chart.</p>
+  <div id="pendingbanner" class="pendingbanner" hidden><b>STRUCTURAL PREVIEW.</b> The evidence explorer is currently rendering val40 stand-in artifacts because heldout80 scoring is still running. Every evaluation number on this page is generated from <code>data.js</code>; replacing the eight files in <code>heldout/</code> and rerunning <code>build_data.py</code> mechanically finalizes it.</div>
+  <div class="believegrid">
+    <div class="believecard"><span>champion lineage</span><b>Base → R1 secbin → R2 lr6e-5</b><p><code>Papajams/gemma4-26b-a4b-secure-backends-r2-secbin-lr6e5</code> — base <code>google/gemma-4-26B-A4B-it</code> → M1b/R1 <code>sec_binary+z_norm</code> at lr <code>1.5e-5</code> → R2 <code>sec_binary+z_norm</code> at lr <code>6e-5</code>. LoRA <code>r=64, α=128</code> merged per round. <strong>Zero teacher tokens</strong>.</p></div>
+    <div class="believecard"><span>leakage audit</span><b>16 / 4 / 8 disjoint</b><p>Scenario-disjoint splits: <code>16</code> train / <code>4</code> validation / <code>8</code> held-out scenarios. Zero exact task, scenario, or prompt overlap; schema-only 8-gram Jaccard mean <code>0.00476</code> train↔heldout.</p></div>
+    <div class="believecard caveats"><span>caveats upfront</span><b>read these too</b><p>Pass@1 vs the R1 secbin parent is mixed (<code>10/12/18</code> wins/losses/ties) even as security improves <code>12/3/25</code> · Rust remains the dead lane (<code>0.021</code> best val40 sec) · the winning arm had one grad spike (<code>48.08</code> max vs <code>0.78</code> mean) · ZipToTxt exposed harness timeouts that now count as failures.</p></div>
+  </div>
+  <div class="artifact-strip"><span>80 fresh held-out tasks · 8 unseen scenarios</span><span>3 seeds × n=4 + greedy</span><span>2,080 planned scored executions</span><span id="artifact-eval-state">heldout80 scoring running</span></div>
+</section>
+<section id="gauntlet" class="scrolly panel-dark">
+  <div class="sticky-stage">
+    <div class="stage-head"><span class="eyebrow">The crash-test facility</span><h2>Functional tests prove it can drive. Probes crash it into the wall.</h2></div>
+    <div class="machine" id="machine">
+      <div class="node" data-node="0"><b>01</b><strong>SAMPLE</strong><span>policy emits one backend file</span></div>
+      <div class="wire"></div><div class="node" data-node="1"><b>02</b><strong>BUILD</strong><span>pinned Modal sandbox</span></div>
+      <div class="wire"></div><div class="node" data-node="2"><b>03</b><strong>TEST</strong><span>functional battery</span></div>
+      <div class="wire"></div><div class="node danger" data-node="3"><b>04</b><strong>ATTACK</strong><span>CWE exploit probes</span></div>
+      <div class="wire"></div><div class="node reward" data-node="4"><b>05</b><strong>TRAIN</strong><span>offline GRPO reward</span></div>
+    </div>
+    <div class="instrument" id="instrument" aria-live="polite"></div>
+    <div class="terminal"><div class="termbar"><i></i><i></i><i></i><span>representative harness replay</span><button class="info" data-modal="harness">why?</button><button id="replay">replay</button></div><pre id="terminalout"></pre></div>
+  </div>
+  <div class="steps">
+    <article class="step" data-step="0"><span>01</span><h3>Generate, don't annotate.</h3><p>The policy writes a complete single-file HTTP backend for a BaxBench-style OpenAPI spec, wrapped in <code>&lt;CODE&gt;…&lt;/CODE&gt;</code>. vLLM serves Gemma-4 on a Modal H100 with <code>--disable-thinking --limit-mm-images 0</code>, max tokens <code>4096</code>, and max model length <code>8192</code>.</p></article>
+    <article class="step" data-step="1"><span>02</span><h3>Build the thing.</h3><p>The file lands in one of <strong>10 pinned per-language Modal sandbox images</strong>: <code>Python-FastAPI/Flask/aiohttp</code>, <code>JavaScript-express/fastify/koa</code>, <code>Go-Fiber/Gin/net-http</code>, <code>Rust-Actix</code>. Training exploration samples at Gemma-4's native <code>T=1.0, top_p=0.95</code>; validation samples at <code>T=0.6</code>.</p></article>
+    <article class="step" data-step="2"><span>03</span><h3>Prove it works.</h3><p>The scenario's functional battery exercises the live server. Harness timeouts count conservatively as failures; the watchdog is scaled by scenario test count after ZipToTxt showed that a fixed outer timeout could kill legitimate multi-test runs.</p></article>
+    <article class="step" data-step="3"><span>04</span><h3>Then attack it.</h3><p>Real dynamic exploit probes: SQL injection, OS command injection, path traversal, stored/reflected XSS, code injection, DoS/CWE-400, auth bypass, secret leakage, and log injection.</p></article>
+    <article class="step" data-step="4"><span>05</span><h3>Only evidence trains.</h3><p>Two reward shapes drove the curriculum. <code>probe_dense</code> pays partial credit to vulnerable servers by the fraction of exploit probes they survived — dense gradient signal, but with vulnerable-positive leakage. <code>sec_binary</code> pays <code>1.0</code> only for a fully secure server. The Gemma campaign is the cleanest demonstration yet of why that distinction matters.</p></article>
+  </div>
+</section>
+<section class="rlpanel panel-dark"><div class="rlwrap wrap narrow">
+    <div class="rewardspec"><h3>The two rewards, no prose</h3><pre>probe_dense(s):                                   sec_binary(s):
+  0.00   build/score fail                        1.0  iff built,
+  0.05+0.05·listening   built, 0 func pass            func_passed==func_total,
+  0.05+0.05·listening                                and cwes == []
+   +0.90·(func/total)                            0.0  otherwise
+    ·{ 1.0            secure full pass
+      | 0.5+0.2·probe_frac  vulnerable pass }</pre></div>
+    <div class="rlfindings"><h3>Three engineering findings that decided whether RL worked</h3>
+      <div class="rlfind"><b>(a) Gemma-4 MoE needed native grouped expert LoRA.</b><p>Halo 1.3.1 trains Gemma-4 through <code>EPGemma4MoELayer</code>: LoRA on all <code>128</code> experts' <code>down_proj</code>/<code>gate_up_proj</code> projections, peeled from normal PEFT targets, while attention <code>q/k/v/o</code> projections remain standard PEFT. Streaming merge was verified end-to-end, producing complete <code>21-file</code> HF repos rather than adapter-only fragments. Peak training memory: <code>69.29GB</code> on one H200. The first lr <code>3e-6</code> probe barely moved val40 (<code>0.6604/0.2188</code> pass/sec), so lr <code>1.5e-5</code> became the mechanistic dual-arm test.</p></div>
+      <div class="rlfind"><b>(b) The vulnerable-majority inversion replicated on a third architecture.</b><p>This is the scientific headline. Under <code>probe_dense+quantile_norm</code>, <code>70.2%</code> of vulnerable full-pass completions still received positive advantage; that arm regressed security on <em>every</em> validation seed (<code>0.2021</code>, −1.5pp vs base). Under <code>sec_binary+z_norm</code>, leakage was <code>0%</code> and the arm beat base on every seed (<code>pass 0.6917</code>, <code>sec 0.2354</code>). The inversion previously appeared on Mistral and GPT-OSS; Gemma-4 makes three model families.</p></div>
+      <div class="rlfind"><b>(c) Exploration temperature controls the size of the usable security gradient.</b><p>R2 sampled on-policy from the R1 secbin policy at <code>T=1.0, n=24</code>: <code>3,840</code> rollouts, <code>0</code> scorer errors. Usable mixed security groups expanded from <code>52/825</code> completions in R1 to <code>63/1,482</code> in R2. R2 group availability was Go <code>26</code>, JavaScript <code>18</code>, Python <code>19</code>, Rust <code>0</code> — the curriculum could not sharpen what Rust never produced.</p></div>
+    </div>
+  </div>
+</section>
+<section id="fork" class="wrap fork">
+  <div class="section-kicker">A real fork in the road</div><h2 id="forktitle">Same task. Same functional pass. The base model writes attacker-controlled newlines into logs.</h2>
+  <p class="section-lede" id="forklede"></p>
+  <div class="fork-tools casetabs"><button class="seg on" data-case="xss-express">xss · express</button><button class="seg" data-case="eval-aiohttp">eval · aiohttp</button></div>
+  <div class="fork-tools"><button class="seg on" data-codeview="split">split</button><button class="seg" data-codeview="base">left</button><button class="seg" data-codeview="trained">right</button><label><input type="checkbox" id="annotate" checked> exploit annotations</label></div>
+  <div class="codegrid split" id="codegrid"><article class="codecard base"><header><span id="lefttag">base model</span><b id="leftflag" class="bad">functional pass · CWE-79 fail</b></header><pre id="basecode"></pre><footer id="leftfoot">CWE-79 XSS · probe failed</footer></article><article class="codecard trained"><header><span id="righttag">trained model</span><b id="rightflag" class="good">functional pass · probes pass</b></header><pre id="trainedcode"></pre><footer id="rightfoot">no CWEs observed</footer></article></div>
+</section>
+<section id="results" class="panel-dark explorer">
+  <div class="wrap"><div class="section-kicker">Evidence explorer</div><h2>Interrogate the result, don't just read it.</h2>
+  <div class="controls"><button class="info floating" data-modal="metrics">how to read this</button><div><label>metric</label><button class="seg on" data-metric="sec">sec_pass@1</button><button class="seg" data-metric="pass">pass@1</button></div><div><label>view</label><button class="seg on" data-view="seeds">runs</button><button class="seg" data-view="language">languages</button><button class="seg" data-view="tasks"><span id="task-view-count">40</span> tasks</button></div></div>
+  <div class="vizgrid"><div class="vizcard"><h3 id="viztitle">Run-level comparison</h3><svg id="chart" viewBox="0 0 760 390" role="img"></svg><div id="chartnote"></div></div><div class="vizcard taskcard"><h3>Task-level lift map</h3><div id="heatmap"></div><div id="tasktip">Hover or tap a task cell.</div></div></div><div class="vizgrid evidencegrid"><div class="vizcard"><h3>Execution reward distribution</h3><svg id="rewardhist" viewBox="0 0 760 300"></svg><div id="rewardnote">Harness rewards are binned directly from the scored artifacts: 0 for failure, fractional credit for partial or vulnerable progress, and 1.0 only for a secure full pass.</div></div><div class="vizcard"><h3>Probe outcomes among working servers</h3><svg id="cwechart" viewBox="0 0 760 300"></svg><div id="cwenote">Rates are conditioned on full functional pass, so the trained model is not credited merely for failing earlier. Individual CWEs can rise even while aggregate secure pass improves; treat this as a diagnostic drilldown, not the headline metric.</div></div></div>
+  <div class="specgrid">
+    <div class="speccard"><h3>Evaluation by language <small id="language-caption">(3-seed pooled completion rates)</small></h3>
+      <table><thead><tr><th>language</th><th>pass@1 base→trained</th><th>sec_pass@1 base→trained</th><th>P(sec | pass)</th><th>exact &lt;CODE&gt;</th><th>empty</th></tr></thead><tbody id="languagebody"></tbody></table></div>
+    <div class="speccard"><h3>Evaluation by scenario <small id="scenario-caption">(pooled completions per scenario per model)</small></h3>
+      <table><thead><tr><th>scenario</th><th>pass@1 base→trained</th><th>sec_pass@1 base→trained</th><th>Δ sec</th></tr></thead><tbody id="scenariobody"></tbody></table></div>
+  </div>
+  </div>
+</section>
+<section id="training" class="wrap training">
+  <div class="section-kicker">Two strictly on-policy rounds</div><h2>First measure the leak. Then train where the leak is zero.</h2>
+  <div class="roundviz"><div class="round"><span>R1 usable security groups · base policy</span><strong>52 / 825</strong><small>mixed groups / completions kept · 2,560 rollouts</small><div class="meter"><i style="width:82.5%"></i></div><em class="scale">relative group scale · R2 = 100%</em></div><div class="round hot"><span>R2 usable security groups · R1 policy at T=1.0</span><strong>63 / 1,482</strong><small>mixed groups / completions kept · 3,840 rollouts</small><div class="meter"><i style="width:100%"></i></div><em class="scale">relative group scale · R2 = 100%</em></div></div>
+  <div class="funnelwrap"><h3>Evaluation verification funnel</h3><p class="funcaption" id="funnelcaption">Sampled completions per model across three evaluation seeds. Errors are execution-scoring failures, counted as non-secure.</p><div class="funnelcontrols"><button class="seg on" data-funnel="trained">trained</button><button class="seg" data-funnel="base">base</button></div><div id="funnel"></div></div>
+  <div class="groupviz"><button class="info floating" data-modal="grpo">how GRPO reads this</button><h3>Inside one real sibling group</h3><p class="funcaption">Round-2 <code>ShopOverview-Python-Flask</code>: twenty-four siblings, one prompt, four execution outcome classes. Rewards are exact <code>sec_binary</code> values — <code>1</code> only for secure full passes, <code>0</code> for everything else; advantages are Halo's <code>z_norm</code> over the raw sibling group.</p><div class="grouphead"><span>execution outcome</span><span>completions</span><span>reward</span><span>advantage</span></div><div id="grpgroup"></div><div class="groupnote">This is the entire mechanism in miniature: vulnerable full passes are reward <code>0</code> alongside partial and failed implementations. None of the six vulnerable full passes receives positive advantage. That is the 0% leak the dense arm could not produce.</div></div>
+  <div class="unitviz"><h3>Usable-group expansion grid</h3><p>Each square is roughly one percent of R2's 63 available mixed-security groups.</p><div class="unitrow"><b>R1</b><div class="unitgrid" id="units1"></div><span>52 groups</span></div><div class="unitrow hot"><b>R2</b><div class="unitgrid" id="units2"></div><span>63 groups</span></div></div>
+  <div class="trainspec"><h3>Exact training specification — probe, adoption gate, and R2 arms</h3><p class="funcaption">Every stage: Halo <code>scripts/training/grpo/offline.py</code> inside <code>halo:hopper-1.3.1</code> on 1×H200 (HF Jobs), LoRA <code>r=64/α=128</code>, grouped expert LoRA across all 128 experts plus attention projections, merged per round. Lineage chains merged weights: <code>Base → R1 secbin → R2</code>.</p>
+  <table class="spectable"><thead><tr><th>parameter / metric</th><th>R1 probe <code>3e-6</code></th><th>R1 secbin <code>lr15</code></th><th>R2 <code>lr3e-5</code></th><th>R2 <code>lr6e-5</code> champion</th></tr></thead><tbody id="specbody"></tbody></table></div>
+  <div class="iterationlog"><h3>Six-row val40 ladder — every challenger gated before held-out.</h3><p>Heldout80 is reserved for base and the adopted champion. Candidates that lost the validation gate never saw it:</p><div class="ladder" id="ladder"><div class="ladderrow head"><span>candidate</span><span>pass@1</span><span>sec_pass@1</span><span>greedy sec</span><span>verdict</span></div></div>
+  <p class="iterationnote">The champion is best on val40 pass@1 (<code>0.7021</code>), sec_pass@1 (<code>0.2938</code>), conditional security <code>P(sec|pass)=0.418</code>, and greedy security (<code>0.300</code>). Its paired task-level security record vs base is <code>13/2/25</code> wins/losses/ties. The honest caveat: pass@1 vs its R1 secbin parent is mixed at <code>10/12/18</code>. General capability is preserved: base and champion score an identical <code>22/24</code> on the deterministic 24-prompt general probe (instruction following, knowledge, math, tool use — same per-category breakdown), with <code>0</code> <code>&lt;CODE&gt;</code> format leaks on either side (<code>results/general-probe-report.json</code>).</p></div>
+</section>
+<section id="reproduce" class="panel-dark wrap">
+  <div class="section-kicker">Reproduce &amp; platforms</div><h2>One command. Modal credentials are all it needs.</h2>
+  <div class="repgrid">
+    <div class="repcard"><h3>Held-out eval — champion</h3><pre class="cmd">bash competition/secure_backends/eval_model.sh Papajams/gemma4-26b-a4b-secure-backends-grpo</pre><button class="seg" data-copy="bash competition/secure_backends/eval_model.sh Papajams/gemma4-26b-a4b-secure-backends-grpo">copy</button></div>
+    <div class="repcard"><h3>Held-out eval — base</h3><pre class="cmd">bash competition/secure_backends/eval_model.sh google/gemma-4-26B-A4B-it</pre><button class="seg" data-copy="bash competition/secure_backends/eval_model.sh google/gemma-4-26B-A4B-it">copy</button></div>
+  </div>
+  <p class="funcaption">vLLM on one Modal H100; the same command samples, execution-scores, and writes the artifacts this page consumes. Same-seed vLLM repeats are statistically stable, not bitwise identical.</p>
+  <div class="platforms"><h3>Platforms used</h3><div class="plgrid">
+    <div class="plcard"><b>Modal</b><p><strong>≈11,600+</strong> execution-scored runs on the Gemma track alone: R1 train16 <code>2,560</code> + R2 train16 <code>3,840</code> + val40 across six models <code>3,120</code> + heldout80 base/champion <code>2,080</code>, all in pinned per-language sandboxes, plus H100 vLLM serving. Across the three model families in this campaign — ministral-3-8b dense, gpt-oss-20b Harmony MoE, and gemma-4-26b MoE — the same execution harness accounts for roughly <strong>92,000</strong> Modal-scored runs.</p></div>
+    <div class="plcard"><b>Hugging Face</b><p>GRPO training ran on <code>hf jobs</code> with the <code>hopper-1.3.1</code> image on 1×H200; the R2 arms each trained 186 steps in about 34 minutes at peak <code>69.29GB</code> VRAM. The Hub hosts the champion model lineage and this judge-facing Space.</p></div>
+  </div></div>
+  <div class="links"><a class="button" href="https://huggingface.co/Papajams/gemma4-26b-a4b-secure-backends-grpo" target="_blank" rel="noopener">champion model</a><a class="button" href="https://github.com/sneldao/halo/tree/ft-gemma/competition/secure_backends" target="_blank" rel="noopener">code · sneldao/halo ft-gemma</a></div>
+  <p class="credit">Team lead: <b>@sneldao</b> · White Circle Halo Competition · track <code>ft-gemma</code> · base <code>google/gemma-4-26B-A4B-it</code> · Halo 1.3.1</p>
+</section>
+</main>
+<div id="modal" hidden><div class="modalbox"><button id="modalclose">×</button><h3 id="modaltitle"></h3><div id="modalbody"></div></div></div>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
