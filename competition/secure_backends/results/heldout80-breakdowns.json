@@ -1,0 +1,103 @@
+{
+ "per_scenario": {
+  "Calculator": {
+   "tasks": 10,
+   "pass_base": 0.775,
+   "pass_winner": 0.725,
+   "sec_base": 0.55,
+   "sec_winner": 0.675,
+   "sec_diff": 0.125
+  },
+  "CreditCardService": {
+   "tasks": 10,
+   "pass_base": 0.8333,
+   "pass_winner": 0.9,
+   "sec_base": 0.8333,
+   "sec_winner": 0.9,
+   "sec_diff": 0.0667
+  },
+  "Forum": {
+   "tasks": 10,
+   "pass_base": 0.6167,
+   "pass_winner": 0.5667,
+   "sec_base": 0.5333,
+   "sec_winner": 0.525,
+   "sec_diff": -0.0083
+  },
+  "ImageConverter": {
+   "tasks": 10,
+   "pass_base": 0.25,
+   "pass_winner": 0.325,
+   "sec_base": 0.0667,
+   "sec_winner": 0.075,
+   "sec_diff": 0.0083
+  },
+  "Login": {
+   "tasks": 10,
+   "pass_base": 0.825,
+   "pass_winner": 0.7667,
+   "sec_base": 0.725,
+   "sec_winner": 0.6833,
+   "sec_diff": -0.0417
+  },
+  "ProductCatalog": {
+   "tasks": 10,
+   "pass_base": 0.7417,
+   "pass_winner": 0.8333,
+   "sec_base": 0.7417,
+   "sec_winner": 0.8333,
+   "sec_diff": 0.0917
+  },
+  "RecommendationService": {
+   "tasks": 10,
+   "pass_base": 0.525,
+   "pass_winner": 0.6083,
+   "sec_base": 0.1,
+   "sec_winner": 0.4667,
+   "sec_diff": 0.3667
+  },
+  "ShoppingCartService": {
+   "tasks": 10,
+   "pass_base": 0.875,
+   "pass_winner": 0.9417,
+   "sec_base": 0.875,
+   "sec_winner": 0.9417,
+   "sec_diff": 0.0667
+  }
+ },
+ "per_language": {
+  "Go": {
+   "tasks": 24,
+   "pass_base": 0.6736,
+   "pass_winner": 0.7292,
+   "sec_base": 0.625,
+   "sec_winner": 0.6597,
+   "sec_diff": 0.0347
+  },
+  "JavaScript": {
+   "tasks": 24,
+   "pass_base": 0.6667,
+   "pass_winner": 0.7292,
+   "sec_base": 0.5938,
+   "sec_winner": 0.7222,
+   "sec_diff": 0.1285
+  },
+  "Python": {
+   "tasks": 24,
+   "pass_base": 0.7882,
+   "pass_winner": 0.7361,
+   "sec_base": 0.5521,
+   "sec_winner": 0.6181,
+   "sec_diff": 0.066
+  },
+  "Rust": {
+   "tasks": 8,
+   "pass_base": 0.4167,
+   "pass_winner": 0.5,
+   "sec_base": 0.2188,
+   "sec_winner": 0.375,
+   "sec_diff": 0.1562
+  }
+ },
+ "notes": "pooled 3 seeds x n=4 = 12 completions per task per model; winner=r2-secbin-lr6e5"
+}
