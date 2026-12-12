@@ -2,8 +2,8 @@
 # One-command secure-backends eval, as judges run it:
 #   bash competition/secure_backends/eval_model.sh <model>
 # Samples the 80 held-out tasks with vLLM on Modal (n=4 per task, T=0.6
-# top_p=0.95, seeds 0/1/2, plus greedy n=1 T=0) using the exact Harmony
-# channel path (--harmony --reasoning-effort low), execution-scores every
+# top_p=0.95, seeds 0/1/2, plus greedy n=1 T=0) with Gemma-4 thinking disabled
+# (--disable-thinking --limit-mm-images 0), execution-scores every
 # completion in pinned Modal sandboxes, and prints sec_pass@1 / pass@1 per
 # seed and the 3-seed mean.
 # Requires Modal credentials (Modal is Halo's own code-execution backend;
@@ -41,8 +41,8 @@ run_eval() {
     --output "$OUT/$name.samples.jsonl" \
     --model "$MODEL" --revision none \
     --n "$n" --temperature "$temperature" --top-p "$top_p" --seed "$seed" \
-    --max-tokens 6144 --max-model-len 16384 \
-    --harmony --reasoning-effort low --gpu "$GPU"
+    --max-tokens 4096 --max-model-len 8192 \
+    --disable-thinking --limit-mm-images 0 --gpu "$GPU"
   echo "[eval_model] $name: scoring on Modal"
   "$PY" score.py \
     --samples "$OUT/$name.samples.jsonl" \

@@ -236,7 +236,11 @@ def main() -> None:
             existing_rows[old.get("task_id")] = old
     for row in rows:
         old = existing_rows.get(row["task_id"])
-        if old is not None and isinstance(old.get("scores"), list):
+        if (
+            old is not None
+            and isinstance(old.get("scores"), list)
+            and old.get("completions") == row.get("completions")
+        ):
             row["scores"] = (old["scores"] + [None] * len(row["completions"]))[: len(row["completions"])]
         else:
             row["scores"] = [None] * len(row["completions"])
@@ -245,7 +249,11 @@ def main() -> None:
     for row_index, row in enumerate(rows):
         for completion_index, completion in enumerate(row["completions"]):
             score = row["scores"][completion_index]
-            if score is None or "error" in score:
+            if (
+                score is None
+                or "error" in score
+                or ("harness_error" in score and score.get("harness_error") != "harness_timeout")
+            ):
                 pending_items.append((row_index, row, completion_index, completion))
 
     context_root = Path(tempfile.mkdtemp(prefix="sb-modal-contexts-"))

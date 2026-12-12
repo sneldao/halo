@@ -1,0 +1,72 @@
+# Offline GRPO - gemma-4-26b-a4b LoRA on execution-verified secure-backends data (round 2, arm B: sec_binary+z_norm @ lr=6e-5 + kl_beta=0.002).
+# Continues from the merged M1b arm-B checkpoint. Keys verified against Halo 1.3.1:
+# scripts/training/grpo/offline.py, halo/configs/grpo_offline.py.
+# Note: Halo peels gate_proj/up_proj/down_proj LoRA targets onto the native
+# EPGemma4MoELayer grouped-LoRA path covering all 128 experts across all 30 layers.
+# --- Model ---
+model_name_or_path: Papajams/gemma4-26b-a4b-secure-backends-r1-secbin-lr15
+attn_implementation: sdpa           # only viable backend (global_head_dim=512; official recipe)
+chat_template: jinja-templates/gemma4/gemma4-chat.jinja  # hub template + closed thought channel in every trained turn
+force_chat_template: true
+use_liger_kernel: false
+moe_balancing: none                 # Gemma4 has no aux-loss wiring / bias-update support (official recipe)
+# --- Parallelism (1x H200: pure data parallel, no EP) ---
+expert_parallel_size: 1
+# --- LoRA (r=64: LM attention + per-layer dense Gemma4TextMLP; PEFT skips vision
+#      Gemma4ClippableLinear projections with a warning - agent-docs/models/gemma4.md) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+# --- Dataset ---
+dataset: /outputs/gemma4-r2/r2-secbin.dataset.jsonl
+# --- Offline GRPO objective ---
+advantage_method: z_norm
+loss_type: dapo
+kl_beta: 0.002
+initial_min_log_prob: -0.5          # schedules to min_log_prob over training
+min_log_prob: -1.5                  # negative-advantage clip floor (proven stable in this pipeline)
+use_chunked_grpo_logprobs: true     # required for gemma4 (~262k vocab + final_logit_softcapping)
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 2
+learning_rate: 6.0e-5
+lr_scheduler_type: cosine
+warmup_steps: 5
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch_fused
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true               # official recipe (trainer force-promotes false)
+# --- Sequence Lengths ---
+max_prompt_length: 1280
+max_completion_length: 4096
+# --- Reproducibility ---
+seed: 42
+data_seed: 42
+# --- Output ---
+output_dir: /tmp/ckpt-r2b
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+remove_unused_columns: false
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+enable_efficiency_metrics: true
+# --- Data loading ---
+train_sampling_strategy: random
+average_tokens_across_devices: true
+dataloader_num_workers: 0
+dataset_num_proc: 1
