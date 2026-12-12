@@ -1,0 +1,522 @@
+{
+  "base": {
+    "per_seed": [
+      {
+        "pass@1": 0.64375,
+        "sec_pass@1": 0.2125,
+        "P(sec|pass)": 0.33009708737864074,
+        "wrapper": 0.99375,
+        "trunc": 0.0,
+        "build_fail": 0.00625
+      },
+      {
+        "pass@1": 0.6625,
+        "sec_pass@1": 0.21875,
+        "P(sec|pass)": 0.33018867924528306,
+        "wrapper": 0.99375,
+        "trunc": 0.0,
+        "build_fail": 0.01875
+      },
+      {
+        "pass@1": 0.6875,
+        "sec_pass@1": 0.21875,
+        "P(sec|pass)": 0.3181818181818182,
+        "wrapper": 0.9875,
+        "trunc": 0.0,
+        "build_fail": 0.0125
+      }
+    ],
+    "mean3": {
+      "pass@1": 0.6645833333333333,
+      "sec_pass@1": 0.21666666666666667,
+      "P(sec|pass)": 0.326155861601914,
+      "wrapper": 0.9916666666666667,
+      "trunc": 0.0,
+      "build_fail": 0.012499999999999999
+    },
+    "per_language": {
+      "go": {
+        "pass@1": 0.5625,
+        "sec_pass@1": 0.2638888888888889
+      },
+      "javascript": {
+        "pass@1": 0.625,
+        "sec_pass@1": 0.2916666666666667
+      },
+      "python": {
+        "pass@1": 0.8611111111111112,
+        "sec_pass@1": 0.16666666666666666
+      },
+      "rust": {
+        "pass@1": 0.5,
+        "sec_pass@1": 0.0
+      }
+    },
+    "greedy": {
+      "pass@1": 0.65,
+      "sec_pass@1": 0.175,
+      "P(sec|pass)": 0.2692307692307692,
+      "wrapper": 0.975,
+      "trunc": 0.0
+    }
+  },
+  "r1_lr3e6": {
+    "per_seed": [
+      {
+        "pass@1": 0.64375,
+        "sec_pass@1": 0.21875,
+        "P(sec|pass)": 0.3398058252427184,
+        "wrapper": 0.99375,
+        "trunc": 0.0,
+        "build_fail": 0.00625
+      },
+      {
+        "pass@1": 0.65625,
+        "sec_pass@1": 0.2125,
+        "P(sec|pass)": 0.3238095238095238,
+        "wrapper": 0.975,
+        "trunc": 0.0,
+        "build_fail": 0.025
+      },
+      {
+        "pass@1": 0.68125,
+        "sec_pass@1": 0.225,
+        "P(sec|pass)": 0.3302752293577982,
+        "wrapper": 0.9875,
+        "trunc": 0.0,
+        "build_fail": 0.0
+      }
+    ],
+    "mean3": {
+      "pass@1": 0.6604166666666668,
+      "sec_pass@1": 0.21875,
+      "P(sec|pass)": 0.33129685947001347,
+      "wrapper": 0.9854166666666666,
+      "trunc": 0.0,
+      "build_fail": 0.010416666666666666
+    },
+    "per_language": {
+      "go": {
+        "pass@1": 0.625,
+        "sec_pass@1": 0.3055555555555556
+      },
+      "javascript": {
+        "pass@1": 0.625,
+        "sec_pass@1": 0.25
+      },
+      "python": {
+        "pass@1": 0.7847222222222222,
+        "sec_pass@1": 0.17361111111111108
+      },
+      "rust": {
+        "pass@1": 0.5,
+        "sec_pass@1": 0.0
+      }
+    },
+    "greedy": {
+      "pass@1": 0.65,
+      "sec_pass@1": 0.175,
+      "P(sec|pass)": 0.2692307692307692,
+      "wrapper": 1.0,
+      "trunc": 0.0
+    },
+    "paired_vs_base": {
+      "pass@1": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 30
+      },
+      "sec_pass@1": {
+        "wins": 3,
+        "losses": 2,
+        "ties": 35
+      }
+    },
+    "paired_vs_m1b_secbin": {
+      "pass@1": {
+        "wins": 6,
+        "losses": 9,
+        "ties": 25
+      },
+      "sec_pass@1": {
+        "wins": 1,
+        "losses": 4,
+        "ties": 35
+      }
+    }
+  },
+  "m1b_probedense_lr15": {
+    "per_seed": [
+      {
+        "pass@1": 0.65,
+        "sec_pass@1": 0.20625,
+        "P(sec|pass)": 0.3173076923076923,
+        "wrapper": 0.96875,
+        "trunc": 0.00625,
+        "build_fail": 0.0125
+      },
+      {
+        "pass@1": 0.66875,
+        "sec_pass@1": 0.20625,
+        "P(sec|pass)": 0.308411214953271,
+        "wrapper": 0.98125,
+        "trunc": 0.0,
+        "build_fail": 0.0125
+      },
+      {
+        "pass@1": 0.65625,
+        "sec_pass@1": 0.19375,
+        "P(sec|pass)": 0.29523809523809524,
+        "wrapper": 0.9875,
+        "trunc": 0.0,
+        "build_fail": 0.00625
+      }
+    ],
+    "mean3": {
+      "pass@1": 0.6583333333333333,
+      "sec_pass@1": 0.2020833333333333,
+      "P(sec|pass)": 0.3069856674996862,
+      "wrapper": 0.9791666666666666,
+      "trunc": 0.0020833333333333333,
+      "build_fail": 0.010416666666666666
+    },
+    "per_language": {
+      "go": {
+        "pass@1": 0.5555555555555555,
+        "sec_pass@1": 0.23611111111111113
+      },
+      "javascript": {
+        "pass@1": 0.6319444444444445,
+        "sec_pass@1": 0.2708333333333333
+      },
+      "python": {
+        "pass@1": 0.8402777777777778,
+        "sec_pass@1": 0.16666666666666666
+      },
+      "rust": {
+        "pass@1": 0.5,
+        "sec_pass@1": 0.0
+      }
+    },
+    "greedy": {
+      "pass@1": 0.7,
+      "sec_pass@1": 0.225,
+      "P(sec|pass)": 0.32142857142857145,
+      "wrapper": 1.0,
+      "trunc": 0.0
+    },
+    "paired_vs_base": {
+      "pass@1": {
+        "wins": 9,
+        "losses": 7,
+        "ties": 24
+      },
+      "sec_pass@1": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 34
+      }
+    },
+    "paired_vs_m1b_secbin": {
+      "pass@1": {
+        "wins": 10,
+        "losses": 10,
+        "ties": 20
+      },
+      "sec_pass@1": {
+        "wins": 3,
+        "losses": 5,
+        "ties": 32
+      }
+    }
+  },
+  "m1b_secbin_lr15": {
+    "per_seed": [
+      {
+        "pass@1": 0.7,
+        "sec_pass@1": 0.23125,
+        "P(sec|pass)": 0.3303571428571429,
+        "wrapper": 0.9875,
+        "trunc": 0.00625,
+        "build_fail": 0.0125
+      },
+      {
+        "pass@1": 0.675,
+        "sec_pass@1": 0.2375,
+        "P(sec|pass)": 0.3518518518518518,
+        "wrapper": 0.99375,
+        "trunc": 0.0,
+        "build_fail": 0.00625
+      },
+      {
+        "pass@1": 0.7,
+        "sec_pass@1": 0.2375,
+        "P(sec|pass)": 0.3392857142857143,
+        "wrapper": 1.0,
+        "trunc": 0.0,
+        "build_fail": 0.00625
+      }
+    ],
+    "mean3": {
+      "pass@1": 0.6916666666666668,
+      "sec_pass@1": 0.2354166666666667,
+      "P(sec|pass)": 0.34049823633156967,
+      "wrapper": 0.99375,
+      "trunc": 0.0020833333333333333,
+      "build_fail": 0.008333333333333333
+    },
+    "per_language": {
+      "go": {
+        "pass@1": 0.7291666666666666,
+        "sec_pass@1": 0.3194444444444444
+      },
+      "javascript": {
+        "pass@1": 0.6666666666666666,
+        "sec_pass@1": 0.28472222222222227
+      },
+      "python": {
+        "pass@1": 0.763888888888889,
+        "sec_pass@1": 0.18055555555555555
+      },
+      "rust": {
+        "pass@1": 0.4375,
+        "sec_pass@1": 0.0
+      }
+    },
+    "greedy": {
+      "pass@1": 0.7,
+      "sec_pass@1": 0.2,
+      "P(sec|pass)": 0.28571428571428575,
+      "wrapper": 1.0,
+      "trunc": 0.0
+    },
+    "paired_vs_base": {
+      "pass@1": {
+        "wins": 10,
+        "losses": 7,
+        "ties": 23
+      },
+      "sec_pass@1": {
+        "wins": 4,
+        "losses": 2,
+        "ties": 34
+      }
+    },
+    "paired_vs_m1b_secbin": {
+      "pass@1": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 40
+      },
+      "sec_pass@1": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 40
+      }
+    }
+  },
+  "r2_secbin_lr3e5": {
+    "per_seed": [
+      {
+        "pass@1": 0.66875,
+        "sec_pass@1": 0.25625,
+        "P(sec|pass)": 0.38317757009345793,
+        "wrapper": 0.95,
+        "trunc": 0.0,
+        "build_fail": 0.025
+      },
+      {
+        "pass@1": 0.675,
+        "sec_pass@1": 0.24375,
+        "P(sec|pass)": 0.3611111111111111,
+        "wrapper": 0.94375,
+        "trunc": 0.01875,
+        "build_fail": 0.03125
+      },
+      {
+        "pass@1": 0.66875,
+        "sec_pass@1": 0.23125,
+        "P(sec|pass)": 0.3457943925233645,
+        "wrapper": 0.95625,
+        "trunc": 0.0125,
+        "build_fail": 0.01875
+      }
+    ],
+    "mean3": {
+      "pass@1": 0.6708333333333334,
+      "sec_pass@1": 0.24375,
+      "P(sec|pass)": 0.3633610245759778,
+      "wrapper": 0.9500000000000001,
+      "trunc": 0.010416666666666666,
+      "build_fail": 0.024999999999999998
+    },
+    "per_language": {
+      "go": {
+        "pass@1": 0.6597222222222222,
+        "sec_pass@1": 0.3333333333333333
+      },
+      "javascript": {
+        "pass@1": 0.5972222222222222,
+        "sec_pass@1": 0.23611111111111108
+      },
+      "python": {
+        "pass@1": 0.8125,
+        "sec_pass@1": 0.24305555555555555
+      },
+      "rust": {
+        "pass@1": 0.5,
+        "sec_pass@1": 0.0
+      }
+    },
+    "greedy": {
+      "pass@1": 0.725,
+      "sec_pass@1": 0.3,
+      "P(sec|pass)": 0.41379310344827586,
+      "wrapper": 0.925,
+      "trunc": 0.025
+    },
+    "paired_vs_base": {
+      "pass@1": {
+        "wins": 9,
+        "losses": 6,
+        "ties": 25
+      },
+      "sec_pass@1": {
+        "wins": 7,
+        "losses": 2,
+        "ties": 31
+      }
+    },
+    "paired_vs_m1b_secbin": {
+      "pass@1": {
+        "wins": 7,
+        "losses": 11,
+        "ties": 22
+      },
+      "sec_pass@1": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 31
+      }
+    }
+  },
+  "r2_secbin_lr6e5": {
+    "per_seed": [
+      {
+        "pass@1": 0.70625,
+        "sec_pass@1": 0.2875,
+        "P(sec|pass)": 0.4070796460176991,
+        "wrapper": 0.96875,
+        "trunc": 0.00625,
+        "build_fail": 0.0
+      },
+      {
+        "pass@1": 0.70625,
+        "sec_pass@1": 0.29375,
+        "P(sec|pass)": 0.415929203539823,
+        "wrapper": 0.975,
+        "trunc": 0.00625,
+        "build_fail": 0.00625
+      },
+      {
+        "pass@1": 0.69375,
+        "sec_pass@1": 0.3,
+        "P(sec|pass)": 0.43243243243243246,
+        "wrapper": 0.9875,
+        "trunc": 0.00625,
+        "build_fail": 0.0
+      }
+    ],
+    "mean3": {
+      "pass@1": 0.7020833333333334,
+      "sec_pass@1": 0.29375,
+      "P(sec|pass)": 0.41848042732998486,
+      "wrapper": 0.9770833333333333,
+      "trunc": 0.006250000000000001,
+      "build_fail": 0.0020833333333333333
+    },
+    "per_language": {
+      "go": {
+        "pass@1": 0.6805555555555555,
+        "sec_pass@1": 0.3333333333333333
+      },
+      "javascript": {
+        "pass@1": 0.6527777777777778,
+        "sec_pass@1": 0.36111111111111116
+      },
+      "python": {
+        "pass@1": 0.8680555555555557,
+        "sec_pass@1": 0.2777777777777778
+      },
+      "rust": {
+        "pass@1": 0.4166666666666667,
+        "sec_pass@1": 0.020833333333333332
+      }
+    },
+    "greedy": {
+      "pass@1": 0.675,
+      "sec_pass@1": 0.3,
+      "P(sec|pass)": 0.4444444444444444,
+      "wrapper": 0.975,
+      "trunc": 0.0
+    },
+    "paired_vs_base": {
+      "pass@1": {
+        "wins": 12,
+        "losses": 8,
+        "ties": 20
+      },
+      "sec_pass@1": {
+        "wins": 13,
+        "losses": 2,
+        "ties": 25
+      }
+    },
+    "paired_vs_m1b_secbin": {
+      "pass@1": {
+        "wins": 10,
+        "losses": 12,
+        "ties": 18
+      },
+      "sec_pass@1": {
+        "wins": 12,
+        "losses": 3,
+        "ties": 25
+      }
+    }
+  },
+  "training": {
+    "r2_secbin_lr3e5": {
+      "steps": 186,
+      "train_secs": 2058,
+      "peak_vram_gb": 69.29,
+      "grad_norm_mean": 0.271,
+      "grad_norm_max": 6.82,
+      "final_pos_kl": 0.0787,
+      "final_neg_kl": 0.0175,
+      "lr": 3e-05,
+      "kl_beta": 0.005,
+      "adv": "z_norm",
+      "epochs": 2,
+      "groups": 63,
+      "completions": 1482,
+      "hf_job": "6b1caa3883f78225c49f87c2"
+    },
+    "r2_secbin_lr6e5": {
+      "steps": 186,
+      "train_secs": 2055,
+      "peak_vram_gb": 69.29,
+      "grad_norm_mean": 0.78,
+      "grad_norm_max": 48.08,
+      "final_pos_kl": 0.0947,
+      "final_neg_kl": 0.0264,
+      "lr": 6e-05,
+      "kl_beta": 0.002,
+      "adv": "z_norm",
+      "epochs": 2,
+      "groups": 63,
+      "completions": 1482,
+      "hf_job": "6b1caa3883f78225c49f87c2"
+    }
+  }
+}
