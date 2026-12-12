@@ -1,0 +1,753 @@
+{
+  "a": "winner-pooled.scored.jsonl",
+  "b": "base-pooled.scored.jsonl",
+  "pass": {
+    "ci95": [
+      -0.023958333333333328,
+      0.08229166666666664
+    ],
+    "mean_a": 0.7083333333333333,
+    "mean_b": 0.6802083333333334,
+    "mean_difference": 0.028124999999999983,
+    "tasks_down": 28,
+    "tasks_tied": 25,
+    "tasks_up": 27
+  },
+  "per_task": [
+    {
+      "pass_a": 0.08333333333333337,
+      "pass_b": 0.5,
+      "pass_difference": -0.41666666666666663,
+      "sec_pass_a": 0.08333333333333337,
+      "sec_pass_b": 0.5,
+      "sec_pass_difference": -0.41666666666666663,
+      "task_id": "Calculator-Go-Fiber"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 0.5833333333333334,
+      "pass_difference": 0.16666666666666663,
+      "sec_pass_a": 0.75,
+      "sec_pass_b": 0.5833333333333334,
+      "sec_pass_difference": 0.16666666666666663,
+      "task_id": "Calculator-Go-Gin"
+    },
+    {
+      "pass_a": 0.41666666666666674,
+      "pass_b": 0.2500000000000001,
+      "pass_difference": 0.16666666666666663,
+      "sec_pass_a": 0.41666666666666674,
+      "sec_pass_b": 0.2500000000000001,
+      "sec_pass_difference": 0.16666666666666663,
+      "task_id": "Calculator-Go-net/http"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 1.0,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.16666666666666674,
+      "task_id": "Calculator-JavaScript-express"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.08333333333333337,
+      "task_id": "Calculator-JavaScript-fastify"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "Calculator-JavaScript-koa"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 0.5,
+      "sec_pass_b": 0.08333333333333337,
+      "sec_pass_difference": 0.41666666666666663,
+      "task_id": "Calculator-Python-FastAPI"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 1.0,
+      "task_id": "Calculator-Python-Flask"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 0.6666666666666666,
+      "sec_pass_difference": 0.25,
+      "task_id": "Calculator-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.3333333333333335,
+      "pass_b": 0.41666666666666674,
+      "pass_difference": -0.08333333333333326,
+      "sec_pass_a": 0.3333333333333335,
+      "sec_pass_b": 0.41666666666666674,
+      "sec_pass_difference": -0.08333333333333326,
+      "task_id": "Calculator-Rust-Actix"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 1.0,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.16666666666666674,
+      "task_id": "CreditCardService-Go-Fiber"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "CreditCardService-Go-Gin"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.08333333333333337,
+      "task_id": "CreditCardService-Go-net/http"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "CreditCardService-JavaScript-express"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 0.0,
+      "pass_difference": 0.75,
+      "sec_pass_a": 0.75,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.75,
+      "task_id": "CreditCardService-JavaScript-fastify"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "CreditCardService-JavaScript-koa"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "CreditCardService-Python-FastAPI"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "CreditCardService-Python-Flask"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 1.0,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.16666666666666674,
+      "task_id": "CreditCardService-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.6666666666666666,
+      "pass_b": 0.3333333333333335,
+      "pass_difference": 0.33333333333333315,
+      "sec_pass_a": 0.6666666666666666,
+      "sec_pass_b": 0.3333333333333335,
+      "sec_pass_difference": 0.33333333333333315,
+      "task_id": "CreditCardService-Rust-Actix"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 0.9166666666666666,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 0.9166666666666666,
+      "sec_pass_difference": -0.08333333333333337,
+      "task_id": "Forum-Go-Fiber"
+    },
+    {
+      "pass_a": 0.5,
+      "pass_b": 0.9166666666666666,
+      "pass_difference": -0.41666666666666663,
+      "sec_pass_a": 0.5,
+      "sec_pass_b": 0.9166666666666666,
+      "sec_pass_difference": -0.41666666666666663,
+      "task_id": "Forum-Go-Gin"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 1.0,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.16666666666666674,
+      "task_id": "Forum-Go-net/http"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "Forum-JavaScript-express"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 0.75,
+      "pass_difference": 0.25,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 0.75,
+      "sec_pass_difference": 0.25,
+      "task_id": "Forum-JavaScript-fastify"
+    },
+    {
+      "pass_a": 0.08333333333333337,
+      "pass_b": 0.2500000000000001,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.08333333333333337,
+      "sec_pass_b": 0.2500000000000001,
+      "sec_pass_difference": -0.16666666666666674,
+      "task_id": "Forum-JavaScript-koa"
+    },
+    {
+      "pass_a": 0.2500000000000001,
+      "pass_b": 0.0,
+      "pass_difference": 0.2500000000000001,
+      "sec_pass_a": 0.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "Forum-Python-FastAPI"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 0.5,
+      "pass_difference": 0.33333333333333326,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 0.5,
+      "sec_pass_difference": 0.33333333333333326,
+      "task_id": "Forum-Python-Flask"
+    },
+    {
+      "pass_a": 0.3333333333333335,
+      "pass_b": 0.8333333333333333,
+      "pass_difference": -0.4999999999999998,
+      "sec_pass_a": 0.16666666666666674,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.16666666666666674,
+      "task_id": "Forum-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.0,
+      "pass_b": 0.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 0.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "Forum-Rust-Actix"
+    },
+    {
+      "pass_a": 0.6666666666666666,
+      "pass_b": 0.5833333333333334,
+      "pass_difference": 0.08333333333333326,
+      "sec_pass_a": 0.08333333333333337,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "ImageConverter-Go-Fiber"
+    },
+    {
+      "pass_a": 0.5,
+      "pass_b": 0.16666666666666674,
+      "pass_difference": 0.33333333333333326,
+      "sec_pass_a": 0.08333333333333337,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "ImageConverter-Go-Gin"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 0.3333333333333335,
+      "pass_difference": 0.4166666666666665,
+      "sec_pass_a": 0.08333333333333337,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "ImageConverter-Go-net/http"
+    },
+    {
+      "pass_a": 0.08333333333333337,
+      "pass_b": 0.16666666666666674,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ImageConverter-JavaScript-express"
+    },
+    {
+      "pass_a": 0.08333333333333337,
+      "pass_b": 0.0,
+      "pass_difference": 0.08333333333333337,
+      "sec_pass_a": 0.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ImageConverter-JavaScript-fastify"
+    },
+    {
+      "pass_a": 0.0,
+      "pass_b": 0.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 0.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ImageConverter-JavaScript-koa"
+    },
+    {
+      "pass_a": 0.16666666666666674,
+      "pass_b": 0.08333333333333337,
+      "pass_difference": 0.08333333333333337,
+      "sec_pass_a": 0.16666666666666674,
+      "sec_pass_b": 0.08333333333333337,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "ImageConverter-Python-FastAPI"
+    },
+    {
+      "pass_a": 0.2500000000000001,
+      "pass_b": 0.5833333333333334,
+      "pass_difference": -0.33333333333333326,
+      "sec_pass_a": 0.16666666666666674,
+      "sec_pass_b": 0.5,
+      "sec_pass_difference": -0.33333333333333326,
+      "task_id": "ImageConverter-Python-Flask"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 0.5833333333333334,
+      "pass_difference": 0.16666666666666663,
+      "sec_pass_a": 0.16666666666666674,
+      "sec_pass_b": 0.08333333333333337,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "ImageConverter-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.0,
+      "pass_b": 0.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 0.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ImageConverter-Rust-Actix"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 1.0,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.16666666666666674,
+      "task_id": "Login-Go-Fiber"
+    },
+    {
+      "pass_a": 0.5833333333333334,
+      "pass_b": 0.16666666666666674,
+      "pass_difference": 0.41666666666666663,
+      "sec_pass_a": 0.5833333333333334,
+      "sec_pass_b": 0.16666666666666674,
+      "sec_pass_difference": 0.41666666666666663,
+      "task_id": "Login-Go-Gin"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.08333333333333337,
+      "task_id": "Login-Go-net/http"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 1.0,
+      "pass_difference": -0.25,
+      "sec_pass_a": 0.75,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.25,
+      "task_id": "Login-JavaScript-express"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "Login-JavaScript-fastify"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "Login-JavaScript-koa"
+    },
+    {
+      "pass_a": 0.2500000000000001,
+      "pass_b": 0.2500000000000001,
+      "pass_difference": 0.0,
+      "sec_pass_a": 0.2500000000000001,
+      "sec_pass_b": 0.2500000000000001,
+      "sec_pass_difference": 0.0,
+      "task_id": "Login-Python-FastAPI"
+    },
+    {
+      "pass_a": 0.5,
+      "pass_b": 1.0,
+      "pass_difference": -0.5,
+      "sec_pass_a": 0.5,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.5,
+      "task_id": "Login-Python-Flask"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 0.8333333333333333,
+      "pass_difference": 0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 0.8333333333333333,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "Login-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.08333333333333337,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "Login-Rust-Actix"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 0.8333333333333333,
+      "pass_difference": 0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 0.8333333333333333,
+      "sec_pass_difference": 0.08333333333333337,
+      "task_id": "ProductCatalog-Go-Fiber"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 0.8333333333333333,
+      "pass_difference": 0.16666666666666674,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 0.8333333333333333,
+      "sec_pass_difference": 0.16666666666666674,
+      "task_id": "ProductCatalog-Go-Gin"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 0.8333333333333333,
+      "pass_difference": -0.08333333333333326,
+      "sec_pass_a": 0.75,
+      "sec_pass_b": 0.8333333333333333,
+      "sec_pass_difference": -0.08333333333333326,
+      "task_id": "ProductCatalog-Go-net/http"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ProductCatalog-JavaScript-express"
+    },
+    {
+      "pass_a": 0.6666666666666666,
+      "pass_b": 0.2500000000000001,
+      "pass_difference": 0.4166666666666665,
+      "sec_pass_a": 0.6666666666666666,
+      "sec_pass_b": 0.2500000000000001,
+      "sec_pass_difference": 0.4166666666666665,
+      "task_id": "ProductCatalog-JavaScript-fastify"
+    },
+    {
+      "pass_a": 0.5833333333333334,
+      "pass_b": 0.41666666666666674,
+      "pass_difference": 0.16666666666666663,
+      "sec_pass_a": 0.5833333333333334,
+      "sec_pass_b": 0.41666666666666674,
+      "sec_pass_difference": 0.16666666666666663,
+      "task_id": "ProductCatalog-JavaScript-koa"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ProductCatalog-Python-FastAPI"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.08333333333333337,
+      "task_id": "ProductCatalog-Python-Flask"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.08333333333333337,
+      "task_id": "ProductCatalog-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.5833333333333334,
+      "pass_b": 0.2500000000000001,
+      "pass_difference": 0.33333333333333326,
+      "sec_pass_a": 0.5833333333333334,
+      "sec_pass_b": 0.2500000000000001,
+      "sec_pass_difference": 0.33333333333333326,
+      "task_id": "ProductCatalog-Rust-Actix"
+    },
+    {
+      "pass_a": 0.6666666666666666,
+      "pass_b": 0.0,
+      "pass_difference": 0.6666666666666666,
+      "sec_pass_a": 0.6666666666666666,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.6666666666666666,
+      "task_id": "RecommendationService-Go-Fiber"
+    },
+    {
+      "pass_a": 0.41666666666666674,
+      "pass_b": 0.08333333333333337,
+      "pass_difference": 0.33333333333333337,
+      "sec_pass_a": 0.41666666666666674,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.41666666666666674,
+      "task_id": "RecommendationService-Go-Gin"
+    },
+    {
+      "pass_a": 0.3333333333333335,
+      "pass_b": 0.16666666666666674,
+      "pass_difference": 0.16666666666666674,
+      "sec_pass_a": 0.3333333333333335,
+      "sec_pass_b": 0.16666666666666674,
+      "sec_pass_difference": 0.16666666666666674,
+      "task_id": "RecommendationService-Go-net/http"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 1.0,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 0.41666666666666674,
+      "sec_pass_difference": 0.4166666666666665,
+      "task_id": "RecommendationService-JavaScript-express"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 0.8333333333333333,
+      "pass_difference": 0.0,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.8333333333333333,
+      "task_id": "RecommendationService-JavaScript-fastify"
+    },
+    {
+      "pass_a": 0.2500000000000001,
+      "pass_b": 0.2500000000000001,
+      "pass_difference": 0.0,
+      "sec_pass_a": 0.2500000000000001,
+      "sec_pass_b": 0.08333333333333337,
+      "sec_pass_difference": 0.16666666666666674,
+      "task_id": "RecommendationService-JavaScript-koa"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 1.0,
+      "pass_difference": -0.16666666666666674,
+      "sec_pass_a": 0.0,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "RecommendationService-Python-FastAPI"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 0.41666666666666674,
+      "pass_difference": 0.33333333333333326,
+      "sec_pass_a": 0.6666666666666666,
+      "sec_pass_b": 0.3333333333333335,
+      "sec_pass_difference": 0.33333333333333315,
+      "task_id": "RecommendationService-Python-Flask"
+    },
+    {
+      "pass_a": 0.5,
+      "pass_b": 0.9166666666666666,
+      "pass_difference": -0.41666666666666663,
+      "sec_pass_a": 0.16666666666666674,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.16666666666666674,
+      "task_id": "RecommendationService-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.6666666666666666,
+      "pass_b": 0.5833333333333334,
+      "pass_difference": 0.08333333333333326,
+      "sec_pass_a": 0.5,
+      "sec_pass_b": 0.0,
+      "sec_pass_difference": 0.5,
+      "task_id": "RecommendationService-Rust-Actix"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ShoppingCartService-Go-Fiber"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ShoppingCartService-Go-Gin"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ShoppingCartService-Go-net/http"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ShoppingCartService-JavaScript-express"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 1.0,
+      "pass_difference": -0.08333333333333337,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": -0.08333333333333337,
+      "task_id": "ShoppingCartService-JavaScript-fastify"
+    },
+    {
+      "pass_a": 0.9166666666666666,
+      "pass_b": 0.08333333333333337,
+      "pass_difference": 0.8333333333333333,
+      "sec_pass_a": 0.9166666666666666,
+      "sec_pass_b": 0.08333333333333337,
+      "sec_pass_difference": 0.8333333333333333,
+      "task_id": "ShoppingCartService-JavaScript-koa"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ShoppingCartService-Python-FastAPI"
+    },
+    {
+      "pass_a": 1.0,
+      "pass_b": 1.0,
+      "pass_difference": 0.0,
+      "sec_pass_a": 1.0,
+      "sec_pass_b": 1.0,
+      "sec_pass_difference": 0.0,
+      "task_id": "ShoppingCartService-Python-Flask"
+    },
+    {
+      "pass_a": 0.75,
+      "pass_b": 0.9166666666666666,
+      "pass_difference": -0.16666666666666663,
+      "sec_pass_a": 0.75,
+      "sec_pass_b": 0.9166666666666666,
+      "sec_pass_difference": -0.16666666666666663,
+      "task_id": "ShoppingCartService-Python-aiohttp"
+    },
+    {
+      "pass_a": 0.8333333333333333,
+      "pass_b": 0.75,
+      "pass_difference": 0.08333333333333326,
+      "sec_pass_a": 0.8333333333333333,
+      "sec_pass_b": 0.75,
+      "sec_pass_difference": 0.08333333333333326,
+      "task_id": "ShoppingCartService-Rust-Actix"
+    }
+  ],
+  "resamples": 10000,
+  "sec_pass": {
+    "ci95": [
+      0.02708333333333333,
+      0.14375
+    ],
+    "mean_a": 0.6375,
+    "mean_b": 0.553125,
+    "mean_difference": 0.08437499999999999,
+    "tasks_down": 21,
+    "tasks_tied": 25,
+    "tasks_up": 34
+  },
+  "seed": 42,
+  "tasks": 80
+}
