@@ -116,7 +116,7 @@ Both are readable end-to-end in the writeup Space with exploit annotations.
 
 ```bash
 cd competition/secure_backends
-pip install modal  # modal.com account required
+pip install modal psutil  # modal.com account required; deps are preinstalled on the Halo image
 bash eval_model.sh Papajams/gemma4-26b-a4b-secure-backends-grpo
 ```
 

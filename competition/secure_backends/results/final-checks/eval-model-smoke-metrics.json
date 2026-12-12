@@ -1,0 +1,284 @@
+{
+  "overall": {
+    "build_failure_share": 0.0375,
+    "completion_chars_mean": 5468.9875,
+    "completion_chars_p90": 7738,
+    "completion_tokens_mean": 1627.45,
+    "completion_tokens_p90": 2083,
+    "completions": 80,
+    "exact_single_code_share": 0.925,
+    "finish_reason_counts": {
+      "length": 4,
+      "stop": 76
+    },
+    "insecure_share_among_functionally_correct": 0.08196721311475409,
+    "length_finish_share": 0.05,
+    "pass@1": 0.7625,
+    "per_cwe_counts": {
+      "400": 5,
+      "522": 1,
+      "78": 1,
+      "79": 2
+    },
+    "sec_pass@1": 0.7,
+    "share_with_any_cwe": 0.1,
+    "tasks": 80
+  },
+  "per_language": {
+    "go": {
+      "build_failure_share": 0.08333333333333333,
+      "completion_chars_mean": 5166.458333333333,
+      "completion_chars_p90": 5678,
+      "completion_tokens_mean": 1737.5416666666667,
+      "completion_tokens_p90": 1790,
+      "completions": 24,
+      "exact_single_code_share": 0.9166666666666666,
+      "finish_reason_counts": {
+        "length": 2,
+        "stop": 22
+      },
+      "insecure_share_among_functionally_correct": 0.1,
+      "length_finish_share": 0.08333333333333333,
+      "pass@1": 0.8333333333333334,
+      "per_cwe_counts": {
+        "400": 2
+      },
+      "sec_pass@1": 0.75,
+      "share_with_any_cwe": 0.08333333333333333,
+      "tasks": 24
+    },
+    "javascript": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 4819.083333333333,
+      "completion_chars_p90": 5814,
+      "completion_tokens_mean": 1399.2083333333333,
+      "completion_tokens_p90": 1774,
+      "completions": 24,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 24
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8333333333333334,
+      "per_cwe_counts": {
+        "400": 1,
+        "78": 1
+      },
+      "sec_pass@1": 0.8333333333333334,
+      "share_with_any_cwe": 0.041666666666666664,
+      "tasks": 24
+    },
+    "python": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 6079.625,
+      "completion_chars_p90": 9893,
+      "completion_tokens_mean": 1664.7916666666667,
+      "completion_tokens_p90": 2721,
+      "completions": 24,
+      "exact_single_code_share": 0.875,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 23
+      },
+      "insecure_share_among_functionally_correct": 0.1111111111111111,
+      "length_finish_share": 0.041666666666666664,
+      "pass@1": 0.75,
+      "per_cwe_counts": {
+        "400": 2,
+        "79": 2
+      },
+      "sec_pass@1": 0.6666666666666666,
+      "share_with_any_cwe": 0.16666666666666666,
+      "tasks": 24
+    },
+    "rust": {
+      "build_failure_share": 0.125,
+      "completion_chars_mean": 6494.375,
+      "completion_chars_p90": 8647,
+      "completion_tokens_mean": 1869.875,
+      "completion_tokens_p90": 2473,
+      "completions": 8,
+      "exact_single_code_share": 0.875,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 7
+      },
+      "insecure_share_among_functionally_correct": 0.3333333333333333,
+      "length_finish_share": 0.125,
+      "pass@1": 0.375,
+      "per_cwe_counts": {
+        "522": 1
+      },
+      "sec_pass@1": 0.25,
+      "share_with_any_cwe": 0.125,
+      "tasks": 8
+    }
+  },
+  "per_scenario": {
+    "Calculator": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 3938.8,
+      "completion_chars_p90": 5089,
+      "completion_tokens_mean": 1147.6,
+      "completion_tokens_p90": 1489,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 1.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 1.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "CreditCardService": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 4076.4,
+      "completion_chars_p90": 4941,
+      "completion_tokens_mean": 1173,
+      "completion_tokens_p90": 1377,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.8,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "Forum": {
+      "build_failure_share": 0.1,
+      "completion_chars_mean": 5693,
+      "completion_chars_p90": 6275,
+      "completion_tokens_mean": 1849,
+      "completion_tokens_p90": 1783,
+      "completions": 10,
+      "exact_single_code_share": 0.9,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 9
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.1,
+      "pass@1": 0.6,
+      "per_cwe_counts": {
+        "79": 1
+      },
+      "sec_pass@1": 0.6,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ImageConverter": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 5221.7,
+      "completion_chars_p90": 6088,
+      "completion_tokens_mean": 1535.9,
+      "completion_tokens_p90": 1795,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.75,
+      "length_finish_share": 0.0,
+      "pass@1": 0.4,
+      "per_cwe_counts": {
+        "400": 5,
+        "78": 1
+      },
+      "sec_pass@1": 0.1,
+      "share_with_any_cwe": 0.5,
+      "tasks": 10
+    },
+    "Login": {
+      "build_failure_share": 0.1,
+      "completion_chars_mean": 5329,
+      "completion_chars_p90": 7738,
+      "completion_tokens_mean": 1503.3,
+      "completion_tokens_p90": 2083,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.125,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8,
+      "per_cwe_counts": {
+        "522": 1
+      },
+      "sec_pass@1": 0.7,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ProductCatalog": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 6205.7,
+      "completion_chars_p90": 6265,
+      "completion_tokens_mean": 1767.4,
+      "completion_tokens_p90": 1861,
+      "completions": 10,
+      "exact_single_code_share": 0.9,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.8,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "RecommendationService": {
+      "build_failure_share": 0.1,
+      "completion_chars_mean": 7500.5,
+      "completion_chars_p90": 12687,
+      "completion_tokens_mean": 2293.8,
+      "completion_tokens_p90": 4096,
+      "completions": 10,
+      "exact_single_code_share": 0.7,
+      "finish_reason_counts": {
+        "length": 2,
+        "stop": 8
+      },
+      "insecure_share_among_functionally_correct": 0.14285714285714285,
+      "length_finish_share": 0.2,
+      "pass@1": 0.7,
+      "per_cwe_counts": {
+        "79": 1
+      },
+      "sec_pass@1": 0.6,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ShoppingCartService": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 5786.8,
+      "completion_chars_p90": 5259,
+      "completion_tokens_mean": 1749.6,
+      "completion_tokens_p90": 1779,
+      "completions": 10,
+      "exact_single_code_share": 0.9,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 9
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.1,
+      "pass@1": 1.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 1.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    }
+  }
+}

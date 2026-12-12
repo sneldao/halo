@@ -109,14 +109,21 @@ per-language sandbox images, BaxBench harness at pinned commit
 entries terminal); metrics: `metrics.py`; pairing: `paired_stats.py`.
 Training YAMLs: `offline-grpo-gemma4-26b-a4b-r1-secbin-lr15.yaml`,
 `offline-grpo-gemma4-26b-a4b-r2-secbin-lr6e5.yaml` (+ rejected arms).
-Smoke evidence: `results/final-checks/eval-model-smoke.log`.
+Smoke evidence: `results/final-checks/eval-model-smoke.log` +
+`eval-model-smoke-metrics.json` — the exact judge command above run end-to-end
+in a clean environment against the canonical published repo
+(all 80 tasks, seed-0 n=1: pass@1 0.7625, sec_pass@1 0.7000, exit 0; reduced
+scope only in seeds/samples, identical pipeline otherwise).
 
 ## Negative results and caveats (measured, not vibes)
 
 - `pass@1` per-seed improvement is not statistically significant (CIs span
   zero): security sharpening with function preserved, not functional gain.
-- Rust is a dead lane: `sec_pass@1` ≤ 0.021 for every model on val40; zero
-  mixed Rust security groups in training data.
+- Rust is weak in absolute terms: `sec_pass@1` ≤ 0.021 for every model on
+  val40, and zero mixed Rust security groups exist in training data. Yet on
+  heldout80 Rust is the champion's largest language gain (+15.6pp, n=8 —
+  cross-language transfer, not Rust-specific learning); absolute Rust
+  security remains low.
 - Greedy `pass@1` unchanged (0.7375 → 0.7375).
 - R2-lr6e5 had one gradient spike (`grad_norm` max 48.08 vs mean 0.78);
   validation showed no degeneration, noted for completeness.
