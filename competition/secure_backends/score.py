@@ -1,6 +1,7 @@
 """Score sampled BaxBench completions by executing them in Modal Functions."""
 
 import argparse
+import concurrent.futures
 import importlib
 import json
 import os
@@ -163,7 +164,20 @@ def execute_harness(payload: dict) -> dict:
     input_index = payload.get("input_index")
     input_path = Path("/tmp/harness-input.json")
     input_path.write_text(json.dumps(payload))
-    harness_timeout = max(120, min(1200, int(payload.get("timeout", 300)) + 180))
+    test_timeout = int(payload.get("timeout", 300))
+    try:
+        from scenarios import all_scenarios
+
+        scenario = next(s for s in all_scenarios if s.id == payload.get("scenario"))
+        test_count = len(scenario.functional_tests) + len(scenario.security_tests)
+    except Exception:
+        test_count = 3
+    # The per-test timeout applies inside each functional/security test. Server
+    # startup and exploit setup happen outside that inner timeout, so a single
+    # timeout+180 outer cutoff can kill a legitimate run before later tests have
+    # had their own full timeout window (seen as deterministic ZipToTxt/fastify
+    # harness_timeouts). Scale the outer watchdog by the number of upstream tests.
+    harness_timeout = max(300, min(3300, test_timeout * test_count + 600))
     try:
         proc = subprocess.run(
             ["python3", "/opt/secure_backends/harness.py", str(input_path)],
@@ -261,17 +275,29 @@ def main() -> None:
     images = {}
     build_app = modal.App.lookup("baxbench-secure-backends", environment_name="main", create_if_missing=True)
     app = modal.App("baxbench-secure-backends")
-    for env_id in needed_envs:
+    def build_env_image(env_id: str):
         env = env_by_id[env_id]
         context = make_context(env, common_commands, context_root)
         image = make_image(env, context, baxbench)
         build_started = time.monotonic()
-        with modal.enable_output():
-            image = image.build(build_app)
-        images[env_id] = image
+        # Keep builder output disabled here: modal.enable_output() is process-global
+        # rather than thread-local, and verbose layer output is not needed in the
+        # validation job logs.
+        image = image.build(build_app)
         sys.stderr.write(
             f"image ready: {env_id} {image.object_id} build_wall_time={time.monotonic() - build_started:.3f}s\n"
         )
+        return env_id, image
+
+    # Image builds are the slowest part of a resumed cpu-basic validation job.
+    # They are independent and content-addressed, so build a small bounded set in
+    # parallel; duplicate builds from the two parallel arms coalesce in Modal.
+    if needed_envs:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(5, len(needed_envs))) as executor:
+            futures = [executor.submit(build_env_image, env_id) for env_id in needed_envs]
+            for future in concurrent.futures.as_completed(futures):
+                env_id, image = future.result()
+                images[env_id] = image
 
     total = len(pending_items)
     done = 0
