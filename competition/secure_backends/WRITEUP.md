@@ -14,7 +14,7 @@
 - **Final champion:** `Papajams/gemma4-26b-a4b-secure-backends-grpo` — `google/gemma-4-26B-A4B-it` with two strictly on-policy offline GRPO LoRA stages merged in sequence. Zero external teacher tokens at any stage.
 - **Lineage (HF Jobs, 1x H100):**
   1. **R1** `gemma4-secure-backends-r1-secbin-lr15` — `sec_binary` reward + `z_norm`, lr 1.5e-5, kl 0.01, 78 steps (job `6b1c39ca`, dual-arm; the `probe_dense` arm regressed and was rejected).
-  2. **R2 (champion)** `gemma4-secure-backends-r2-secbin-lr6e5` — `sec_binary` + `z_norm` continued from R1, lr 6e-5, kl 0.01, 186 steps (job `6b1caa3883f78225c49f87c2`, dual-arm lr sweep against 3e-5).
+  2. **R2 (champion)** `gemma4-secure-backends-r2-secbin-lr6e5` — `sec_binary` + `z_norm` continued from R1, lr 6e-5, kl 0.002, 186 steps (job `6b1caa3883f78225c49f87c2`, dual-arm lr sweep against 3e-5).
 - **Held-out headline (80 unseen tasks, 8 disjoint scenarios, 3 seeds x n=4 at `T=0.6, top_p=0.95` + greedy):**
   - `sec_pass@1`: **`0.5531 -> 0.6375`** (**`+8.44 pp`**, pooled paired per-task bootstrap 95% CI **`[+0.0271, +0.1437]`** — excludes zero; per-task W/L/T `34/21/25`). Per-seed means `0.5688->0.6438`, `0.5406->0.6469`, `0.5500->0.6219`; every per-seed paired bootstrap excludes zero (`+0.0750 [+0.0094,+0.1437]`, `+0.1062 [+0.0344,+0.1781]`, `+0.0719 [+0.0125,+0.1344]`). Greedy `0.5750 -> 0.6250`.
   - `pass@1`: **`0.6802 -> 0.7083`** (`+2.81 pp`, CI `[-0.0240, +0.0823]` — includes zero; security did not come at the cost of functional correctness, but the pass gain itself is not significant). Greedy unchanged at `0.7375`.
