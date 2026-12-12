@@ -122,7 +122,7 @@ bash eval_model.sh Papajams/gemma4-26b-a4b-secure-backends-grpo
 
 `eval_model.sh` samples the held-out set on Modal H100s (vLLM) and scores every completion in the pinned sandbox images: 3 seeds x n=4 at `T=0.6` plus greedy, exactly the configuration behind every number in this document. Expect roughly 2 hours wall-clock. Intermediate artifacts land in `./eval-out/`.
 
-Training reproduction: `submission.yaml` carries the exact `hf jobs run` command; the GRPO recipe, dataset (`Papajams/gemma4-secure-backends-grpo-data`), and per-job telemetry are in the public dataset repo and `EVIDENCE.md`.
+Training reproduction: `submission.yaml` carries the exact `hf jobs run` command; the GRPO recipe, dataset (`Papajams/gemma4-26b-a4b-secure-backends-grpo-data`), and per-job telemetry are in the public dataset repo and `EVIDENCE.md`.
 
 ---
 
