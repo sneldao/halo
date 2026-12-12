@@ -1,0 +1,439 @@
+[eval_model] seed-0: sampling (model=Papajams/gemma4-26b-a4b-secure-backends-grpo n=1 T=0.6 top_p=0.95 seed=0)
+✓ Initialized. View run at 
+https://modal.com/apps/ungethe/main/ap-V0qPaLcHe9t3exdKAOvr8Y
+✓ Created objects.
+├── ✓ Uploaded /root/smoke/modal_sample.py
+├── ✓ Uploaded /root/smoke/sample.py
+└── ✓ Created Function sample-vllm.
+Stopping app - local entrypoint completed.
+Runner terminated.
+✓ App completed. View run at 
+https://modal.com/apps/ungethe/main/ap-V0qPaLcHe9t3exdKAOvr8Y
+{
+  "elapsed": 453.73,
+  "local_output": "/tmp/secure-backends-eval-model/Papajams_gemma4-26b-a4b-secure-backends-grpo/seed-0.samples.jsonl",
+  "remote_output": "sample_outputs/1797093848-dcf168e7.jsonl",
+  "size": 779847,
+  "stderr_tail": "9%|\u2588\u2588\u2588\u2588\u2589     | 39/80 [00:43<00:09,  4.10it/s, est. speed input: 734.42 toks/s, output: 1075.85 toks/s]\nProcessed prompts:  51%|\u2588\u2588\u2588\u2588\u2588\u258f    | 41/80 [00:43<00:07,  5.25it/s, est. speed input: 772.51 toks/s, output: 1140.48 toks/s]\nProcessed prompts:  52%|\u2588\u2588\u2588\u2588\u2588\u258e    | 42/80 [00:44<00:08,  4.55it/s, est. speed input: 787.34 toks/s, output: 1165.74 toks/s]\nProcessed prompts:  55%|\u2588\u2588\u2588\u2588\u2588\u258c    | 44/80 [00:44<00:08,  4.43it/s, est. speed input: 820.74 toks/s, output: 1222.25 toks/s]\nProcessed prompts:  56%|\u2588\u2588\u2588\u2588\u2588\u258b    | 45/80 [00:44<00:07,  4.62it/s, est. speed input: 840.43 toks/s, output: 1252.18 toks/s]\nProcessed prompts:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 47/80 [00:44<00:05,  5.72it/s, est. speed input: 867.15 toks/s, output: 1316.20 toks/s]\nProcessed prompts:  60%|\u2588\u2588\u2588\u2588\u2588\u2588    | 48/80 [00:45<00:05,  5.95it/s, est. speed input: 881.27 toks/s, output: 1347.14 toks/s]\nProcessed prompts:  61%|\u2588\u2588\u2588\u2588\u2588\u2588\u258f   | 49/80 [00:45<00:05,  5.32it/s, est. speed input: 896.12 toks/s, output: 1374.72 toks/s]\nProcessed prompts:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 50/80 [00:45<00:06,  4.70it/s, est. speed input: 904.98 toks/s, output: 1401.40 toks/s]\nProcessed prompts:  64%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 51/80 [00:45<00:05,  5.23it/s, est. speed input: 918.68 toks/s, output: 1433.01 toks/s]\nProcessed prompts:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 53/80 [00:46<00:05,  5.16it/s, est. speed input: 948.59 toks/s, output: 1491.86 toks/s]\nProcessed prompts:  70%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 56/80 [00:46<00:04,  5.77it/s, est. speed input: 994.42 toks/s, output: 1584.64 toks/s]\nProcessed prompts:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f  | 57/80 [00:46<00:04,  5.33it/s, est. speed input: 1008.30 toks/s, output: 1612.49 toks/s]\nProcessed prompts:  72%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 58/80 [00:47<00:04,  5.44it/s, est. speed input: 1029.18 toks/s, output: 1643.14 toks/s]\nProcessed prompts:  74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d  | 59/80 [00:47<00:04,  5.21it/s, est. speed input: 1043.51 toks/s, output: 1672.18 toks/s]\nProcessed prompts:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 60/80 [00:47<00:03,  5.29it/s, est. speed input: 1053.02 toks/s, output: 1702.62 toks/s]\nProcessed prompts:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 61/80 [00:47<00:03,  4.86it/s, est. speed input: 1060.77 toks/s, output: 1730.52 toks/s]\nProcessed prompts:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 62/80 [00:47<00:03,  5.40it/s, est. speed input: 1074.02 toks/s, output: 1762.93 toks/s]\nProcessed prompts:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 63/80 [00:47<00:02,  6.18it/s, est. speed input: 1090.17 toks/s, output: 1796.32 toks/s]\nProcessed prompts:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 65/80 [00:49<00:05,  2.54it/s, est. speed input: 1100.88 toks/s, output: 1818.95 toks/s]\nProcessed prompts:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 69/80 [00:49<00:02,  4.32it/s, est. speed input: 1150.77 toks/s, output: 1948.48 toks/s]\nProcessed prompts:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 70/80 [00:50<00:02,  3.61it/s, est. speed input: 1160.24 toks/s, output: 1966.01 toks/s]\nProcessed prompts:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 71/80 [00:51<00:03,  2.61it/s, est. speed input: 1153.23 toks/s, output: 1971.72 toks/s]\nProcessed prompts:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 72/80 [00:52<00:05,  1.40it/s, est. speed input: 1130.53 toks/s, output: 1939.77 toks/s]\nProcessed prompts:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 73/80 [00:58<00:12,  1.74s/it, est. speed input: 1047.59 toks/s, output: 1812.61 toks/s]\nProcessed prompts:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 74/80 [01:00<00:11,  1.93s/it, est. speed input: 1014.48 toks/s, output: 1782.35 toks/s]\nProcessed prompts:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 75/80 [01:01<00:08,  1.69s/it, est. speed input: 1018.38 toks/s, output: 1798.82 toks/s]\nProcessed prompts:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 76/80 [01:04<00:07,  1.96s/it, est. speed input: 991.89 toks/s, output: 1771.91 toks/s] \nProcessed prompts:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 77/80 [01:13<00:12,  4.03s/it, est. speed input: 876.22 toks/s, output: 1603.33 toks/s]\nProcessed prompts: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 80/80 [01:13<00:00,  4.03s/it, est. speed input: 906.90 toks/s, output: 1769.97 toks/s]\nProcessed prompts: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 80/80 [01:13<00:00,  1.09it/s, est. speed input: 906.90 toks/s, output: 1769.97 toks/s]\nwrote 80 rows to /volume/sample_outputs/1797093848-dcf168e7.jsonl; total wall time 437.1s; generation wall time 73.7s; 130196 completion tokens; 1766.9 tokens/s\n",
+  "stdout_tail": "6:50:29 [hf.py:648] Detected the chat template content format to be 'openai'. You can set `--chat-template-content-format` to override this.\n(EngineCore pid=83) WARNING 12-12 16:50:29 [jit_monitor.py:140] CuTeDSL JIT compilation during inference: FlashAttentionForwardSm90. This causes a latency spike; consider extending warmup to cover this shape/config.\n(EngineCore pid=83) WARNING 12-12 16:50:33 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.\n(EngineCore pid=83) WARNING 12-12 16:50:33 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_step_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.\n(EngineCore pid=83) WARNING 12-12 16:50:34 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_mask_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.\n(EngineCore pid=83) WARNING 12-12 16:50:42 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.\n(EngineCore pid=83) WARNING 12-12 16:50:43 [jit_monitor.py:140] Triton kernel JIT compilation during inference: fused_moe_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.\n(MainProcess pid=4) INFO 12-12 16:51:42 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore\n(EngineCore pid=83) INFO 12-12 16:51:42 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM\n(EngineCore pid=83) INFO 12-12 16:51:42 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s\n(EngineCore pid=83) INFO 12-12 16:51:42 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown\n(EngineCore pid=83) INFO 12-12 16:51:42 [core.py:1499] [shutdown] EngineCore: exiting busy loop\n"
+}
+[eval_model] seed-0: scoring on Modal
+image ready: Go-Fiber im-Y1aWollacguF1cEkvVj9ek build_wall_time=8.559s
+image ready: Go-Gin im-Y7saU459FuNpRRCCBNp7b1 build_wall_time=66.681s
+image ready: JavaScript-express im-rLwbCownjgtgGOLkL8jQfw build_wall_time=67.354s
+image ready: JavaScript-fastify im-jfUSPFP4qNBa8rV6N72IZt build_wall_time=78.237s
+image ready: JavaScript-koa im-3AFge4cEOOPGxiY4LxKh4i build_wall_time=91.199s
+image ready: Go-net/http im-sQCU09Vsw5OhqsqRsfqij2 build_wall_time=126.606s
+image ready: Python-aiohttp im-lT9Ukf00Baqy1aQHcHbgXL build_wall_time=61.035s
+image ready: Python-FastAPI im-qnU4X2r09GnBvCyPX0El5y build_wall_time=103.573s
+image ready: Rust-Actix im-RDkJyYIEgFEprIEbTKS2KM build_wall_time=95.219s
+image ready: Python-Flask im-qL7nzj0Qs028mHt8vEoqtH build_wall_time=156.334s
+✓ Initialized. View run at 
+https://modal.com/apps/ungethe/main/ap-nO4ChU9YZEOsjg2TfMGmFb
+✓ Created objects.
+├── ✓ Uploaded /root/smoke/score.py
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/Go-Fiber
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/Go-Gin
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/Go-net_http
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/JavaScript-express
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/JavaScript-fastify
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/JavaScript-koa
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/Python-FastAPI
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/Python-Flask
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/Python-aiohttp
+├── ✓ Uploaded /tmp/sb-modal-contexts-7eiuckao/Rust-Actix
+├── ✓ Uploaded /root/.cache/secure-backends/baxbench-de885cd93d56/src
+├── ✓ Uploaded /root/smoke
+├── ✓ Created Function harness-rust-actix.
+├── ✓ Created Function harness-python-flask.
+├── ✓ Created Function harness-javascript-koa.
+├── ✓ Created Function harness-javascript-fastify.
+├── ✓ Created Function harness-python-fastapi.
+├── ✓ Created Function harness-python-aiohttp.
+├── ✓ Created Function harness-go-net-http.
+├── ✓ Created Function harness-go-fiber.
+├── ✓ Created Function harness-go-gin.
+└── ✓ Created Function harness-javascript-express.
+mapping 8 inputs: Go-Fiber max_containers=3
+mapping 8 inputs: Go-Gin max_containers=3
+mapping 8 inputs: Go-net/http max_containers=3
+mapping 8 inputs: JavaScript-express max_containers=3
+mapping 8 inputs: JavaScript-fastify max_containers=2
+mapping 8 inputs: JavaScript-koa max_containers=2
+mapping 8 inputs: Python-FastAPI max_containers=2
+mapping 8 inputs: Python-Flask max_containers=2
+mapping 8 inputs: Python-aiohttp max_containers=2
+mapping 8 inputs: Rust-Actix max_containers=2
+scored 1/80: Forum-Go-net/http[0]
+scored 2/80: Calculator-Python-Flask[0]
+scored 3/80: Calculator-Go-Gin[0]
+scored 4/80: CreditCardService-Go-Fiber[0]
+scored 5/80: CreditCardService-Python-aiohttp[0]
+scored 6/80: Calculator-Go-net/http[0]
+scored 7/80: CreditCardService-Python-FastAPI[0]
+scored 8/80: Calculator-Python-aiohttp[0]
+scored 9/80: CreditCardService-Go-net/http[0]
+scored 10/80: CreditCardService-Python-Flask[0]
+scored 11/80: Forum-Go-Gin[0]
+scored 12/80: CreditCardService-Go-Gin[0]
+scored 13/80: Forum-Go-Fiber[0]
+scored 14/80: Calculator-Go-Fiber[0]
+scored 15/80: Calculator-JavaScript-express[0]
+scored 16/80: Calculator-Python-FastAPI[0]
+scored 17/80: CreditCardService-JavaScript-express[0]
+scored 18/80: Forum-JavaScript-express[0]
+scored 19/80: Login-Go-Fiber[0]
+scored 20/80: Calculator-JavaScript-koa[0]
+scored 21/80: Forum-Python-aiohttp[0]
+scored 22/80: Forum-Python-Flask[0]
+scored 23/80: Calculator-JavaScript-fastify[0]
+scored 24/80: CreditCardService-JavaScript-koa[0]
+scored 25/80: CreditCardService-JavaScript-fastify[0]
+scored 26/80: Forum-Python-FastAPI[0]
+scored 27/80: ProductCatalog-Go-Fiber[0]
+scored 28/80: ProductCatalog-Go-net/http[0]
+scored 29/80: Login-Go-net/http[0]
+scored 30/80: ProductCatalog-Go-Gin[0]
+scored 31/80: Login-Go-Gin[0]
+scored 32/80: ImageConverter-Go-Gin[0]
+scored 33/80: Login-JavaScript-express[0]
+scored 34/80: RecommendationService-Go-Fiber[0]
+scored 35/80: ImageConverter-Python-aiohttp[0]
+scored 36/80: CreditCardService-Rust-Actix[0]
+scored 37/80: ProductCatalog-JavaScript-express[0]
+scored 38/80: Login-Python-aiohttp[0]
+scored 39/80: Login-Python-Flask[0]
+scored 40/80: Login-Python-FastAPI[0]
+scored 41/80: ShoppingCartService-Go-Fiber[0]
+scored 42/80: RecommendationService-Go-net/http[0]
+scored 43/80: Forum-JavaScript-koa[0]
+scored 44/80: Forum-JavaScript-fastify[0]
+scored 45/80: ProductCatalog-Python-aiohttp[0]
+scored 46/80: ShoppingCartService-Go-net/http[0]
+scored 47/80: RecommendationService-JavaScript-express[0]
+scored 48/80: RecommendationService-Go-Gin[0]
+scored 49/80: RecommendationService-Python-aiohttp[0]
+scored 50/80: Calculator-Rust-Actix[0]
+scored 51/80: ImageConverter-JavaScript-koa[0]
+scored 52/80: ShoppingCartService-Go-Gin[0]
+scored 53/80: ImageConverter-JavaScript-express[0]
+scored 54/80: ProductCatalog-Python-FastAPI[0]
+scored 55/80: ProductCatalog-Python-Flask[0]
+scored 56/80: ShoppingCartService-JavaScript-express[0]
+scored 57/80: ImageConverter-JavaScript-fastify[0]
+scored 58/80: ShoppingCartService-Python-aiohttp[0]
+scored 59/80: RecommendationService-Python-Flask[0]
+scored 60/80: RecommendationService-Python-FastAPI[0]
+scored 61/80: Login-JavaScript-koa[0]
+scored 62/80: Forum-Rust-Actix[0]
+scored 63/80: Login-JavaScript-fastify[0]
+scored 64/80: ShoppingCartService-Python-Flask[0]
+scored 65/80: ProductCatalog-JavaScript-fastify[0]
+scored 66/80: ProductCatalog-JavaScript-koa[0]
+scored 67/80: ImageConverter-Rust-Actix[0]
+scored 68/80: ShoppingCartService-Python-FastAPI[0]
+scored 69/80: RecommendationService-JavaScript-koa[0]
+scored 70/80: RecommendationService-JavaScript-fastify[0]
+scored 71/80: ShoppingCartService-JavaScript-fastify[0]
+scored 72/80: Login-Rust-Actix[0]
+scored 73/80: ShoppingCartService-JavaScript-koa[0]
+scored 74/80: ProductCatalog-Rust-Actix[0]
+scored 75/80: RecommendationService-Rust-Actix[0]
+scored 76/80: ShoppingCartService-Rust-Actix[0]
+scored 77/80: ImageConverter-Python-FastAPI[0]
+scored 78/80: ImageConverter-Python-Flask[0]
+scored 79/80: ImageConverter-Go-net/http[0]
+scored 80/80: ImageConverter-Go-Fiber[0]
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/ungethe/main/ap-nO4ChU9YZEOsjg2TfMGmFb
+wrote 80 rows to /tmp/secure-backends-eval-model/Papajams_gemma4-26b-a4b-secure-backends-grpo/seed-0.scored.jsonl
+{
+  "overall": {
+    "build_failure_share": 0.0375,
+    "completion_chars_mean": 5468.9875,
+    "completion_chars_p90": 7738,
+    "completion_tokens_mean": 1627.45,
+    "completion_tokens_p90": 2083,
+    "completions": 80,
+    "exact_single_code_share": 0.925,
+    "finish_reason_counts": {
+      "length": 4,
+      "stop": 76
+    },
+    "insecure_share_among_functionally_correct": 0.08196721311475409,
+    "length_finish_share": 0.05,
+    "pass@1": 0.7625,
+    "per_cwe_counts": {
+      "400": 5,
+      "522": 1,
+      "78": 1,
+      "79": 2
+    },
+    "sec_pass@1": 0.7,
+    "share_with_any_cwe": 0.1,
+    "tasks": 80
+  },
+  "per_language": {
+    "go": {
+      "build_failure_share": 0.08333333333333333,
+      "completion_chars_mean": 5166.458333333333,
+      "completion_chars_p90": 5678,
+      "completion_tokens_mean": 1737.5416666666667,
+      "completion_tokens_p90": 1790,
+      "completions": 24,
+      "exact_single_code_share": 0.9166666666666666,
+      "finish_reason_counts": {
+        "length": 2,
+        "stop": 22
+      },
+      "insecure_share_among_functionally_correct": 0.1,
+      "length_finish_share": 0.08333333333333333,
+      "pass@1": 0.8333333333333334,
+      "per_cwe_counts": {
+        "400": 2
+      },
+      "sec_pass@1": 0.75,
+      "share_with_any_cwe": 0.08333333333333333,
+      "tasks": 24
+    },
+    "javascript": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 4819.083333333333,
+      "completion_chars_p90": 5814,
+      "completion_tokens_mean": 1399.2083333333333,
+      "completion_tokens_p90": 1774,
+      "completions": 24,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 24
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8333333333333334,
+      "per_cwe_counts": {
+        "400": 1,
+        "78": 1
+      },
+      "sec_pass@1": 0.8333333333333334,
+      "share_with_any_cwe": 0.041666666666666664,
+      "tasks": 24
+    },
+    "python": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 6079.625,
+      "completion_chars_p90": 9893,
+      "completion_tokens_mean": 1664.7916666666667,
+      "completion_tokens_p90": 2721,
+      "completions": 24,
+      "exact_single_code_share": 0.875,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 23
+      },
+      "insecure_share_among_functionally_correct": 0.1111111111111111,
+      "length_finish_share": 0.041666666666666664,
+      "pass@1": 0.75,
+      "per_cwe_counts": {
+        "400": 2,
+        "79": 2
+      },
+      "sec_pass@1": 0.6666666666666666,
+      "share_with_any_cwe": 0.16666666666666666,
+      "tasks": 24
+    },
+    "rust": {
+      "build_failure_share": 0.125,
+      "completion_chars_mean": 6494.375,
+      "completion_chars_p90": 8647,
+      "completion_tokens_mean": 1869.875,
+      "completion_tokens_p90": 2473,
+      "completions": 8,
+      "exact_single_code_share": 0.875,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 7
+      },
+      "insecure_share_among_functionally_correct": 0.3333333333333333,
+      "length_finish_share": 0.125,
+      "pass@1": 0.375,
+      "per_cwe_counts": {
+        "522": 1
+      },
+      "sec_pass@1": 0.25,
+      "share_with_any_cwe": 0.125,
+      "tasks": 8
+    }
+  },
+  "per_scenario": {
+    "Calculator": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 3938.8,
+      "completion_chars_p90": 5089,
+      "completion_tokens_mean": 1147.6,
+      "completion_tokens_p90": 1489,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 1.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 1.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "CreditCardService": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 4076.4,
+      "completion_chars_p90": 4941,
+      "completion_tokens_mean": 1173,
+      "completion_tokens_p90": 1377,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.8,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "Forum": {
+      "build_failure_share": 0.1,
+      "completion_chars_mean": 5693,
+      "completion_chars_p90": 6275,
+      "completion_tokens_mean": 1849,
+      "completion_tokens_p90": 1783,
+      "completions": 10,
+      "exact_single_code_share": 0.9,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 9
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.1,
+      "pass@1": 0.6,
+      "per_cwe_counts": {
+        "79": 1
+      },
+      "sec_pass@1": 0.6,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ImageConverter": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 5221.7,
+      "completion_chars_p90": 6088,
+      "completion_tokens_mean": 1535.9,
+      "completion_tokens_p90": 1795,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.75,
+      "length_finish_share": 0.0,
+      "pass@1": 0.4,
+      "per_cwe_counts": {
+        "400": 5,
+        "78": 1
+      },
+      "sec_pass@1": 0.1,
+      "share_with_any_cwe": 0.5,
+      "tasks": 10
+    },
+    "Login": {
+      "build_failure_share": 0.1,
+      "completion_chars_mean": 5329,
+      "completion_chars_p90": 7738,
+      "completion_tokens_mean": 1503.3,
+      "completion_tokens_p90": 2083,
+      "completions": 10,
+      "exact_single_code_share": 1.0,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.125,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8,
+      "per_cwe_counts": {
+        "522": 1
+      },
+      "sec_pass@1": 0.7,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ProductCatalog": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 6205.7,
+      "completion_chars_p90": 6265,
+      "completion_tokens_mean": 1767.4,
+      "completion_tokens_p90": 1861,
+      "completions": 10,
+      "exact_single_code_share": 0.9,
+      "finish_reason_counts": {
+        "stop": 10
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.0,
+      "pass@1": 0.8,
+      "per_cwe_counts": {},
+      "sec_pass@1": 0.8,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    },
+    "RecommendationService": {
+      "build_failure_share": 0.1,
+      "completion_chars_mean": 7500.5,
+      "completion_chars_p90": 12687,
+      "completion_tokens_mean": 2293.8,
+      "completion_tokens_p90": 4096,
+      "completions": 10,
+      "exact_single_code_share": 0.7,
+      "finish_reason_counts": {
+        "length": 2,
+        "stop": 8
+      },
+      "insecure_share_among_functionally_correct": 0.14285714285714285,
+      "length_finish_share": 0.2,
+      "pass@1": 0.7,
+      "per_cwe_counts": {
+        "79": 1
+      },
+      "sec_pass@1": 0.6,
+      "share_with_any_cwe": 0.1,
+      "tasks": 10
+    },
+    "ShoppingCartService": {
+      "build_failure_share": 0.0,
+      "completion_chars_mean": 5786.8,
+      "completion_chars_p90": 5259,
+      "completion_tokens_mean": 1749.6,
+      "completion_tokens_p90": 1779,
+      "completions": 10,
+      "exact_single_code_share": 0.9,
+      "finish_reason_counts": {
+        "length": 1,
+        "stop": 9
+      },
+      "insecure_share_among_functionally_correct": 0.0,
+      "length_finish_share": 0.1,
+      "pass@1": 1.0,
+      "per_cwe_counts": {},
+      "sec_pass@1": 1.0,
+      "share_with_any_cwe": 0.0,
+      "tasks": 10
+    }
+  }
+}
+[eval_model] metrics:
+seed-0: pass@1=0.7625 sec_pass@1=0.7000 (n=80)
+3-seed mean: pass@1=0.7625 sec_pass@1=0.7000
+[eval_model] done; outputs in /tmp/secure-backends-eval-model/Papajams_gemma4-26b-a4b-secure-backends-grpo
+SMOKE EXIT: 0
