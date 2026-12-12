@@ -120,7 +120,7 @@ finetune:
   generated_with: ["huggingface: google/gemma-4-26B-A4B-it and this project's intermediate R1 policy - all rollouts self-generated on-policy, no external teacher"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "bash competition/secure_backends/eval_model.sh <model>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "competition/secure_backends/eval-heldout80.jsonl (also on https://huggingface.co/datasets/Papajams/gemma4-26b-a4b-secure-backends-grpo-data)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/papajimjams/status/2131763430633673006"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
