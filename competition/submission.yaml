@@ -59,7 +59,7 @@ partner:
   video: ""
 
 final_review: true
-trajectories: ["competition/secure_backends/trajectories/devin-ft-mistral-trajectories.tar.gz"]
+trajectories: ["https://huggingface.co/datasets/Papajams/halo-secure-backends-trajectories/resolve/main/ft-mistral-trajectories.tar.gz"]
 builds_on: []
 writeup: "https://huggingface.co/spaces/Papajams/halo-secure-backends-writeup"
 artifacts: ["competition/secure_backends/results/"]
